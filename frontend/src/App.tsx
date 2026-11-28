@@ -16,7 +16,7 @@
 import { useCallback, useRef, useState } from 'react'
 import { analyze } from './api'
 import { useMic, type ChunkInfo } from './audio/useMic'
-import type { AnalyzeResponse, HistoryItem } from './types'
+import type { AnalyzeResponse, HistoryItem, ScaleResponse } from './types'
 import { ChordPanel } from './components/ChordPanel'
 import { KeyPanel } from './components/KeyPanel'
 import { ProgressionPanel } from './components/ProgressionsPanel'
@@ -24,6 +24,7 @@ import { ScalesPanel } from './components/ScalesPanel'
 import { SuggestedPanel } from './components/SuggestedPanel'
 import { Timeline } from './components/Timeline'
 import { Tuner } from './components/Tuner'
+import {Fretboard} from './components/Fretboard'
 
 // this commit weak is for upstrokes, currently trying to focus on down strokes, will see if turning off upstrokes fucks anything
 const COMMIT_WEAK = false
@@ -103,7 +104,18 @@ export default function App() {
   const mic = useMic(onChunk)
   const pending = new Set((committed ?? heard)?.pending ?? [])
   const reset = () => { setHistory([]); setCommitted(null); setHeard(null); setSelected(null) }
-
+//for testing fretboard, can remove later
+  const fakeScale: ScaleResponse = {
+    root: 0,
+    mode: "major",
+    pcs: [0, 2, 4, 5, 7, 9, 11],
+    strings: [ { string: 0, frets: [] }, 
+                { string: 1, frets: [] },
+                { string: 2, frets: [] },
+                { string: 3, frets: [] },
+                { string: 4, frets: [] },
+                { string: 5, frets: [] } ]
+}
   return (
     <div className="app">
       <header className="top">
@@ -135,6 +147,7 @@ export default function App() {
         <Timeline history={history} selected={selected} onSelect={setSelected}
           listening={mic.listening} onToggle={mic.listening ? mic.stop : mic.start} bpm={mic.bpm} />
         <ScalesPanel scales={committed?.scales ?? []} pending={pending.has('fitting_scales')} />
+        <Fretboard data={fakeScale} />
       </main>
     </div>
   )
