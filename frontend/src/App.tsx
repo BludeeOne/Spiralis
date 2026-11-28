@@ -105,17 +105,7 @@ export default function App() {
   const pending = new Set((committed ?? heard)?.pending ?? [])
   const reset = () => { setHistory([]); setCommitted(null); setHeard(null); setSelected(null) }
 //for testing fretboard, can remove later
-  const fakeScale: ScaleResponse = {
-    root: 0,
-    mode: "major",
-    pcs: [0, 2, 4, 5, 7, 9, 11],
-    strings: [ { string: 0, frets: [] }, 
-                { string: 1, frets: [] },
-                { string: 2, frets: [] },
-                { string: 3, frets: [] },
-                { string: 4, frets: [] },
-                { string: 5, frets: [] } ]
-}
+  const fakeScale: ScaleResponse = { "root":0, "mode":"major", "pcs":[0,2,4,5,7,9,11], "strings":[{"string":0,"frets":[0,1,3,5,7,8,10,12]},{"string":1,"frets":[0,2,3,5,7,8,10,12]},{"string":2,"frets":[0,2,3,5,7,9,10,12]},{"string":3,"frets":[0,2,4,5,7,9,10,12]},{"string":4,"frets":[0,1,3,5,6,8,10,12]},{"string":5,"frets":[0,1,3,5,7,8,10,12]}]}
   return (
     <div className="app">
       <header className="top">
