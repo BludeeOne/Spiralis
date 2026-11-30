@@ -4,7 +4,6 @@ import { Link } from 'react-router-dom'
 export function Home() {
     return (
         <div className="app">
-            <h1 className="wordmark">Spiralis</h1>
             <p>Play music, create melodies, and explore the world of sound.</p>
             <div className="home-modes">
                 <Link to="/listen" className="panel">
