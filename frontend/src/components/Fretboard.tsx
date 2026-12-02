@@ -8,7 +8,7 @@ import type { ScaleResponse } from "../types"
 //need to flip the strings since its upside down
 const flipString = (stringNum: number) => 5 - stringNum
 const TUNING = ["E", "A", "D", "G", "B", "E"]
-const TUNING_PCS = [4, 9, 2, 7, 11, 4] // EADGBE in pitch classes
+const TUNING_PCS = [4, 9, 2, 7, 11, 4] // EADGBE in pitch classes, gonna need to change for other tunings
 const rowY = (stringNum: number) => 20 + flipString(stringNum) * 24
 const NUT_X = 45
 const FRET_W = (600 - NUT_X - 10) / 12
