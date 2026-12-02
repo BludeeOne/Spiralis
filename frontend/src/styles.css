@@ -3,10 +3,17 @@
   --panel: #201f4a;      /* surfaces */
   --line: #36356f;       /* outlines */
   --text: #efebe1;       /* ivory */
-  --muted: #9b98c6;      /* lavender grey */
-  --gold: #e6b450;       /* accent: in tune, live, selected */
+  --muted: #8883d7;      /* lavender grey */
+  --gold: #febc38;       /* highlight */
+  --major: #fac253;       
   --coral: #e0806e;      /* off pitch, errors */
-  --green: #5fd08e;      /* tuner: in tune */
+  --green: #2ec36c;      /* tuner: in tune */
+  --minor: #5464fa;  
+  --sus: #5fe0a2;
+  --diminished: #e05f5f;
+  --augmented: #a867ed;
+  --dom-7: #3edccc;
+
   --display: 'Fraunces', 'Iowan Old Style', Georgia, serif;
   --body: 'Instrument Sans', system-ui, -apple-system, sans-serif;
   color-scheme: dark;
@@ -67,7 +74,6 @@ code { font-size: .9em; color: var(--text); }
 
 .key-name { font: 600 2.1rem/1.1 var(--display); margin: 4px 0 6px; }
 
-/* The one loud element: the chord, set big like a score marking. */
 .chord-panel { display: flex; flex-direction: column; background: none; border-style: dashed; }
 .chord-panel .chord-name, .chord-panel .empty, .chord-panel .pending { margin: auto; text-align: center; }
 .chord-name {
@@ -113,6 +119,7 @@ code { font-size: .9em; color: var(--text); }
 
 .scales { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 28px; }
 .panel[aria-label="Scales that fit"] { min-height: 0; }
+.circle-of-fifths { width: 100%; max-width: 420px; }
 
 @media (max-width: 820px) {
   .board { grid-template-columns: 1fr 1fr;

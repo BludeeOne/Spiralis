@@ -1,18 +1,7 @@
 /**
- * App.tsx — layout + the analyze loop: mic chunk -> api.ts -> panels
- *
- * Two feeds come out of useMic and they're kept apart:
- *   committed — strong strums. Drives the chord, key, progression, suggestions,
- *               scales and the timeline. Switches on the very first strum that
- *               reads as a different chord, so fast changes (two chords a bar,
- *               walk-downs) show up immediately.
- *   heard     — the sliding 'listen' window plus weak strums. The "thinking"
- *               feed: shows the notes being heard, never touches history.
- *
- * The backend is stateless: history goes up with every request and comes back
- * with the new chord appended. So "committing" just means keeping that returned
- * history. Listen responses are shown, and their history is thrown away.
- */
+ * Listen.tsx — layout + the analyze loop: mic chunk -> api.ts -> panels
+**/
+
 import { useCallback, useRef, useState } from 'react'
 import { analyze } from '../api'
 import { useMic, type ChunkInfo } from '../audio/useMic'
@@ -109,7 +98,6 @@ export default function Listen() {
   return (
     <div className="app">
       <header className="top">
-        <h1 className="wordmark">Spiralis</h1>
         <p className="status" aria-live="polite">
           {mic.listening ? <><i className="dot live" /> {mic.level.open ? 'Hearing sound' : 'Listening'}</> : <><i className="dot" /> Not listening</>}
           {mic.listening && (
