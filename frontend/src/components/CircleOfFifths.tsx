@@ -54,7 +54,34 @@ export function CircleOfFifths() {
     return (
         <svg viewBox="0 0 400 400" className="circle-of-fifths">
 
-            {/* Spiral arms */}
+            //center star gradient
+            <defs>
+                <radialGradient id="star-glow">
+                    <stop
+                        offset="0%"
+                        stopColor="#fff4d6"
+                        stopOpacity={1}
+                    />
+                    <stop
+                        offset="20%"
+                        stopColor="var(--major)"
+                        stopOpacity={0.7}
+                    />
+                    <stop
+                        offset="100%"
+                        stopColor="var(--major)"
+                        stopOpacity={0}
+                    />
+                </radialGradient>
+            </defs>
+
+            <circle
+                cx={CX}
+                cy={CY}
+                r={55}
+                fill="url(#star-glow)"
+            />
+
             <g className="ring">
                 {[0, 1, 2].map((arm) => (
                     <path
@@ -68,7 +95,7 @@ export function CircleOfFifths() {
                 ))}
             </g>
 
-            {/* Background rings */}
+            //background rings
             {RINGS.map((ring, i) => (
                 <g
                     key={ring.r}
@@ -86,7 +113,7 @@ export function CircleOfFifths() {
                 </g>
             ))}
 
-            {/* Note nodes */}
+            //note nodes
             {RINGS.map((ring, i) => (
                 <g
                     key={ring.r}
