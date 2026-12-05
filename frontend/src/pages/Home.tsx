@@ -5,16 +5,18 @@ export function Home() {
     return (
         <div className="app">
             <section className="hero">
-                <div className="hero-copy">
-                    <h1 className="hero-title">Explore where your<br />chords can go.</h1>
-                    <p className="hero-tag">{`Spiralis is a music tool that helps you explore the world of sound. Play your instrument, create melodies, and analyze the music you make.`}</p>
-                    <Link to="/listen" className="cta">Start listening</Link>
-                </div>
                 <div className="hero-visual">
                     <CircleOfFifths />
                 </div>
+                <div className="hero-copy">
+                    <h1 className="hero-title">Explore The Universe of Music Theory</h1>
+                    <div className="hero-row">
+                        <p className="hero-tag">{`Spiralis is a music tool that helps you explore the world of sound. Play your instrument, create melodies, and analyze the music you make.`}</p>
+                        <Link to="/listen" className="cta">Start listening</Link>
+                    </div>
+                </div>
+                
             </section>
-            <p>Play music, create melodies, and explore the world of sound.</p>
             <div className="home-modes">
                 <Link to="/listen" className="panel">
                     <h2>Listen</h2>
