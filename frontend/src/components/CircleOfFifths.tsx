@@ -1,6 +1,8 @@
+
 /* Circle of Fifths component */
 /* the circle of fifths visual component that should connect nodes to other nodes
-* also will be used for homescreen for a cool transition effect */
+ * also will be used for homescreen for a cool transition effect
+ */
 
 //imports
 
@@ -9,19 +11,41 @@
 //consts
 const CX = 200
 const CY = 200
+
 const MAJORS = ["C", "G", "D", "A", "E", "B", "F#", "Db", "Ab", "Eb", "Bb", "F"]
 const MINORS = ["Am", "Em", "Bm", "F#m", "C#m", "G#m", "D#m", "Bbm", "Fm", "Cm", "Gm", "Dm"]
 const DIMS = ["B°", "F#°", "C#°", "G#°", "D#°", "A#°", "E#°", "C°", "G°", "D°", "A°", "E°"]
+
+
 const ringPos = (i: number, r: number) => {
     const angle = (i / 12) * 2 * Math.PI - Math.PI / 2
     const x = CX + r * Math.cos(angle)
     const y = CY + r * Math.sin(angle)
+
     return { x, y }
 }
+
+const TURNS = 0.8
+
+const spiralPath = (arm: number): string => {
+    const points = Array.from({ length: 121 }, (_, k) => {
+        const t = k / 120
+        const angle = t * TURNS * 2 * Math.PI + arm * (2 * Math.PI / 3)
+        const r = t * 165
+
+        const x = CX + r * Math.cos(angle)
+        const y = CY + r * Math.sin(angle)
+
+        return `${x} ${y}`
+    })
+
+    return "M " + points.join(" L ")
+}
+
 const RINGS = [
-    {names: MAJORS, r: 150, color: 'var(--major)', size: 16},
-    {names: MINORS, r: 108, color: 'var(--minor)', size: 14},
-    {names: DIMS, r: 70, color: 'var(--diminished)', size: 12}
+    { names: MAJORS, r: 150, color: 'var(--major)', size: 16 },
+    { names: MINORS, r: 108, color: 'var(--minor)', size: 14 },
+    { names: DIMS, r: 70, color: 'var(--diminished)', size: 12 }
 ]
 
 
@@ -30,20 +54,45 @@ export function CircleOfFifths() {
     return (
         <svg viewBox="0 0 400 400" className="circle-of-fifths">
 
-            {RINGS.map((ring) => (
-                <circle
+            {/* Spiral arms */}
+            <g className="ring">
+                {[0, 1, 2].map((arm) => (
+                    <path
+                        key={arm}
+                        d={spiralPath(arm)}
+                        fill="none"
+                        stroke="var(--augmented)"
+                        strokeOpacity={0.35}
+                        strokeWidth={1.2}
+                    />
+                ))}
+            </g>
+
+            {/* Background rings */}
+            {RINGS.map((ring, i) => (
+                <g
                     key={ring.r}
-                    cx={CX}
-                    cy={CY}
-                    r={ring.r}
-                    fill="none"
-                    stroke={ring.color}
-                    strokeOpacity={0.25}
-                />
+                    className="ring"
+                    style={{ animationDelay: `${(2 - i) * 0.15}s` }}
+                >
+                    <circle
+                        cx={CX}
+                        cy={CY}
+                        r={ring.r}
+                        fill="none"
+                        stroke={ring.color}
+                        strokeOpacity={0.25}
+                    />
+                </g>
             ))}
 
-            {RINGS.map((ring) => (
-                <g key={ring.r}>
+            {/* Note nodes */}
+            {RINGS.map((ring, i) => (
+                <g
+                    key={ring.r}
+                    className="ring"
+                    style={{ animationDelay: `${(2 - i) * 0.15}s` }}
+                >
                     {ring.names.map((name, i) => {
                         const { x, y } = ringPos(i, ring.r)
 
