@@ -136,6 +136,7 @@ code { font-size: .9em; color: var(--text); }
   flex-direction: column;
   min-height: 85vh;
   overflow: hidden;
+  margin-top: -24px;
 }
 .hero::after {
   content: '';
