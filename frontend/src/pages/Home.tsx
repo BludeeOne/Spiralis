@@ -9,10 +9,10 @@ export function Home() {
                     <CircleOfFifths />
                 </div>
                 <div className="hero-copy">
-                    <h1 className="hero-title">Explore The Universe of Music Theory</h1>
+                    <h1 className="hero-title">Explore the universe of music theory</h1>
                     <div className="hero-row">
                         <p className="hero-tag">{`Spiralis is a music tool that helps you explore the world of sound. Play your instrument, create melodies, and analyze the music you make.`}</p>
-                        <Link to="/listen" className="cta">Start listening</Link>
+                        <Link to="/listen" className="cta">Start creating</Link>
                     </div>
                 </div>
                 
