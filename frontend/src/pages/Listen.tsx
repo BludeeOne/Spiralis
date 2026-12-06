@@ -2,10 +2,12 @@
  * Listen.tsx — layout + the analyze loop: mic chunk -> api.ts -> panels
 **/
 
-import { useCallback, useRef, useState } from 'react'
-import { analyze } from '../api'
+import { useCallback, useRef, useState, useEffect } from 'react'
+
+import { analyze, getScale } from '../api'
 import { useMic, type ChunkInfo } from '../audio/useMic'
 import type { AnalyzeResponse, HistoryItem, ScaleResponse } from '../types'
+
 import { ChordPanel } from '../components/ChordPanel'
 import { KeyPanel } from '../components/KeyPanel'
 import { ProgressionPanel } from '../components/ProgressionsPanel'
@@ -14,6 +16,7 @@ import { SuggestedPanel } from '../components/SuggestedPanel'
 import { Timeline } from '../components/Timeline'
 import { Tuner } from '../components/Tuner'
 import {Fretboard} from '../components/Fretboard'
+
 
 // this commit weak is for upstrokes, currently trying to focus on down strokes, will see if turning off upstrokes fucks anything
 const COMMIT_WEAK = false
@@ -24,6 +27,7 @@ export default function Listen() {
   const [history, setHistory] = useState<HistoryItem[]>([])
   const [selected, setSelected] = useState<number | null>(null)
   const [backendError, setBackendError] = useState<string | null>(null)
+  const [scale, setScale] = useState<ScaleResponse | null>(null)
 
   const historyRef = useRef(history)
   historyRef.current = history
@@ -36,6 +40,21 @@ export default function Listen() {
     setBackendError(err instanceof TypeError
       ? 'Can’t reach the backend. Start it with: uvicorn app.main:app --reload'
       : err instanceof Error ? err.message : String(err))
+  
+  const tonic = committed?.key?.tonic
+  const mode = committed?.key?.mode
+
+  useEffect(() => {
+      if (!tonic) {
+          setScale(null)
+          return
+      }
+
+  if (!mode) return
+
+  const scaleMode = mode === 'minor' ? 'natural_minor' : mode
+      getScale(tonic, scaleMode).then(setScale)
+      }, [tonic, mode])
 
   // listen chunks: dropped while one is in flight (the next is only 0.5 s away)
   const sendListen = useCallback(async (wav: Blob) => {
@@ -93,8 +112,8 @@ export default function Listen() {
   const mic = useMic(onChunk)
   const pending = new Set((committed ?? heard)?.pending ?? [])
   const reset = () => { setHistory([]); setCommitted(null); setHeard(null); setSelected(null) }
-//for testing fretboard, can remove later
-  const fakeScale: ScaleResponse = { "root":0, "mode":"major", "pcs":[0,2,4,5,7,9,11], "strings":[{"string":0,"frets":[0,1,3,5,7,8,10,12]},{"string":1,"frets":[0,2,3,5,7,8,10,12]},{"string":2,"frets":[0,2,3,5,7,9,10,12]},{"string":3,"frets":[0,2,4,5,7,9,10,12]},{"string":4,"frets":[0,1,3,5,6,8,10,12]},{"string":5,"frets":[0,1,3,5,7,8,10,12]}]}
+
+
   return (
     <div className="app">
       <header className="top">
@@ -125,7 +144,7 @@ export default function Listen() {
         <Timeline history={history} selected={selected} onSelect={setSelected}
           listening={mic.listening} onToggle={mic.listening ? mic.stop : mic.start} bpm={mic.bpm} />
         <ScalesPanel scales={committed?.scales ?? []} pending={pending.has('fitting_scales')} />
-        <Fretboard data={fakeScale} />
+        {scale && <Fretboard data={scale} />}
       </main>
     </div>
   )
