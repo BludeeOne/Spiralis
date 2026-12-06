@@ -54,8 +54,11 @@ export default function Login() {
                                 id="username"
                                 value={username}
                                 onChange={(e) => setUsername(e.target.value)}
+                                minLength={3}
+                                maxLength={32}
                                 required
                             />
+                            <p className="auth-hint">Username must be 3–32 characters.</p>
 
                             <label htmlFor="email">Email</label>
                             <input
@@ -86,8 +89,10 @@ export default function Login() {
                         type="password"
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
+                        minLength={8}
                         required
                     />
+                    <p className="auth-hint">Password must be at least 8 characters.</p>
 
                     {error && <p className="auth-error" role="alert">{error}</p>}
 
