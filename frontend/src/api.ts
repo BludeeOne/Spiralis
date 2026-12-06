@@ -18,3 +18,42 @@ export async function getScale(root: number, mode: string): Promise<ScaleRespons
   if (!res.ok) throw new Error(`The backend returned ${res.status}. Check the uvicorn terminal for the traceback.`)
   return res.json()
 }
+
+
+export async function login(login: string, password: string): Promise<void> {
+    const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ login, password })
+    })
+
+    if (!res.ok) {
+        const data = await res.json()
+        throw new Error(
+            typeof data.detail === 'string'
+                ? data.detail
+                : 'Check your details and try again'
+        )
+    }
+}
+
+export async function signup(username: string, email: string, password: string): Promise<void> {
+    const res = await fetch('/api/auth/signup', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ username, email, password })
+    })
+
+    if (!res.ok) {
+        const data = await res.json()
+        throw new Error(
+            typeof data.detail === 'string'
+                ? data.detail
+                : 'Check your details and try again'
+        )
+    }
+}
