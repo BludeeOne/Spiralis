@@ -201,6 +201,18 @@ a.mode:hover h2 { color: var(--gold); }
 .nav-links .cta {
   color: var(--text);
 }
+.fretboard-bar {
+  display: flex;
+  gap: 24px;
+  margin-bottom: 8px;
+  color: var(--muted);
+}
+
+.fretboard-value {
+  display: block;
+  font-size: 1.1rem;
+  color: var(--text);
+}
 
 @keyframes spin-in {
     from {

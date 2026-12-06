@@ -17,11 +17,31 @@ const cxHelper = (fret: number) => fret === 0 ? NUT_X - 12 : fretX(fret - 0.5) /
 const MARKERS = [3, 5, 7, 9, 12] // fret markers
 const MARKER_Y = rowY(-1)  
 
+const MODE_NAMES: Record<string, string> = {
+    major: 'Ionian',
+    natural_minor: 'Aeolian'
+}
 
-
-export function Fretboard({ data }: { data: ScaleResponse }) {
-    return (
+export function Fretboard({ data, keyName }: { data: ScaleResponse; keyName?: string }) {    return (
         <Panel title="Fretboard" area="fretboard" >
+            <div className="fretboard-bar">
+                <div>
+                    Key
+                    <span
+                        className="fretboard-value"
+                        style={{ color: data.mode === 'major' ? 'var(--major)' : 'var(--minor)' }}
+                    >
+                        {keyName ?? '—'}
+                    </span>
+                </div>
+
+                <div>
+                    Scale
+                    <span className="fretboard-value">
+                        {MODE_NAMES[data.mode] ?? data.mode}
+                    </span>
+                </div>
+            </div>
             <svg viewBox="0 0 600 180" className="fretboard">
                 {data.strings.map((s) => (
                     <g key={s.string}>
