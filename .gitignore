@@ -13,8 +13,8 @@ backend/.venv/
 .venv/
 
 # Local database (users, saved songs) — never commit real accounts
-backend/*.db
-backend/*.db-journal
+backend/**/*.db
+backend/**/*.db-journal
 
 # Build output
 frontend/dist/

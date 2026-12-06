@@ -4,6 +4,7 @@ import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import Listen from './pages/Listen'
 import { Home } from './pages/Home'
 import { NavBar } from './components/NavBar'
+import  Login  from './pages/login'
 
 export default function App() {
     return (
@@ -13,6 +14,7 @@ export default function App() {
             <Routes>
                 <Route path="/" element={<Home />} />
                 <Route path="/listen" element={<Listen />} />
+                <Route path="/login" element={<Login />} />
             </Routes>
         </BrowserRouter>
     )

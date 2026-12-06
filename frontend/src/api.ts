@@ -4,6 +4,27 @@
  */
 import type { AnalyzeResponse, HistoryItem, ScaleResponse } from './types'
 
+//helper function for user login
+function getErrorMessage(detail: unknown): string {
+    if (typeof detail === 'string') return detail
+
+    if (Array.isArray(detail)) {
+        return detail.map((err: any) => {
+            const field = err.loc?.at(-1)
+            const message = err.msg
+
+            if (field === 'password') return `Password: ${message}`
+            if (field === 'username') return `Username: ${message}`
+            if (field === 'email') return `Email: ${message}`
+
+            return message
+        }).join('. ')
+    }
+
+    return 'Something went wrong. Please try again.'
+}
+
+
 export async function analyze(wav: Blob, history: HistoryItem[]): Promise<AnalyzeResponse> {
   const body = new FormData()
   body.append('audio', wav, 'chunk.wav')
@@ -17,4 +38,38 @@ export async function getScale(root: number, mode: string): Promise<ScaleRespons
   const res = await fetch(`/api/scale?root=${root}&mode=${mode}`)
   if (!res.ok) throw new Error(`The backend returned ${res.status}. Check the uvicorn terminal for the traceback.`)
   return res.json()
+}
+
+
+export async function login(login: string, password: string): Promise<void> {
+    const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ login, password })
+    })
+
+    if (!res.ok) {
+    const data = await res.json()
+    throw new Error(getErrorMessage(data.detail))
+  }
+}
+
+export async function signup(username: string, email: string, password: string): Promise<void> {
+    const res = await fetch('/api/auth/signup', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ username, email, password })
+    })
+
+    if (!res.ok) {
+        const data = await res.json()
+        const msg = typeof data.detail === 'string'
+            ? data.detail
+            : data.detail?.[0]?.msg?.replace('Value error, ', '') ?? 'Check your details and try again'
+        throw new Error(msg)
+      }
 }

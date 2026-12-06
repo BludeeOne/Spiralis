@@ -123,8 +123,9 @@ def _key_response(key):
     """Frontend key format. The bridge already spells name and relative"""
     if not key:
         return None
+    
 
-    return {"name": key["name"], "relative": key["relative"]}
+    return {"name": key["name"], "relative": key["relative"], "tonic": key["tonic"], "mode": key["mode"]}
 
 
 def _scale_names(scales):

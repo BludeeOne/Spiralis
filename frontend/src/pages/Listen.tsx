@@ -144,7 +144,7 @@ export default function Listen() {
         <Timeline history={history} selected={selected} onSelect={setSelected}
           listening={mic.listening} onToggle={mic.listening ? mic.stop : mic.start} bpm={mic.bpm} />
         <ScalesPanel scales={committed?.scales ?? []} pending={pending.has('fitting_scales')} />
-        {scale && <Fretboard data={scale} />}
+        {scale && <Fretboard data={scale} keyName={committed?.key?.name} />}
       </main>
     </div>
   )
