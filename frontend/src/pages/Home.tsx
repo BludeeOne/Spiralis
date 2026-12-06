@@ -26,24 +26,26 @@ export function Home() {
                 </div>
             </section>
 
-            <div className="home-modes">
-                <Link to="/listen" className="panel">
+            <section className="modes">
+                <Link to="/Listen" className="mode">
+                    <span className="mode-dot" style={{ background: 'var(--major)', color: 'var(--major)' }} />
+                    <span className="mode-num">01</span>
                     <h2>Listen</h2>
-                    <p>Play guitar into your mic and see the chord, key, and scales live</p>
+                    <p>For those who want to explore music theory through real-time analysis.</p>
                 </Link>
-
-                <div className="panel">
+                <div className="mode">
+                    <span className="mode-dot" style={{ background: 'var(--minor)', color: 'var(--minor)' }} />
+                    <span className="mode-num">02 · coming soon</span>
                     <h2>MIDI</h2>
-                    <p>Play a MIDI instrument and analyze the notes in real-time.</p>
-                    <p>Coming Soon!</p>
+                    <p>For those who want to explore music theory through MIDI input.</p>
                 </div>
-
-                <div className="panel">
+                <div className="mode">
+                    <span className="mode-dot" style={{ background: 'var(--dom-7)', color: 'var(--dom-7)' }} />
+                    <span className="mode-num">03 · coming soon</span>
                     <h2>Write</h2>
-                    <p>Type a progression and see every possibility it comes with</p>
-                    <p>Coming Soon!</p>
+                    <p>For those who want to explore music theory through composition.</p>
                 </div>
-            </div>
+            </section>
         </div>
     )
 }
