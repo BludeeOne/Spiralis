@@ -276,6 +276,12 @@ a.mode:hover h2 { color: var(--gold); }
   color: var(--coral);
   font-size: .9rem;
   margin: 12px 0 0;
+  line-height: 1.5;
+}
+.auth-hint {
+  color: var(--muted);
+  font-size: .8rem;
+  margin: 5px 0 0;
 }
 
 @keyframes spin-in {
