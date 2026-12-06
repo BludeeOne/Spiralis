@@ -30,6 +30,8 @@ export interface ScaleResponse {
 export interface KeyInfo {
   name: string // "C major"
   relative: string | null // "A minor"
+  tonic: number
+  mode: string
 }
 
 export interface Numbered {
