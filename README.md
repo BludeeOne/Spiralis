@@ -1,161 +1,241 @@
 # Spiralis
 
-A one-stop shop for aspiring musicians, accomplished songwriters, and anyone who wants to mess around in a musical playground.
+A music playground for guitarists, songwriters, and anyone curious about how music works.
 
-Play your guitar into your mic and **Spiralis** tells you what you're playing -> the notes, the chord, the key, and everything that comes with it: scales, diatonic chords, circle-of-fifths neighbors, where the progression can go next, and even different ways to finger it on a guitar neck
+Play your guitar into a microphone and Spiralis figures out what you're playing. It identifies the notes, chord, and key, then uses that information to show you which scales fit, where the notes are on the fretboard, and where your progression could go next.
 
-Each source file opens with a header explaining the science behind it. This README focuses on the path through the program. Follow the tree, then open whichever file you are curious about
+The idea behind Spiralis is pretty simple wouldn't it be nice to explore the theory of what your playing without spending hours and hours researching it?
+
+Each source file starts with a header explaining the science or logic behind it. This README covers how everything fits together and how the audio moves through the application. Follow the path, and if you want a more indepth analysis of the file, find it within the repo
+
+![Spiralis home page: the infinite universe of music theory](docs/screenshots/home.jpg)
+
+---
+
+## What it does
+
+| Page | What you get |
+|---|---|
+| **Home** (`/`) | An animated Circle of Fifths, with major keys in gold, relative minors in blue, and diminished chords in red. The whole visual spins in over a star field. |
+| **Listen** (`/listen`) | The main workspace. Play guitar into your mic and see detected chords, keys, Roman-numeral progressions, next-chord suggestions, BPM, a tuner, fitting scales, and a fretboard showing the current key. |
+| **Sign in** (`/login`) | Create an account or sign in. Passwords are bcrypt-hashed, and sessions are handled through an httpOnly cookie. |
+
+![The Listen board mid-session](docs/screenshots/listen.jpg)
+
+### Highlights
+
+- **Strum detection in the browser.** The main chord display only updates on a strong strum. A smaller live display still shows what's being heard between strums. BPM is calculated using the spacing between strong strums.
+- **A  music theory engine** (`backend/theory/`). Chord identification uses overtone-aware chroma templates covering 15 chord types across 12 roots. From there, the application estimates keys, calculates Roman numerals, suggests possible next chords, fits scales, and finds fretboard positions.
+- **A fretboard that follows the music.** The fretboard displays scale tones across 12 frets, with root notes highlighted in gold. It updates based on the detected key.
+
 
 ---
 
 ## Running Spiralis locally
 
-You need **two terminals**: one for the backend and one for the frontend.
+You'll need **two terminals**: one for the backend and one for the frontend. Both need to be running for the application to work.
 
 ### Backend: FastAPI on `:8000`
 
+First, set up the Python environment:
+
 ```bash
+#downloading venv and requirments.txt only needs to happen once!
 cd backend
-python3 -m venv .venv
-source .venv/bin/activate
-        # Windows: .venv\Scripts\activate
+python3 -m venv .venv 
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 uvicorn app.main:app --reload
 ```
 
-After the first setup,
+After the initial setup, you can start the backend with:
 
 ```bash
-cd backend 
-source .venv/bin/activate 
+cd backend
+source .venv/bin/activate
 uvicorn app.main:app --reload
 ```
 
+The SQLite database (`backend/app/spiralis.db`) is created automatically on the first run and is git-ignored. To use a different database, set `SPIRALIS_DB_URL`.
+
 ### Frontend: Vite on `:5173`
 
-In a second terminal:
+Open a second terminal:
 
 ```bash
 cd frontend
 npm install
 npm run dev
 ```
-After the first setup,
+
+After initial setup, you can just run 
 ```bash
 npm run dev
 ```
 
-Then open **http://localhost:5173**.
+Open **http://localhost:5173** in your browser.
 
+Vite forwards `/api` requests to the backend, so make sure both terminals are running.
 
 ---
 
 ## How it works
 
-Spiralis takes the sound from your guitar, turns it into numbers, interprets those numbers as music theory, and sends the results back to the browser.
+The basic pipeline is:
+
+**Guitar -> Audio Processing -> Pitch Information -> Music Theory -> Results**
+
+Spiralis takes the sound from your guitar, converts it into numerical data, and passes that data through the theory engine. The backend figures out what the numbers mean musically and sends the results back to the frontend.
+
+Here's how the pieces connect:
 
 ```text
 Guitar / microphone
-        │
-        
-┌─────────────────────────────────────────────────────────────┐
-│ FRONTEND — React + Vite (:5173)                             │
-│                                                             │
-│  micCapture.tsx                                             │
-│      │                                                      │
-│      ├── getUserMedia()                                     │
-│      │     Microphone input with voice processing OFF       │
-│      │     (echo cancellation / noise suppression can       │
-│      │      interfere with pitch detection)                 │
-│      │                                                      │
-│      └── encode ~2 second audio chunk as WAV                │
-└─────────────────────────────────────────────────────────────┘
-        │
-        │ POST /api/analyze
-        
-┌─────────────────────────────────────────────────────────────┐
-│ BACKEND — FastAPI + Uvicorn (:8000)                         │
-│                                                             │
-│  main.py                                                    │
-│  └── app, CORS, and router setup                            │
-│                                                             │
-│      routes/analyze.py                                      │
-│      └── The conductor: sends the audio through             │
-│          detection first, then theory                       │
-│                                                             │
-│          1. audio/detection.py                              │
-│             SIGNAL → NUMBERS                                │
-│             (all Essentia processing happens here)           │
-│                                                             │
-│             ├── decode                                       │
-│             │   WAV bytes -> mono float32                    │
-│             │                                                │
-│             ├── frame + window                               │
-│             │   Blackman-Harris 62                           │
-│             │                                                │
-│             ├── spectrum                                     │
-│             │   FFT magnitude for each frame                │
-│             │                                                │
-│             ├── spectral peaks                               │
-│             │   strongest partials -> peak_hz                 │
-│             │                                                │
-│             ├── chroma (HPCP)                                │
-│             │   12 pitch-class bins, rolled so C = 0         │
-│             │                                                │
-│             ├── beats                                        │
-│             │   beat grid + BPM                              │
-│             │                                                │
-│             ├── beat synchronization                         │
-│             │   average chroma between beats                 │
-│             │                                                │
-│             └── pitch-class sets                              │
-│                 bins >= 0.5 → {0, 4, 7}, etc.                │
-│                                                             │
-│             At this point they are still just numbers        │
-│             from 0–11. No actual note names yet.             │
-│                                                             │
-│          2. theory_bridge.py                                 │
-│             NUMBERS -> MEANING                                │
-│             (the only door into theory/)                     │
-│                                                             │
-│             └── theory/                                      │
-│                 ├── notes.py                                │
-│                 │   pitch class ↔ note name + spelling       │
-│                 │                                            │
-│                 ├── chords.py                               │
-│                 │   pitch-class set -> chord name             │
-│                 │                                            │
-│                 ├── scales.py                               │
-│                 │   modes and scales that fit                │
-│                 │                                            │
-│                 ├── circle_of_fifths.py                     │
-│                 │   key + nearby keys                        │
-│                 │                                            │
-│                 ├── progressions.py                          │
-│                 │   Roman numerals + possible next chords    │
-│                 │                                            │
-│                 └── fingerings.py                            │
-│                     guitar chord / scale voicings            │
-│                                                             │
-│  schemas.py                                                  │
-│  └── Shapes the final response:                              │
-│      notes, chord, key, roman, scales, suggestions,         │
-│      bpm, peak_hz, chroma, pending                           │
-└─────────────────────────────────────────────────────────────┘
-        │
+       │
+┌───────-───────────────────────────────────────────────────┐
+│ FRONTEND: React + TypeScript + Vite (:5173)               │
+│                                                           │
+│  audio/useMic.ts                                          │
+│    ├── getUserMedia(), voice processing OFF               │
+│    │   (echo cancellation and noise suppression           │
+│    │    interfere with pitch detection)                   │
+│    ├── strum detector: fast (10 ms) vs slow (300 ms)      │
+│    │   envelope; a +6 dB jump = a strum                   │
+│    │     "strum" chunk:  ~450 ms of ringing chord         │
+│    │     "listen" chunk: sliding window, live feed        │
+│    └── audio/wav.ts encodes each chunk as WAV             │
+│  audio/pitch.ts: in-browser pitch for the tuner           │
+└───────┬───────────────────────────────────────────────────┘
+        │ POST /api/analyze  (WAV + recent chord history)
+┌───────-───────────────────────────────────────────────────┐
+│ BACKEND: FastAPI + Uvicorn (:8000)                        │
+│                                                           │
+│  routes/analyze.py: the conductor                         │
+│                                                           │
+│   1. audio/detection.py: SIGNAL → NUMBERS (Essentia)      │
+│        decode → Blackman-Harris window → FFT              │
+│        → spectral peaks → HPCP chroma (12 bins, C = 0)    │
+│        Still just numbers 0–11. No note names yet.        │
+│                                                           │
+│   2. theory_bridge.py: NUMBERS → MEANING                  │
+│        the only door into theory/                         │
+│        ├── notes.py              pitch class ↔ spelling   │
+│        ├── chords.py             chroma → chord name      │
+│        ├── scales.py             modes and scales         │
+│        ├── circle_of_fifths.py   keys and neighbors       │
+│        ├── progressions.py       key, numerals, next      │
+│        └── fingerings.py         fretboard positions      │
+│                                                           │
+│  routes/auth.py: accounts (signup, login, logout, me)     │
+│  security.py: bcrypt hashing + hashed session tokens      │
+│  database/: SQLAlchemy models (users, sessions, songs)    │
+└───────┬───────────────────────────────────────────────────┘
         │ JSON
-        
-┌─────────────────────────────────────────────────────────────┐
-│ FRONTEND                                                    │
-│                                                             │
-│  livePanel                                                  │
-│  └── notes · chord · key · BPM · chroma bars                │
-│                                                             │
-│  circleOfFifths                                             │
-│  └── current key + nearby keys highlighted                  │
-│                                                             │
-│  guitarNeck                                                 │
-│  └── scale / chord shapes displayed on the fretboard        │
-└─────────────────────────────────────────────────────────────┘
+┌───────-───────────────────────────────────────────────────┐
+│ FRONTEND                                                  │
+│  pages/Listen.tsx: Key · Chord · Progression · Try next   │
+│    Tuner · Timeline + BPM · Scales · Fretboard            │
+│  Fretboard asks GET /api/scale for the detected key       │
+└───────────────────────────────────────────────────────────┘
 ```
 
+### API
+
+| Method | Route | Purpose |
+|---|---|---|
+| `POST` | `/api/analyze` | Audio chunk in → notes, chord, key, numerals, suggestions, scales, and BPM |
+| `GET` | `/api/scale?root=&mode=` | Returns scale pitch classes and fret positions across every string |
+| `POST` | `/api/auth/signup` · `/login` · `/logout` | Account creation and authentication |
+| `GET` | `/api/auth/me` | Check the current session |
+| `POST` | `/api/auth/password` | Change password (signs out every other session) |
+| `GET` | `/health` | Backend health check |
+
+---
+
+## Project layout
+
+```text
+backend/
+  app/
+    main.py              app setup, CORS, routers
+    routes/              analyze.py (audio + scales), auth.py (accounts)
+    audio/detection.py   Essentia signal processing
+    theory_bridge.py     detection output → theory engine
+    security.py          password hashing, sessions
+    database/            SQLAlchemy connection + models
+  theory/                the theory engine (handwritten)
+  tests/
+    audio/               recorded test chords (A, C, D, E, G)
+    chord_report.py      grades detection against the recordings
+frontend/src/
+  pages/                 Home.tsx, Listen.tsx, login.tsx
+  components/            one file per panel, plus CircleOfFifths,
+                         StarField, Fretboard, NavBar
+  audio/                 useMic.ts, wav.ts, pitch.ts
+  api.ts · types.ts · styles.css
+docs/                    research notes, project journal, screenshots
+```
+
+---
+
+## Testing detection accuracy
+
+I put together a test script at `backend/tests/chord_report.py` to see how well the detection pipeline performs on actual recordings.
+
+It splits each recording in `tests/audio/` into individual strums using the same constants as `useMic.ts`, sends each strum through the real `/api/analyze` route, and compares the detected chord against the expected result.
+
+Run it with:
+
+```bash
+cd backend
+source .venv/bin/activate
+python -m tests.chord_report
+```
+
+### Current results
+
+**70% exact chord accuracy and 82% correct root** across 133 strong strums.
+
+| Chord | Accuracy |
+|---|---:|
+| D | 88% |
+| C | 81% |
+| G | 71% |
+| A | 61% |
+| E | 54% |
+
+Most of the misses are close calls rather than completely unrelated chords. For example, A sometimes gets identified as F#m, G as Gmaj7 (partly due to the F# overtone), and E as Eadd9.
+
+There's still room to improve, especially with certain chord shapes and ringing overtones, but real test recordings is a big help in fine tuning
+
+---
+
+## Accounts and data
+
+Authentication is handled by the FastAPI backend.
+
+- **Passwords are never stored in plaintext.** The database keeps a bcrypt hash with a per-user salt. Passwords over bcrypt's 72-byte limit are rejected instead of being silently truncated.
+- **Sessions use random tokens.** Sign-in sets a random token in an httpOnly, SameSite=Lax cookie. The database only stores a SHA-256 hash of that token.
+- **Login errors don't reveal registered accounts.** A failed login returns the same message, "Wrong username or password," regardless of whether the username or password was incorrect.
+- **Signup validation:** usernames must be 3–32 characters and use letters, numbers, `_`, `.`, or `-`. Emails must be valid, and passwords must be at least 8 characters.
+
+**Before deploying this publicly:** HTTPS needs to be enabled and the cookie's `secure` flag turned on. Login rate limiting, password resets, and email verification are also still needed.
+
+---
+
+## Future work
+
+There's still plenty I'd like to add. Some of the next ideas are:
+
+- **More theory on the Listen page.** Bring the Circle of Fifths into the live workspace and highlight the current key and chord as they're detected.
+- **More fretboard controls.** Add a mode picker (Dorian, Mixolydian, etc.), capo support, and alternate tunings that all share the same source of state.
+- **MIDI input.** Run MIDI instruments through the same theory pipeline, with a piano view that grays out notes outside the current scale.
+- **Song mode.** Upload an audio file and display its chords on a beat grid, with four blocks per measure.
+- **Typed input.** Enter a progression like `C G Am F` and explore where it can go.
+- **Better chord detection.** Improve recognition of E and A shapes, along with more complex jazz voicings like 9ths, 11ths, and 13ths.
+
+---
+
+## Built with
+
+React · TypeScript · Vite · React Router · FastAPI · Essentia · SQLAlchemy · SQLite · bcrypt
