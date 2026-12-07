@@ -119,6 +119,10 @@ a.mode:hover h2 { color: var(--gold); }
 
 .cta { border: 1px solid var(--line); border-radius: 999px; padding: 10px 22px; color: var(--text); text-decoration: none; transition: border-color .2s, color .2s; }
 .cta:hover { border-color: var(--gold); color: var(--gold); }
+html { scroll-behavior: smooth; }
+section[id] {scroll-margin-top: 90px;}
+
+.how-diagram { width: 100%; height: auto; margin: 32px 0; }
 /***********home page hero words*********/
 .hero-title { font: 500 clamp(2rem, 4.6vw, 4rem)/1 var(--body); letter-spacing: -0.035em; white-space: nowrap; margin: 0; text-shadow: 0 0 24px var(--night), 0 0 48px var(--night); }
 .hero-row { display: flex; justify-content: space-between; align-items: center; gap: 24px; margin-top: 16px; }
@@ -139,7 +143,6 @@ a.mode:hover h2 { color: var(--gold); }
   flex-direction: column;
   min-height: 85vh;
   overflow: hidden;
-  margin-top: -24px;
 }
 
 .hero::after {
@@ -167,7 +170,7 @@ a.mode:hover h2 { color: var(--gold); }
   justify-content: center;
   align-items: center;
 }
-
+/***************/
 .nav {
   position: absolute;
   top: 0;
@@ -181,6 +184,7 @@ a.mode:hover h2 { color: var(--gold); }
   justify-content: space-between;
   align-items: center;
 }
+
 
 .nav-logo {
   color: var(--text);
