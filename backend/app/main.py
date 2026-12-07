@@ -98,4 +98,3 @@ def analyze_written(body: WrittenInput):
 
 from app.routes.analyze import router as analyze_router  # noqa: E402
 
-app.include_router(analyze_router)

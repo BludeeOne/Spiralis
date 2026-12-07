@@ -55,7 +55,6 @@ returned as a 400 response with a readable `detail` message.
 This keeps one bad audio chunk from crashing the entire server
 
 """
-from ast import arguments
 import json
 import tempfile
 
