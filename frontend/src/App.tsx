@@ -3,7 +3,7 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import Listen from './pages/Listen'
 import { Home } from './pages/Home'
-import { NavBar } from './components/NavBar'
+import { NavBar } from './components/shared/NavBar'
 import  Login  from './pages/login'
 
 export default function App() {

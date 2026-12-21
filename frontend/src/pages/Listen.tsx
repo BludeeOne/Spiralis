@@ -8,14 +8,14 @@ import { analyze, getScale } from '../api'
 import { useMic, type ChunkInfo } from '../audio/useMic'
 import type { AnalyzeResponse, HistoryItem, ScaleResponse } from '../types'
 
-import { ChordPanel } from '../components/ChordPanel'
-import { KeyPanel } from '../components/KeyPanel'
-import { ProgressionPanel } from '../components/ProgressionsPanel'
-import { ScalesPanel } from '../components/ScalesPanel'
-import { SuggestedPanel } from '../components/SuggestedPanel'
-import { Timeline } from '../components/Timeline'
-import { Tuner } from '../components/Tuner'
-import {Fretboard} from '../components/Fretboard'
+import { ChordPanel } from '../components/listen/ChordPanel'
+import { KeyPanel } from '../components/listen/KeyPanel'
+import { ProgressionPanel } from '../components/listen/ProgressionsPanel'
+import { ScalesPanel } from '../components/listen/ScalesPanel'
+import { SuggestedPanel } from '../components/listen/SuggestedPanel'
+import { Timeline } from '../components/listen/Timeline'
+import { Tuner } from '../components/listen/Tuner'
+import {Fretboard} from '../components/listen/Fretboard'
 
 
 // this commit weak is for upstrokes, currently trying to focus on down strokes, will see if turning off upstrokes fucks anything

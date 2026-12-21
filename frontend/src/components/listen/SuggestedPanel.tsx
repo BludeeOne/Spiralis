@@ -1,7 +1,7 @@
 /** SuggestedPanel.tsx — next-chord suggestions from progressions.py */
 
-import type { Numbered } from '../types'
-import { Panel, Pending } from './Panel'
+import type { Numbered } from '../../types'
+import { Panel, Pending } from '../shared/Panel'
 
 export function SuggestedPanel({ suggestions, pending }: { suggestions: Numbered[]; pending: boolean }) {
   return (

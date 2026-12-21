@@ -1,7 +1,7 @@
 
 import { Link } from 'react-router-dom'
-import { CircleOfFifths } from '../components/CircleOfFifths'
-import { StarField } from '../components/StarField'
+import { CircleOfFifths } from '../components/home/CircleOfFifths'
+import { StarField } from '../components/home/StarField'
 
 export function Home() {
     return (

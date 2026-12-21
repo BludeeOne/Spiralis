@@ -25,7 +25,7 @@ The main live microphone pipeline is working end to end. The browser records aud
 | `frontend/src/audio/useMic.ts`, `wav.ts` |
 
 | Tuner | Detects and displays the strongest pitch directly in the browser 
-| `audio/pitch.ts`, `components/Tuner.tsx` |
+| `audio/pitch.ts`, `components/listen/Tuner.tsx` |
 
 | Audio detection | Uses FFT, spectral peaks, HPCP chroma, and beat tracking to figure out which notes are playing, mostly from the essentia api 
 | `backend/app/audio/detection.py` |
@@ -40,7 +40,7 @@ The main live microphone pipeline is working end to end. The browser records aud
 | `theory/notes.py` |
 
 | Chord progression | Displays the chords played so far with Roman numerals like I–V–vi–IV 
-| `progressions.py`, `components/Timeline.tsx` |
+| `progressions.py`, `components/listen/Timeline.tsx` |
 
 | Next chord suggestions | Suggests possible chords to play next and labels them with Roman numerals 
 | `progressions.py` |
@@ -58,7 +58,7 @@ The main live microphone pipeline is working end to end. The browser records aud
 | `app/main.py`, `theory_bridge.py` |
 
 | Error handling | Tracks unfinished theory functions and tells the UI what's missing instead of crashing 
-| `routes/analyze.py`, `components/Panel.tsx` |
+| `routes/analyze.py`, `components/shared/Panel.tsx` |
 
 
 ## Languages, Libraries, and Frameworks

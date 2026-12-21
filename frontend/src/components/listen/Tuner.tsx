@@ -1,8 +1,8 @@
 /** Tuner.tsx — peak_hz as note + cents needle (see audio/pitch.ts) */
 
 import { useEffect, useRef, useState } from 'react'
-import { freqToNote, SHARPS, yin, type NoteReading } from '../audio/pitch'
-import { Panel } from './Panel'
+import { freqToNote, SHARPS, yin, type NoteReading } from '../../audio/pitch'
+import { Panel } from '../shared/Panel'
 
 const STANDARD = [
   { label: 'E2', midi: 40 }, { label: 'A2', midi: 45 }, { label: 'D3', midi: 50 },
