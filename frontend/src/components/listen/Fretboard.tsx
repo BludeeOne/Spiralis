@@ -20,7 +20,11 @@ const SHOWN = 12 // how many frets fit on screen
 const cxHelper = (fret: number) => fretX(fret - 0.5) //so its inbeteen frets
 const CAPO_X = NUT_X - 6 // middle of the drawn capo, the open notes sit on it
 const MARKERS = [3, 5, 7, 9, 12, 15, 17, 19, 21, 24] // fret markers
-const MARKER_Y = rowY(-1)  
+const MARKER_Y = rowY(-1)
+// the whole picture, tall enough for the guitar's body; the neck alone needs only 0 to 180
+const TOP = -64
+const BOTTOM = 214
+const percent = (y: number) => `${(y / 600) * 100}%` // margins count in the picture's width, 600
 
 interface Props {
     data: ScaleResponse | null // null when the scale could not be loaded
@@ -44,22 +48,18 @@ export function Fretboard({
 }: Props) {
     // notes of the picked scale that the key doesn't have, like Eb in C Dorian
     const isBorrowed = (pc: PitchClass) => !keyPcs.includes(pc)
-    // the frets on screen, 0 is the nut or the capo; a high capo runs into the end of the neck
     const { frets: neckFrets, bodyBelow, bodyAbove } = GUITARS[guitar]
-    const lastFret = Math.min(SHOWN, neckFrets - capo)
-    const frets = Array.from({ length: lastFret + 1 }, (_, i) => i)
+    const frets = Array.from({ length: neckFrets }, (_, i) => i + 1)
 
-    // the picture gets taller only on the sides where the body has come into view
-    const showsBody = capo + SHOWN > bodyBelow
-    const top = capo + SHOWN > bodyAbove ? -64 : 0
-    const bottom = showsBody ? 214 : 180
-
-    // frets count from the capo, the way you play them
-    const pcAt = (string: number, fret: number) => (TUNING_PCS[string] + capo + fret) % 12
-    const noteX = (fret: number) => {
-        if (fret > 0) return cxHelper(fret)
-        return capo ? CAPO_X : NUT_X - 12
+    // the picture opens up only on the sides where the body has come into view
+    const view = {
+        marginTop: capo + SHOWN > bodyAbove ? 0 : percent(TOP),
+        marginBottom: capo + SHOWN > bodyBelow ? 0 : percent(180 - BOTTOM),
     }
+    // the neck is drawn from its nut and slides left until the capo's fret is where the nut was
+    const slide = { transform: `translateX(${-capo * FRET_W}px)` }
+
+    const pcAt = (string: number, fret: number) => (TUNING_PCS[string] + fret) % 12
 
     const intervals = data ? intervalsIn(data) : []
     const litAt = (pc: PitchClass) => intervals.find((i) => i.pc === pc && highlights.includes(i.name))
@@ -67,6 +67,29 @@ export function Fretboard({
     const dotColor = (pc: PitchClass) => {
         if (pc === data?.root) return 'var(--gold)'
         return isBorrowed(pc) ? 'var(--coral)' : 'var(--text)'
+    }
+
+    const note = (string: number, fret: number, x: number) => {
+        const pc = pcAt(string, fret)
+        if (!data?.pcs.includes(pc) || (isBorrowed(pc) && !showBorrowed)) return null
+        const lit = litAt(pc)
+        return (
+            <g key={`${string}-${fret}`}>
+                <circle
+                    cx={x}
+                    cy={rowY(string)}
+                    r={lit ? 8.5 : 7}
+                    fill={lit?.color ?? dotColor(pc)}
+                    stroke={lit && isBorrowed(pc) ? 'var(--coral)' : 'none'}
+                    strokeWidth={2.5}
+                />
+                {lit && (
+                    <text className="fretboard-interval" x={x} y={rowY(string)}>
+                        {lit.label}
+                    </text>
+                )}
+            </g>
+        )
     }
 
     return (
@@ -145,110 +168,94 @@ export function Fretboard({
                     )}
                 </ul>
             </div>
-            <svg viewBox={`0 ${top} 600 ${bottom - top}`} className="fretboard">
-                {showsBody && (
-                    <g clipPath="url(#neck-view)" aria-hidden="true">
-                        <defs>
-                            <clipPath id="neck-view">
-                                <rect x={NUT_X} y={top} width={SHOWN * FRET_W + 2} height={bottom - top} rx={5} />
-                            </clipPath>
-                            <linearGradient id="body-gloss" x2=".5" y2="1">
-                                <stop offset="0" stopColor="#fff" stopOpacity=".2" />
-                                <stop offset=".3" stopColor="#b9aef4" stopOpacity=".07" />
-                                <stop offset=".55" stopColor="#fff" stopOpacity="0" />
-                                <stop offset=".8" stopColor="#b9aef4" stopOpacity=".1" />
-                                <stop offset="1" stopColor="#fff" stopOpacity="0" />
-                            </linearGradient>
-                        </defs>
-                        <g transform={`translate(${fretX(neckFrets - capo)} 0)`}>
-                            {guitar === 'acoustic' ? <AcousticBody /> : <ElectricBody />}
-                            {TUNING.map((_, string) => (
-                                <rect key={string} y={rowY(string) + 0.3} width={SHOWN * FRET_W} height={2.6} fill="#0b090c" opacity={0.55} />
-                            ))}
-                        </g>
-                        {/* the fretboard lies on top of the body */}
-                        <rect
-                            x={fretX(bodyBelow - capo) - 1}
-                            y={rowY(5) - 10}
-                            width={(neckFrets - bodyBelow) * FRET_W + 3}
-                            height={140}
-                            fill="var(--panel)"
-                        />
-                    </g>
-                )}
-                {TUNING.map((name, string) => (
-                    <g key={string}>
-                        <line
-                            x1={ NUT_X }
-                            x2={fretX(SHOWN)}
-                            y1={rowY(string)}
-                            y2={rowY(string)}
-                            stroke="currentColor"
-                        />
-                        <text
-                            x={10}
-                            y={rowY(string)}
-                            fill="currentColor"
-                            dominantBaseline="middle"
-                        >
-                            {name}
-                        </text>
-                    </g>
-                ))}
-                {frets.map((i) => (
-                    <line
-                        key={i}
-                        x1={fretX(i)}
-                        x2={fretX(i)}
-                        y1={rowY(0)}
-                        y2={rowY(5)}
-                        stroke="currentColor"
-                        strokeWidth={i === 0 ? 4 : 1}
-                    />
-                ))}
-                {capo > 0 && (
-                    <g>
-                        <rect x={CAPO_X - 11} y={rowY(5) - 14} width={22} height={148} rx={11} fill="var(--capo)" />
-                        <text className="fretboard-capo" x={CAPO_X} y={MARKER_Y}>{capo}</text>
-                    </g>
-                )}
-                {data && TUNING.map((_, string) =>
-                    frets.map((f) => {
-                        const pc = pcAt(string, f)
-                        if (!data.pcs.includes(pc) || (isBorrowed(pc) && !showBorrowed)) return null
-                        const lit = litAt(pc)
-                        return (
-                            <g key={`${string}-${f}`}>
-                                <circle
-                                    cx={noteX(f)}
-                                    cy={rowY(string)}
-                                    r={lit ? 8.5 : 7}
-                                    fill={lit?.color ?? dotColor(pc)}
-                                    stroke={lit && isBorrowed(pc) ? 'var(--coral)' : 'none'}
-                                    strokeWidth={2.5}
-                                />
-                                {lit && (
-                                    <text className="fretboard-interval" x={noteX(f)} y={rowY(string)}>
-                                        {lit.label}
-                                    </text>
-                                )}
+            <div className="fretboard-view">
+                <svg viewBox={`0 ${TOP} 600 ${BOTTOM - TOP}`} className="fretboard" style={view}>
+                    <defs>
+                        <clipPath id="neck-view">
+                            <rect x={NUT_X - 2} y={TOP} width={SHOWN * FRET_W + 4} height={BOTTOM - TOP} rx={5} />
+                        </clipPath>
+                        <linearGradient id="body-gloss" x2=".5" y2="1">
+                            <stop offset="0" stopColor="#fff" stopOpacity=".2" />
+                            <stop offset=".3" stopColor="#b9aef4" stopOpacity=".07" />
+                            <stop offset=".55" stopColor="#fff" stopOpacity="0" />
+                            <stop offset=".8" stopColor="#b9aef4" stopOpacity=".1" />
+                            <stop offset="1" stopColor="#fff" stopOpacity="0" />
+                        </linearGradient>
+                    </defs>
+                    <g clipPath="url(#neck-view)">
+                        <g className="fretboard-neck" style={slide}>
+                            <g transform={`translate(${fretX(neckFrets)} 0)`} aria-hidden="true">
+                                {guitar === 'acoustic' ? <AcousticBody /> : <ElectricBody />}
+                                {TUNING.map((_, string) => (
+                                    <rect key={string} y={rowY(string) + 0.3} width={SHOWN * FRET_W} height={2.6} fill="#0b090c" opacity={0.55} />
+                                ))}
                             </g>
-                        )
-                    }))}  
-                {MARKERS.map((marker) => {
-                    const fret = marker - capo
-                    if (fret < 1 || fret > lastFret) return null
-                    // the outline only shows where a marker sits on the body; the acoustic has diamond inlays
-                    return (marker % 12 === 0 ? [-5, 5] : [0]).map((dx) => (
-                        <path
-                            key={`${marker}${dx}`}
-                            className="fretboard-marker"
-                            transform={`translate(${cxHelper(fret) + dx} ${MARKER_Y})`}
-                            d={guitar === 'acoustic' ? 'M0,-4.5 L3.8,0 0,4.5 -3.8,0Z' : 'M-3,0 a3,3 0 1 0 6,0 a3,3 0 1 0 -6,0'}
-                        />
-                    ))
-                })}
-            </svg>
+                            {/* the fretboard lies on top of the body */}
+                            <rect
+                                x={fretX(bodyBelow) - 1}
+                                y={rowY(5) - 10}
+                                width={(neckFrets - bodyBelow) * FRET_W + 3}
+                                height={140}
+                                fill="var(--panel)"
+                            />
+                            {[0, ...frets].map((i) => (
+                                <line
+                                    key={i}
+                                    x1={fretX(i)}
+                                    x2={fretX(i)}
+                                    y1={rowY(0)}
+                                    y2={rowY(5)}
+                                    stroke="currentColor"
+                                    strokeWidth={i === 0 ? 4 : 1}
+                                />
+                            ))}
+                            {MARKERS.filter((marker) => marker <= neckFrets).map((marker) =>
+                                // the outline only shows where a marker sits on the body; the acoustic has diamond inlays
+                                (marker % 12 === 0 ? [-5, 5] : [0]).map((dx) => (
+                                    <path
+                                        key={`${marker}${dx}`}
+                                        className="fretboard-marker"
+                                        transform={`translate(${cxHelper(marker) + dx} ${MARKER_Y})`}
+                                        d={guitar === 'acoustic' ? 'M0,-4.5 L3.8,0 0,4.5 -3.8,0Z' : 'M-3,0 a3,3 0 1 0 6,0 a3,3 0 1 0 -6,0'}
+                                    />
+                                )))}
+                        </g>
+                    </g>
+                    {/* the strings stay put while the neck slides under them */}
+                    {TUNING.map((name, string) => (
+                        <g key={string}>
+                            <line
+                                x1={NUT_X}
+                                x2={fretX(SHOWN)}
+                                y1={rowY(string)}
+                                y2={rowY(string)}
+                                stroke="currentColor"
+                            />
+                            <text
+                                x={10}
+                                y={rowY(string)}
+                                fill="currentColor"
+                                dominantBaseline="middle"
+                            >
+                                {name}
+                            </text>
+                        </g>
+                    ))}
+                    <g clipPath="url(#neck-view)">
+                        <g className="fretboard-neck" style={slide}>
+                            {TUNING.map((_, string) => frets.map((fret) => note(string, fret, cxHelper(fret))))}
+                        </g>
+                    </g>
+                    {capo > 0 && (
+                        <g>
+                            <rect x={CAPO_X - 11} y={rowY(5) - 14} width={22} height={148} rx={11} fill="var(--capo)" />
+                            <text className="fretboard-capo" x={CAPO_X} y={MARKER_Y}>{capo}</text>
+                        </g>
+                    )}
+                    {/* the open strings, at the nut or on the capo */}
+                    {TUNING.map((_, string) => note(string, capo, capo ? CAPO_X : NUT_X - 12))}
+                </svg>
+            </div>
         </Panel>
     )
 }
