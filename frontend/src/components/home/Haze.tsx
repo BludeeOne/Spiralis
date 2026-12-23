@@ -1,12 +1,13 @@
 import { useEffect, useRef } from 'react'
-import { easeStep, playWhileVisible } from './playWhileVisible'
+import { createHazeField, FIELD_HEIGHT, FIELD_WIDTH, type Point } from './hazeField'
+import { playWhileVisible } from './playWhileVisible'
 import { createShader } from './shader'
 
 // Slow fog around the spiral, printed as halftone dots. The dots stay in place
 // and swell or shrink as the fog drifts past them.
 // Distances, and the pointer, are in units of the hero picture, which is 1280 wide.
 const FRAGMENT_SHADER = `
-uniform vec3 points[2]; // the pointer, and the end of the wake it leaves
+uniform sampler2D field; // how far the pointer has pushed the haze, from hazeField.ts
 
 const vec2 CENTER = vec2(1002.0, 440.0); // of the spiral in strings.png
 const float SCALE = 0.8;
@@ -37,23 +38,22 @@ void main() {
     float radius = length(fromSpiral);
 
     gl_FragColor = vec4(0.0);
-    if (radius > 620.0) return;
+    if (radius > 1000.0) return;
 
     // The fog turns with the spiral, folds into itself, and is pushed aside by the pointer.
-    // The gap is widest at the pointer and closes toward the end of its wake.
-    vec2 wake = points[1].xy - points[0].xy;
-    float along = clamp(dot(dotCenter - points[0].xy, wake) / max(dot(wake, wake), 1.0), 0.0, 1.0);
-    vec2 fromPointer = dotCenter - points[0].xy - wake * along;
-    float parting = mix(points[0].z, points[1].z, along) * exp(-dot(fromPointer, fromPointer) / 11000.0);
+    vec3 pushed = texture2D(field, dotCenter / vec2(1280.0, 960.0)).xyz;
+    vec2 push = pushed.xy * 255.0 - 128.0;
     float angle = -time * 0.035;
     mat2 drift = mat2(cos(angle), sin(angle), -sin(angle), cos(angle));
-    vec2 p = drift * (fromSpiral - fromPointer * parting * 0.7) / 125.0;
+    vec2 p = drift * (fromSpiral - push / SCALE) / 150.0;
     vec2 fold = vec2(clouds(p + vec2(0.0, time * 0.07)), clouds(p + vec2(5.2, -time * 0.06)));
     float fog = smoothstep(0.34, 0.82, clouds(p * 1.15 + 2.6 * fold + vec2(time * 0.045, 0.0)));
 
     float glow = 0.30 * exp(-pow(radius / 150.0, 1.3));
-    float reach = 1.02 * exp(-pow(radius / 330.0, 2.6));
-    float amount = clamp(radius / 125.0, 0.12, 1.0) * (glow + fog * reach) * (1.0 - 0.75 * parting);
+    float reach = 0.88 * exp(-pow(radius / 520.0, 2.6));
+    float amount = clamp(radius / 125.0, 0.12, 1.0) * (glow + fog * reach) * (1.0 - pushed.z);
+    // Fades out before the edges of the canvas, which would cut it off in a straight line.
+    amount *= smoothstep(0.0, 130.0, dotCenter.y) * (1.0 - smoothstep(700.0, 820.0, dotCenter.y));
 
     // More fog fills more of the dot, first red and then pink.
     float edge = 0.5 - 0.25 * (cos(inDot.x * 6.2832) + cos(inDot.y * 6.2832));
@@ -74,44 +74,33 @@ export function Haze() {
         // Without WebGL the hero just has no haze.
         if (!canvas || !hero || !shader) return
 
-        const pointer = [0, 0, 0]
-        const wakeEnd = [0, 0, 0]
-        let isOver = false
+        const field = createHazeField()
+        let pointer: Point | null = null
+        let lastPointer: Point | null = null
+        let isMoving = false
         let lastSeconds = 0
 
         const stop = playWhileVisible(canvas, {
             // Smoother while the haze reacts to the pointer, lighter while it only drifts.
-            frameGap: () => (pointer[2] > 0.02 || isOver ? 16 : 32),
+            frameGap: () => (isMoving || pointer ? 16 : 32),
             resize: shader.resize,
             draw: (seconds, still) => {
-                const elapsed = seconds - lastSeconds
+                if (!still) isMoving = field.move(seconds - lastSeconds, lastPointer, pointer)
                 lastSeconds = seconds
+                lastPointer = pointer
 
-                pointer[2] = still ? 0 : pointer[2] + (Number(isOver) - pointer[2]) * easeStep(elapsed, isOver ? 0.12 : 0.5)
-                wakeEnd[0] += (pointer[0] - wakeEnd[0]) * easeStep(elapsed, 0.15)
-                wakeEnd[1] += (pointer[1] - wakeEnd[1]) * easeStep(elapsed, 0.15)
-                wakeEnd[2] = pointer[2] * 0.2
-
-                shader.draw(still ? 40 : 40 + seconds * 0.7, [pointer, wakeEnd])
+                shader.setField(FIELD_WIDTH, FIELD_HEIGHT, field.pixels)
+                shader.draw(still ? 40 : 40 + seconds)
             }
         })
 
-        // The gap sits exactly where the pointer is. Only the wake behind it takes time to close.
         const followPointer = (event: PointerEvent) => {
             const box = canvas.getBoundingClientRect()
             const scale = 1280 / box.width
 
-            pointer[0] = (event.clientX - box.left) * scale
-            pointer[1] = (event.clientY - box.top) * scale
-
-            // Coming back after the haze has closed: start fresh, without a wake across the page.
-            if (pointer[2] < 0.05) {
-                wakeEnd[0] = pointer[0]
-                wakeEnd[1] = pointer[1]
-            }
-            isOver = true
+            pointer = { x: (event.clientX - box.left) * scale, y: (event.clientY - box.top) * scale }
         }
-        const releasePointer = () => { isOver = false }
+        const releasePointer = () => { pointer = null }
 
         hero.addEventListener('pointermove', followPointer)
         hero.addEventListener('pointerleave', releasePointer)

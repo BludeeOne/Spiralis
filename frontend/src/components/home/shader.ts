@@ -46,7 +46,8 @@ const createProgram = (gl: WebGLRenderingContext, fragmentShader: string) => {
 }
 
 // Fills a canvas with a fragment shader, which can use everything in SHARED
-// and declares its own `uniform vec3 points[n]`: x, y and strength for each spot that reacts.
+// and declares what else it needs: `uniform vec3 points[n]`, with x, y and strength for each
+// spot that reacts, or `uniform sampler2D field`, a small picture sent with setField.
 // Returns null where WebGL is not available.
 export const createShader = (canvas: HTMLCanvasElement, fragmentShader: string) => {
     const gl = canvas.getContext('webgl', { antialias: false })
@@ -68,6 +69,7 @@ export const createShader = (canvas: HTMLCanvasElement, fragmentShader: string) 
     const scaleUniform = gl.getUniformLocation(program, 'scale')
     const timeUniform = gl.getUniformLocation(program, 'time')
     const pointsUniform = gl.getUniformLocation(program, 'points')
+    let field: WebGLTexture | null = null
 
     return {
         resize: () => {
@@ -80,13 +82,24 @@ export const createShader = (canvas: HTMLCanvasElement, fragmentShader: string) 
             gl.uniform2f(sizeUniform, canvas.width, canvas.height)
             gl.uniform1f(scaleUniform, canvas.width / canvas.offsetWidth)
         },
-        draw: (time: number, points: number[][]) => {
+        setField: (width: number, height: number, pixels: Uint8Array) => {
+            if (!field) {
+                field = gl.createTexture()
+                gl.bindTexture(gl.TEXTURE_2D, field)
+                gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR)
+                gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
+                gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
+            }
+            gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, width, height, 0, gl.RGBA, gl.UNSIGNED_BYTE, pixels)
+        },
+        draw: (time: number, points: number[][] = []) => {
             gl.uniform1f(timeUniform, time)
-            gl.uniform3fv(pointsUniform, points.flat())
+            if (points.length) gl.uniform3fv(pointsUniform, points.flat())
             gl.drawArrays(gl.TRIANGLES, 0, 3)
         },
         remove: () => {
             gl.deleteBuffer(buffer)
+            gl.deleteTexture(field)
             gl.deleteProgram(program)
         }
     }
