@@ -2,7 +2,7 @@
  * api.ts — POSTs each WAV chunk to /api/analyze and returns the typed
  * AnalyzeResponse. The Vite dev server proxies /api to FastAPI on :8000.
  */
-import type { AnalyzeResponse, HistoryItem, ScaleResponse, TypedResponse } from './types'
+import type { AnalyzeResponse, ChordShape, HistoryItem, ScaleResponse, TypedResponse } from './types'
 
 //turns a FastAPI error into a sentence, for login and typed chords
 function getErrorMessage(detail: unknown): string {
@@ -52,6 +52,12 @@ export async function getScale(root: number, mode: string): Promise<ScaleRespons
   return res.json()
 }
 
+/** The ways to finger a chord, the best one first. */
+export async function getShapes(root: number, suffix: string): Promise<ChordShape[]> {
+  const res = await fetch(`/api/fingerings?root=${root}&suffix=${encodeURIComponent(suffix)}`)
+  if (!res.ok) throw new Error(`The backend returned ${res.status}. Check the uvicorn terminal for the traceback.`)
+  return (await res.json()).shapes
+}
 
 export async function login(login: string, password: string): Promise<void> {
     const res = await fetch('/api/auth/login', {
