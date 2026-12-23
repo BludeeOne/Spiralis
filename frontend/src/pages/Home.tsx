@@ -1,6 +1,7 @@
 
 import { Link } from 'react-router-dom'
 import { Cable } from '../components/home/Cable'
+import { Score } from '../components/home/Score'
 import { StarField } from '../components/home/StarField'
 import './home.css'
 
@@ -87,14 +88,15 @@ export function Home() {
                         </div>
                     </div>
                 </section>
+
+                <section className="home-section home-score">
+                    <img className="home-hairs" src="/home/hair-edge.png" alt="" loading="lazy" />
+                    <div className="home-grain" />
+                    <Score />
+                </section>
             </div>
 
             <div className="app">
-                <img
-                    className="how-diagram"
-                    src="/how-it-works.svg"
-                    alt="How Spiralis works: microphone, strum detector, Essentia, theory engine, the board"
-                />
                 <section id="about">
                     <h1>Why Spiralis?</h1>
                     <p>The original idea for Spiralis came long before the capstone class and was actually concieved as a frustration I had with the lack of a central hub for music theory and song creation. I have always been 
