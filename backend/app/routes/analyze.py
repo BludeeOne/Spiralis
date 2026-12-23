@@ -72,6 +72,7 @@ BRIDGE = [
     "identify_chord_chroma",
     "estimate_key",
     "roman_numeral",
+    "simple_numeral",
     "suggest_next",
     "fitting_scales",
     "spell",
@@ -234,6 +235,11 @@ def analyze(audio: UploadFile = File(...), history: str = Form("[]")):
             "name": h["name"],
             "numeral": (
                 _call("roman_numeral", pending, h, key)
+                if key
+                else None
+            ),
+            "simple": (
+                _call("simple_numeral", pending, h, key)
                 if key
                 else None
             ),

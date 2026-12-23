@@ -136,7 +136,7 @@ export default function Listen() {
         {/* big name = last committed chord; small line under it = what's being heard right now */}
         <ChordPanel live={committed?.chord ?? null} notes={heard?.notes ?? []} listening={mic.listening}
           selected={selected !== null ? history[selected] ?? null : null} pending={pending.has('identify_chord')} />
-        <ProgressionPanel progression={committed?.progression ?? []} pending={pending.has('roman_numeral')} />
+        <ProgressionPanel progression={committed?.progression ?? []} pending={pending.has('simple_numeral')} />
         <Tuner analyser={mic.analyser} />
         <SuggestedPanel suggestions={committed?.suggestions ?? []} pending={pending.has('suggest_next')} />
         {/* BPM now comes from strong-strum spacing in the browser; the backend's is always empty for short chunks */}

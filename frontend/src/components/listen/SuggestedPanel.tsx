@@ -9,7 +9,7 @@ export function SuggestedPanel({ suggestions, pending }: { suggestions: Numbered
       {suggestions.length ? (
         <ul className="suggestions">
           {suggestions.map((s) => (
-            <li key={s.name}><span className="s-name">{s.name}</span><span className="s-num">{s.numeral}</span></li>
+            <li key={s.name}><span className="s-name">{s.name}</span><span className="s-num">{s.simple}</span></li>
           ))}
         </ul>
       ) : pending ? <Pending fn="suggest_next" /> : <p className="empty">Suggestions follow the key</p>}

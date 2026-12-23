@@ -36,7 +36,8 @@ export interface KeyInfo {
 
 export interface Numbered {
   name: string // "G7"
-  numeral: string | null // "V7"
+  numeral: string | null // full notation, "V7"
+  simple: string | null // plain "V", null when the root is outside the key
 }
 
 

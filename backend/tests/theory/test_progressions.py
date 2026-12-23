@@ -1,5 +1,5 @@
 from theory.chords import build
-from theory.progressions import detect_key, diatonic_chord, progression_name, roman_numeral, suggest_next
+from theory.progressions import detect_key, diatonic_chord, progression_name, roman_numeral, simple_numeral, suggest_next
 
 
 def test_diatonic_triads_in_c_major():
@@ -28,6 +28,26 @@ def test_borrowed_and_secondary_chords():
 
 def test_v_in_g():
     assert roman_numeral(2, "", 7, "major") == "V"
+
+
+def test_simple_numerals_drop_extensions():
+    assert simple_numeral(0, "maj7", 0, "major") == "I"
+    assert simple_numeral(9, "m7", 0, "major") == "vi"
+    assert simple_numeral(7, "7sus4", 0, "major") == "V"
+    assert simple_numeral(4, "7", 0, "major") == "III"  # V7/vi in full notation
+    assert simple_numeral(11, "m7b5", 0, "major") == "vii"
+
+
+def test_simple_numerals_in_a_minor():
+    # Am F C G
+    chords_played = [(9, "m"), (5, ""), (0, ""), (7, "")]
+    assert [simple_numeral(r, s, 9, "minor") for r, s in chords_played] == ["i", "VI", "III", "VII"]
+    assert simple_numeral(4, "7", 9, "minor") == "V"
+
+
+def test_simple_numeral_outside_the_key_is_none():
+    assert simple_numeral(10, "", 0, "major") is None  # Bb in C
+    assert simple_numeral(8, "dim7", 9, "minor") is None  # G#dim7 in A minor
 
 
 def test_suggest_next_from_v_goes_home():
