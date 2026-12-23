@@ -18,6 +18,7 @@
   --fifth: #6ab7ff;
   --seventh: #c48bff;
   --ninth: #ff9ad5;
+  --capo: #6f6ac4;
 
   --display: 'Fraunces', 'Iowan Old Style', Georgia, serif;
   --body: 'Instrument Sans', system-ui, -apple-system, sans-serif;
@@ -236,6 +237,12 @@ button.fretboard-value {
     text-anchor: middle;
     dominant-baseline: central;
     pointer-events: none;
+}
+.fretboard-capo {
+    font: 600 11px var(--body);
+    fill: var(--text);
+    text-anchor: middle;
+    dominant-baseline: central;
 }
 .fretboard-legend label { color: var(--text); cursor: pointer; }
 .fretboard-legend input {
