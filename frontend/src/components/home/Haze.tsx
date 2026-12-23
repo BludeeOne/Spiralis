@@ -1,42 +1,16 @@
 import { useEffect, useRef } from 'react'
 import { playWhileVisible } from './playWhileVisible'
-
-const VERTEX_SHADER = `
-attribute vec2 corner;
-void main() { gl_Position = vec4(corner, 0.0, 1.0); }
-`
+import { createShader } from './shader'
 
 // Slow fog around the spiral, printed as halftone dots. The dots stay in place
 // and swell or shrink as the fog drifts past them.
-// Distances are in units of the hero picture, which is 1280 wide.
+// Distances, and the pointer, are in units of the hero picture, which is 1280 wide.
 const FRAGMENT_SHADER = `
-precision highp float;
-
-uniform vec2 size;
-uniform float time;
-uniform vec3 pointer; // x, y, and how strongly the fog parts there
-
 const vec2 CENTER = vec2(1002.0, 440.0); // of the spiral in hero-strings.png
 const float SCALE = 0.8;
 const float DOT = 4.75;
 const vec3 RED = vec3(0.659, 0.063, 0.110);
 const vec3 PINK = vec3(0.957, 0.765, 0.776);
-
-float hash(vec2 p) {
-    p = fract(p * vec2(123.34, 345.45));
-    p += dot(p, p + 34.345);
-    return fract(p.x * p.y);
-}
-
-float noise(vec2 p) {
-    vec2 i = floor(p), f = fract(p);
-    f = f * f * (3.0 - 2.0 * f);
-    return mix(
-        mix(hash(i), hash(i + vec2(1, 0)), f.x),
-        mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x),
-        f.y
-    );
-}
 
 // Several layers of noise, each finer and fainter than the last.
 float clouds(vec2 p) {
@@ -84,70 +58,27 @@ void main() {
 }
 `
 
-const createProgram = (gl: WebGLRenderingContext) => {
-    const program = gl.createProgram()
-
-    for (const [type, source] of [[gl.VERTEX_SHADER, VERTEX_SHADER], [gl.FRAGMENT_SHADER, FRAGMENT_SHADER]] as const) {
-        const shader = gl.createShader(type)
-        if (!program || !shader) return null
-
-        gl.shaderSource(shader, source)
-        gl.compileShader(shader)
-        gl.attachShader(program, shader)
-        gl.deleteShader(shader)
-    }
-
-    gl.linkProgram(program)
-
-    return gl.getProgramParameter(program, gl.LINK_STATUS) ? program : null
-}
-
 export function Haze() {
     const canvasRef = useRef<HTMLCanvasElement>(null)
 
     useEffect(() => {
         const canvas = canvasRef.current
         const hero = canvas?.parentElement
-        const gl = canvas?.getContext('webgl', { antialias: false })
-        const program = gl && createProgram(gl)
+        const shader = canvas && createShader(canvas, FRAGMENT_SHADER)
 
         // Without WebGL the hero just has no haze.
-        if (!canvas || !hero || !gl || !program) return
-
-        // One triangle big enough to cover the canvas.
-        const buffer = gl.createBuffer()
-        gl.useProgram(program)
-        gl.bindBuffer(gl.ARRAY_BUFFER, buffer)
-        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW)
-
-        const corner = gl.getAttribLocation(program, 'corner')
-        gl.enableVertexAttribArray(corner)
-        gl.vertexAttribPointer(corner, 2, gl.FLOAT, false, 0, 0)
-
-        const sizeUniform = gl.getUniformLocation(program, 'size')
-        const timeUniform = gl.getUniformLocation(program, 'time')
-        const pointerUniform = gl.getUniformLocation(program, 'pointer')
+        if (!canvas || !hero || !shader) return
 
         const pointer = [900, 400, 0]
         const target = [900, 400, 0]
 
         const stop = playWhileVisible(canvas, {
             frameGap: 32,
-            resize: () => {
-                // Capped so big monitors don't work harder than they need to.
-                const width = Math.min(2200, canvas.offsetWidth * Math.min(window.devicePixelRatio || 1, 1.5))
-
-                canvas.width = width
-                canvas.height = width * canvas.offsetHeight / canvas.offsetWidth
-                gl.viewport(0, 0, canvas.width, canvas.height)
-                gl.uniform2f(sizeUniform, canvas.width, canvas.height)
-            },
+            resize: shader.resize,
             draw: (seconds, still) => {
                 pointer.forEach((value, i) => { pointer[i] += (target[i] - value) * 0.07 })
 
-                gl.uniform1f(timeUniform, still ? 40 : 40 + seconds * 0.7)
-                gl.uniform3f(pointerUniform, pointer[0], pointer[1], still ? 0 : pointer[2])
-                gl.drawArrays(gl.TRIANGLES, 0, 3)
+                shader.draw(still ? 40 : 40 + seconds * 0.7, pointer[0], pointer[1], still ? 0 : pointer[2])
             }
         })
 
@@ -168,8 +99,7 @@ export function Haze() {
             stop()
             hero.removeEventListener('pointermove', followPointer)
             hero.removeEventListener('pointerleave', releasePointer)
-            gl.deleteBuffer(buffer)
-            gl.deleteProgram(program)
+            shader.remove()
         }
     }, [])
 
