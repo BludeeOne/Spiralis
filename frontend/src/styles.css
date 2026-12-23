@@ -122,7 +122,6 @@ code { font-size: .9em; color: var(--text); }
 html { scroll-behavior: smooth; }
 section[id] {scroll-margin-top: 90px;}
 
-.how-diagram { width: 100%; height: auto; margin: 32px 0; }
 /***************/
 .nav {
   position: absolute;
