@@ -237,15 +237,18 @@ def detect_key(chord_sets: list[list[int]]) -> tuple[int, str] | None:
             if last and (root, suffix) == last:
                 total += fit
 
-        # A V -> I ending is a strong clue in both major and minor keys
+        # A V -> I ending is a clue in both major and minor keys. It must stay a
+        # small one: C -> F inside C major looks just like V -> I in F. And a
+        # minor chord is no V, so Am -> Dm doesn't count
         if len(played) >= 2:
             previous = identify(list(played[-2]))
 
             if previous:
-                previous_root = previous[0]
+                previous_root, previous_suffix = previous
+                is_dominant = previous_root == (tonic + 7) % 12 and not is_minorish(previous_suffix)
 
-                if previous_root == (tonic + 7) % 12 and last_root == tonic:
-                    total += 10
+                if is_dominant and last_root == tonic:
+                    total += 4
 
         #give the first chord a smaller weight.
         if first:
