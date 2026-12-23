@@ -6,7 +6,8 @@ import { useCallback, useRef, useState, useEffect } from 'react'
 
 import { analyze, getScale } from '../api'
 import { useMic, type ChunkInfo } from '../audio/useMic'
-import type { AnalyzeResponse, HistoryItem, ScaleResponse } from '../types'
+import { useSession } from '../session/useSession'
+import type { ScaleResponse } from '../types'
 
 import { ChordPanel } from '../components/listen/ChordPanel'
 import { KeyPanel } from '../components/listen/KeyPanel'
@@ -22,15 +23,9 @@ import {Fretboard} from '../components/listen/Fretboard'
 const COMMIT_WEAK = false
 
 export default function Listen() {
-  const [committed, setCommitted] = useState<AnalyzeResponse | null>(null)
-  const [heard, setHeard] = useState<AnalyzeResponse | null>(null)
-  const [history, setHistory] = useState<HistoryItem[]>([])
-  const [selected, setSelected] = useState<number | null>(null)
+  const { committed, heard, history, historyRef, selected, setHeard, setSelected, commit, reset } = useSession()
   const [backendError, setBackendError] = useState<string | null>(null)
   const [scale, setScale] = useState<ScaleResponse | null>(null)
-
-  const historyRef = useRef(history)
-  historyRef.current = history
 
   const listenBusy = useRef(false)
   const strumBusy = useRef(false)
@@ -68,7 +63,7 @@ export default function Listen() {
     } finally {
       listenBusy.current = false
     }
-  }, [])
+  }, [historyRef, setHeard])
 
   // strum chunks: never dropped. If one
   // is queued and sent right after, so quick changes all make it in order
@@ -86,11 +81,7 @@ export default function Listen() {
         setHeard(res)
 
         // a strum that didn't resolve to a chord leaves the last one on screen
-        if (res.chord) {
-          setCommitted(res)
-          setHistory(res.history)
-          historyRef.current = res.history // the queued strum must build on this one
-        }
+        if (res.chord) commit(res)
         setBackendError(null)
       } catch (err) {
         report(err)
@@ -101,7 +92,7 @@ export default function Listen() {
     }
 
     strumBusy.current = false
-  }, [])
+  }, [commit, historyRef, setHeard])
 
   const onChunk = useCallback((wav: Blob, info: ChunkInfo) => {
     if (info.kind === 'strum' && (info.strong || COMMIT_WEAK)) sendStrum(wav)
@@ -110,7 +101,6 @@ export default function Listen() {
 
   const mic = useMic(onChunk)
   const pending = new Set((committed ?? heard)?.pending ?? [])
-  const reset = () => { setHistory([]); setCommitted(null); setHeard(null); setSelected(null) }
 
 
   return (
