@@ -240,6 +240,17 @@ button.fretboard-value {
 }
 .fretboard-shapes { margin: 4px 0 8px; }
 .fretboard-shapes b { font-weight: 600; color: var(--gold); }
+.fretboard-marker {
+    fill: var(--muted);
+    stroke: var(--panel);
+    stroke-width: 5;
+    paint-order: stroke;
+}
+.guitar-label {
+    font: 600 14px var(--display);
+    fill: #33240f;
+    text-anchor: middle;
+}
 .fretboard-capo {
     font: 600 11px var(--body);
     fill: var(--text);
