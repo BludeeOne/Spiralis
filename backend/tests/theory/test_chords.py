@@ -1,6 +1,17 @@
 import pytest
 
-from theory.chords import build, chord_name, identify, identify_chroma, is_minorish, slash_name
+from theory.chords import (
+    CHORD_TYPES,
+    build,
+    chord_name,
+    chord_spelling,
+    identify,
+    identify_chroma,
+    is_minorish,
+    slash_name,
+)
+from theory.notes import key_spelling, pitch_of
+from theory.progressions import diatonic_chord
 
 
 def test_build():
@@ -64,3 +75,45 @@ def test_names():
     assert is_minorish("m7")
     assert is_minorish("dim")
     assert not is_minorish("maj7")
+
+
+@pytest.mark.parametrize(
+    ("root", "suffix", "key", "mode", "expected"),
+    [
+        (2, "", "C", "major", "D F# A"),
+        (4, "7", "C", "major", "E G# B D"),
+        (10, "", "C", "major", "Bb D F"),
+        (5, "m", "C", "major", "F Ab C"),
+        (6, "dim", "C", "major", "F# A C"),  # not Gb Bbb Dbb
+        (1, "dim", "D", "minor", "C# E G"),
+        (8, "dim7", "A", "minor", "G# B D F"),
+        (0, "dim", "C#", "minor", "B# D# F#"),  # the raised 7th keeps its name as a root
+        (0, "add9", "C", "major", "C D E G"),
+    ],
+)
+def test_chord_spelling(root, suffix, key, mode, expected):
+    spelled = chord_spelling(root, suffix, pitch_of(key), mode)
+    assert list(spelled.values()) == expected.split()
+
+
+@pytest.mark.parametrize("mode", ["major", "minor"])
+@pytest.mark.parametrize("tonic", range(12))
+def test_chords_in_the_key_keep_the_key_spelling(tonic, mode):
+    scale = key_spelling(tonic, mode)
+
+    for degree in range(7):
+        root, suffix = diatonic_chord(degree, tonic, mode)
+
+        for pitch, name in chord_spelling(root, suffix, tonic, mode).items():
+            # the major V in minor has a raised 7th, which is outside the scale
+            assert name == scale.get(pitch, name)
+
+
+@pytest.mark.parametrize("suffix", CHORD_TYPES)
+def test_spelled_names_are_the_chord_notes(suffix):
+    for root in range(12):
+        for tonic in range(12):
+            for mode in ("major", "minor"):
+                spelled = chord_spelling(root, suffix, tonic, mode)
+                assert set(spelled) == build(root, suffix)
+                assert all(pitch_of(name) == pitch for pitch, name in spelled.items())

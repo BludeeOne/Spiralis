@@ -19,6 +19,11 @@ def _flats(key):
     return notes.uses_flats(key["tonic"], key["mode"])
 
 
+def _chord_names(root, suffix, key):
+    """note names for a chord in a key, by pitch class"""
+    return chords.chord_spelling(root, suffix, key["tonic"], key["mode"])
+
+
 def _key(tonic, mode):
     """Build the key dictionary used by the app with spelled names"""
     tonic = tonic % 12
@@ -123,12 +128,11 @@ def suggest_next(chord, key):
         key["mode"],
     )
 
-    flats = _flats(key)
     return [
         {
             "root": root,
             "suffix": suffix,
-            "name": chords.chord_name(root, suffix, flats),
+            "name": _chord_names(root, suffix, key)[root] + suffix,
             "numeral": numeral,
             "simple": progressions.simple_numeral(root, suffix, key["tonic"], key["mode"]),
         }
@@ -215,7 +219,6 @@ def fitting_chord_scales(chord, key=None):
 
 def respell(history, key):
     """respell chord history so note names follow the current key"""
-    flats = _flats(key)
     result = []
 
     for chord in history:
@@ -228,24 +231,27 @@ def respell(history, key):
             result.append(chord)
             continue
 
+        root_name = _chord_names(root, suffix, key)[root % 12]
         result.append({
             **chord,
             "root": root,
             "suffix": suffix,
-            "root_name": notes.name_in_key(root, key["tonic"], key["mode"]),
-            "name": chords.chord_name(root, suffix, flats),
+            "root_name": root_name,
+            "name": root_name + suffix,
         })
 
     return result
 
 
-def spell(pcs, key):
-    """spell a group of pitch classes using the current key"""
+def spell(pcs, key, chord=None):
+    """spell pitch classes from the chord they belong to, or from the key if they are outside it"""
     if not key:
         return [notes.name_of(pitch) for pitch in pcs]
 
+    names = _chord_names(chord["root"], chord["suffix"], key) if chord else {}
+
     return [
-        notes.name_in_key(pitch, key["tonic"], key["mode"])
+        names.get(pitch) or notes.name_in_key(pitch, key["tonic"], key["mode"])
         for pitch in pcs
     ]
 

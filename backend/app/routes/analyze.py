@@ -256,7 +256,7 @@ def analyze(audio: UploadFile = File(...), history: str = Form("[]")):
     ) if key else []
 
     notes = (
-        _call("spell", pending, pcs, key)
+        _call("spell", pending, pcs, key, chord)
         if pcs
         else None
     ) or [SHARPS[p] for p in pcs]
