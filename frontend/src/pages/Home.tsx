@@ -4,6 +4,7 @@ import { Cable } from '../components/home/Cable'
 import { Haze } from '../components/home/Haze'
 import { Score } from '../components/home/Score'
 import { StarField } from '../components/home/StarField'
+import { Waves } from '../components/home/Waves'
 import './home.css'
 
 export function Home() {
@@ -33,7 +34,7 @@ export function Home() {
             </header>
 
             <section className="home-section home-modes">
-                <img className="home-texture" src="/home/lilac-waves.png" alt="" loading="lazy" />
+                <Waves />
                 <img className="home-strings" src="/home/lilac-edge.png" alt="" />
                 <div className="home-grain" />
 
