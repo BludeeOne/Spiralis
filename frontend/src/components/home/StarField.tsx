@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { playWhileVisible } from './playWhileVisible'
 
 type Star = {
     dx: number
@@ -34,81 +35,47 @@ export function StarField() {
 
         if (!canvas || !context) return
 
-        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
-        let animationFrame = 0
-        let visible = false
         let stars: Star[] = []
         let width = 0
         let height = 0
 
-        const draw = (time: number) => {
-            const elapsed = time / 1000
+        return playWhileVisible(canvas, {
+            resize: () => {
+                const pixelRatio = Math.min(window.devicePixelRatio || 1, 2)
 
-            // Slowly turn the field around the spiral. These roughly
-            // match where hero-strings.png puts its center.
-            const centerX = width * 0.78
-            const centerY = height - 380 * Math.max(width, 900) / 1280
-            const cos = Math.cos(-elapsed * 0.008)
-            const sin = Math.sin(-elapsed * 0.008)
+                width = canvas.offsetWidth
+                height = canvas.offsetHeight
+                canvas.width = width * pixelRatio
+                canvas.height = height * pixelRatio
+                context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0)
 
-            context.clearRect(0, 0, width, height)
+                stars = createStars(width, height)
+            },
+            draw: (seconds) => {
+                // Slowly turn the field around the spiral. These roughly
+                // match where hero-strings.png puts its center.
+                const centerX = width * 0.78
+                const centerY = height - 380 * Math.max(width, 900) / 1280
+                const cos = Math.cos(-seconds * 0.008)
+                const sin = Math.sin(-seconds * 0.008)
 
-            stars.forEach((star) => {
-                const twinkle = (Math.sin(elapsed * star.speed + star.phase) + 1) / 2
+                context.clearRect(0, 0, width, height)
 
-                context.globalAlpha = star.brightness * (0.35 + twinkle * 0.65)
-                context.fillStyle = star.color
-                context.beginPath()
-                context.arc(
-                    centerX + star.dx * cos - star.dy * sin,
-                    centerY + star.dx * sin + star.dy * cos,
-                    star.radius, 0, Math.PI * 2
-                )
-                context.fill()
-            })
-        }
+                stars.forEach((star) => {
+                    const twinkle = (Math.sin(seconds * star.speed + star.phase) + 1) / 2
 
-        const loop = (time: number) => {
-            draw(time)
-            animationFrame = requestAnimationFrame(loop)
-        }
-
-        // Animate only while on screen; hold still if the visitor asked for less motion.
-        const update = () => {
-            cancelAnimationFrame(animationFrame)
-            if (reducedMotion.matches) draw(0)
-            else if (visible) animationFrame = requestAnimationFrame(loop)
-        }
-
-        const resize = () => {
-            const pixelRatio = Math.min(window.devicePixelRatio || 1, 2)
-
-            width = canvas.offsetWidth
-            height = canvas.offsetHeight
-            canvas.width = width * pixelRatio
-            canvas.height = height * pixelRatio
-            context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0)
-
-            stars = createStars(width, height)
-            update()
-        }
-
-        const resizeObserver = new ResizeObserver(resize)
-        const visibilityObserver = new IntersectionObserver(([entry]) => {
-            visible = entry.isIntersecting
-            update()
+                    context.globalAlpha = star.brightness * (0.35 + twinkle * 0.65)
+                    context.fillStyle = star.color
+                    context.beginPath()
+                    context.arc(
+                        centerX + star.dx * cos - star.dy * sin,
+                        centerY + star.dx * sin + star.dy * cos,
+                        star.radius, 0, Math.PI * 2
+                    )
+                    context.fill()
+                })
+            }
         })
-
-        resizeObserver.observe(canvas)
-        visibilityObserver.observe(canvas)
-        reducedMotion.addEventListener('change', update)
-
-        return () => {
-            cancelAnimationFrame(animationFrame)
-            resizeObserver.disconnect()
-            visibilityObserver.disconnect()
-            reducedMotion.removeEventListener('change', update)
-        }
     }, [])
 
     return <canvas ref={canvasRef} className="star-field" aria-hidden="true" />
