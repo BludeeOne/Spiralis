@@ -1,5 +1,8 @@
+import pytest
+
 from theory.chords import build
 from theory.fingerings import chord_voicings, neck_positions, scale_positions
+from theory.scales import get_scale
 
 E_STRING, A_STRING = 0, 1
 
@@ -15,6 +18,19 @@ def test_scale_positions_shape():
     rows = scale_positions([0, 2, 4, 5, 7, 9, 11])
     assert [row["string"] for row in rows] == list(range(6))
     assert rows[E_STRING]["frets"] == [0, 1, 3, 5, 7, 8, 10, 12]
+
+
+@pytest.mark.parametrize("scale_type", ["major_pentatonic", "minor_pentatonic"])
+@pytest.mark.parametrize("root", range(12))
+def test_pentatonic_dots_never_touch(root, scale_type):
+    in_c = scale_positions(get_scale(0, scale_type))
+
+    for row, c_row in zip(scale_positions(get_scale(root, scale_type)), in_c):
+        frets = row["frets"]
+        assert all(high - low >= 2 for low, high in zip(frets, frets[1:]))
+
+        # every key is the C pattern slid up the neck by the root
+        assert {fret % 12 for fret in frets} == {(fret + root) % 12 for fret in c_row["frets"]}
 
 
 def test_open_c_shape_is_suggested():

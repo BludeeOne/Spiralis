@@ -19,7 +19,9 @@ const MARKER_Y = rowY(-1)
 
 const MODE_NAMES: Record<string, string> = {
     major: 'Ionian',
-    natural_minor: 'Aeolian'
+    natural_minor: 'Aeolian',
+    major_pentatonic: 'Major pentatonic',
+    minor_pentatonic: 'Minor pentatonic'
 }
 
 export function Fretboard({ data, keyName }: { data: ScaleResponse; keyName?: string }) {    return (
@@ -29,7 +31,7 @@ export function Fretboard({ data, keyName }: { data: ScaleResponse; keyName?: st
                     Key
                     <span
                         className="fretboard-value"
-                        style={{ color: data.mode === 'major' ? 'var(--major)' : 'var(--minor)' }}
+                        style={{ color: data.mode.startsWith('major') ? 'var(--major)' : 'var(--minor)' }}
                     >
                         {keyName ?? '—'}
                     </span>
