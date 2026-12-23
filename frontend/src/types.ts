@@ -7,6 +7,8 @@ export type PitchClass = number
 export interface HistoryItem {
   name: string
   pcs: PitchClass[]
+  root: PitchClass
+  suffix: string // "m7", empty for a major chord
 }
 
 export interface ChordInfo {
@@ -52,4 +54,14 @@ export interface AnalyzeResponse {
   scales: string[]
   bpm: number | null
   pending: string[] // theory_bridge functions not implemented yet
+}
+
+// a typed chord read as the nearest one the engine knows, D/F# as D
+export interface Simplified {
+  typed: string
+  name: string
+}
+
+export interface TypedResponse extends AnalyzeResponse {
+  simplified: Simplified[]
 }
