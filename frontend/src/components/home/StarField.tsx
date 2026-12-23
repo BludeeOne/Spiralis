@@ -15,8 +15,7 @@ type Star = {
 
 const createStars = (
     width: number,
-    height: number,
-    scale: number
+    height: number
 ): Star[] => {
     const stars: Star[] = []
     const count = Math.min(2600, Math.max(900, Math.floor(width * height / 450)))
@@ -110,9 +109,7 @@ export function StarField() {
             centerX = visualRect.left - heroRect.left + visualRect.width / 2
             centerY = visualRect.top - heroRect.top + visualRect.height / 2
 
-            const scale = visualRect.width / 400
-
-            stars = createStars(width, height, scale)
+            stars = createStars(width, height)
         }
 
         const draw = (time: number) => {
