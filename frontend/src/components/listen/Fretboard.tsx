@@ -2,7 +2,8 @@
 
  
 import { Panel } from '../shared/Panel'
-import type { ScaleResponse } from "../../types"
+import { scaleOptions, shownPick, type ScalePick } from '../../session/scalePick'
+import type { KeyInfo, PitchClass, ScaleResponse } from "../../types"
 
 
 //need to flip the strings since its upside down
@@ -17,50 +18,71 @@ const cxHelper = (fret: number) => fret === 0 ? NUT_X - 12 : fretX(fret - 0.5) /
 const MARKERS = [3, 5, 7, 9, 12] // fret markers
 const MARKER_Y = rowY(-1)  
 
-const MODE_NAMES: Record<string, string> = {
-    major: 'Ionian',
-    natural_minor: 'Aeolian',
-    major_pentatonic: 'Major pentatonic',
-    minor_pentatonic: 'Minor pentatonic'
+interface Props {
+    data: ScaleResponse | null // null when the scale could not be loaded
+    keyInfo: KeyInfo
+    keyPcs: PitchClass[]
+    pick: ScalePick
+    onPick: (pick: ScalePick) => void
 }
 
-export function Fretboard({ data, keyName }: { data: ScaleResponse; keyName?: string }) {    return (
+export function Fretboard({ data, keyInfo, keyPcs, pick, onPick }: Props) {
+    const dotColor = (pc: PitchClass) => {
+        if (pc === data?.root) return 'var(--gold)'
+        return keyPcs.includes(pc) ? 'var(--text)' : 'var(--coral)'
+    }
+
+    return (
         <Panel title="Fretboard" area="fretboard" >
             <div className="fretboard-bar">
                 <div>
                     Key
                     <span
                         className="fretboard-value"
-                        style={{ color: data.mode.startsWith('major') ? 'var(--major)' : 'var(--minor)' }}
+                        style={{ color: keyInfo.mode === 'major' ? 'var(--major)' : 'var(--minor)' }}
                     >
-                        {keyName ?? '—'}
+                        {keyInfo.name}
                     </span>
                 </div>
 
-                <div>
+                <label>
                     Scale
-                    <span className="fretboard-value">
-                        {MODE_NAMES[data.mode] ?? data.mode}
-                    </span>
-                </div>
+                    <select
+                        className="fretboard-value"
+                        value={shownPick(pick, keyInfo.mode)}
+                        onChange={(e) => onPick(e.target.value as ScalePick)}
+                    >
+                        {scaleOptions(keyInfo.mode).map(([value, label]) => (
+                            <option key={value} value={value}>{label}</option>
+                        ))}
+                    </select>
+                </label>
+
+                <ul className="fretboard-legend">
+                    <li><i style={{ background: 'var(--gold)' }} /> Root</li>
+                    <li><i style={{ background: 'var(--text)' }} /> In the key</li>
+                    {data?.pcs.some((pc) => !keyPcs.includes(pc)) && (
+                        <li><i style={{ background: 'var(--coral)' }} /> Outside the key</li>
+                    )}
+                </ul>
             </div>
             <svg viewBox="0 0 600 180" className="fretboard">
-                {data.strings.map((s) => (
-                    <g key={s.string}>
+                {TUNING.map((name, string) => (
+                    <g key={string}>
                         <line
                             x1={ NUT_X }
                             x2={fretX(12)}
-                            y1={rowY(s.string)}
-                            y2={rowY(s.string)}
+                            y1={rowY(string)}
+                            y2={rowY(string)}
                             stroke="currentColor"
                         />
                         <text
                             x={10}
-                            y={rowY(s.string)}
+                            y={rowY(string)}
                             fill="currentColor"
                             dominantBaseline="middle"
                         >
-                            {TUNING[s.string]}
+                            {name}
                         </text>
                     </g>
                 ))}
@@ -75,14 +97,14 @@ export function Fretboard({ data, keyName }: { data: ScaleResponse; keyName?: st
                         strokeWidth={i === 0 ? 4 : 1}
                     />
                 ))}
-                {data.strings.map((s) => 
+                {data?.strings.map((s) =>
                     s.frets.map((f) => (
                         <circle
                             key={`${s.string}-${f}`}
                             cx={cxHelper(f)}
                             cy={rowY(s.string)}
                             r={7}
-                            fill={ (TUNING_PCS[s.string] + f) % 12 === data.root ? "var(--gold)" : "var(--text)" }
+                            fill={dotColor((TUNING_PCS[s.string] + f) % 12)}
                         />
                 )))}  
                 {MARKERS.map((f) =>
