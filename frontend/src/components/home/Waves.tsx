@@ -1,10 +1,12 @@
 import { useEffect, useRef } from 'react'
-import { playWhileVisible } from './playWhileVisible'
+import { easeStep, playWhileVisible } from './playWhileVisible'
 import { createShader } from './shader'
 
 // Rings from two notes a fifth apart: their wavelengths sit 3:2, and so do their speeds.
 // The point each one spreads from slowly circles.
 const FRAGMENT_SHADER = `
+uniform vec3 points[3]; // the middle of each word, and how loudly it rings
+
 const float TURN = 6.2832;
 const vec3 INK = vec3(0.616, 0.561, 0.902);
 
@@ -27,9 +29,11 @@ void main() {
     float wave = ring(high, 66.0, 0.15) * clamp(1.25 - high / 1900.0, 0.25, 1.0)
         + ring(low, 99.0, 0.10) * clamp(1.25 - low / 1900.0, 0.25, 1.0);
 
-    // The word under the pointer sends out its own, tighter rings.
-    float fromWord = length(pixel - pointer.xy) + wobble * 0.3;
-    wave = mix(wave, 1.9 * ring(fromWord, 42.0, 0.55), pointer.z * exp(-fromWord * fromWord / 60000.0));
+    // Each word can send out its own, tighter rings.
+    for (int i = 0; i < 3; i++) {
+        float fromWord = length(pixel - points[i].xy) + wobble * 0.3;
+        wave = mix(wave, 1.9 * ring(fromWord, 42.0, 0.55), points[i].z * exp(-fromWord * fromWord / 60000.0));
+    }
 
     float ink = smoothstep(0.54, 0.70, wave + grain);
     gl_FragColor = vec4(INK * ink, ink);
@@ -47,43 +51,47 @@ export function Waves() {
         // Without WebGL the section stays plain lilac.
         if (!canvas || !section || !shader) return
 
-        let x = 0
-        let y = 0
-        let strength = 0
-        let target = 0
+        // Every word keeps its own strength, so one can fade out while the next one starts.
+        const words = Array.from(section.querySelectorAll('.home-mode'), (mode) => ({
+            mode, title: mode.querySelector('h2') ?? mode, ringing: false, point: [0, 0, 0]
+        }))
+        let lastSeconds = 0
 
         const stop = playWhileVisible(canvas, {
-            frameGap: 32,
-            resize: shader.resize,
+            frameGap: () => 32,
+            resize: () => {
+                const box = canvas.getBoundingClientRect()
+
+                shader.resize()
+                words.forEach(({ title, point }) => {
+                    const rect = title.getBoundingClientRect()
+
+                    point[0] = rect.left + rect.width / 2 - box.left
+                    point[1] = rect.top + rect.height / 2 - box.top
+                })
+            },
             draw: (seconds, still) => {
-                strength += (target - strength) * 0.07
-                shader.draw(still ? 0 : seconds, x, y, still ? 0 : strength)
+                const elapsed = seconds - lastSeconds
+                lastSeconds = seconds
+
+                words.forEach(({ ringing, point }) => {
+                    point[2] = still ? 0 : point[2] + (Number(ringing) - point[2]) * easeStep(elapsed, ringing ? 0.45 : 0.7)
+                })
+                shader.draw(seconds, words.map(({ point }) => point))
             }
         })
-
-        const startRinging = (event: Event) => {
-            const word = (event.currentTarget as Element).querySelector('h2')
-            if (!word) return
-
-            const box = canvas.getBoundingClientRect()
-            const rect = word.getBoundingClientRect()
-
-            // Moving to another word: fade most of the old rings before they jump.
-            strength = Math.min(strength, 0.3)
-            x = rect.left + rect.width / 2 - box.left
-            y = rect.top + rect.height / 2 - box.top
-            target = 1
-        }
-        const stopRinging = () => { target = 0 }
 
         const listeners = new AbortController()
         const { signal } = listeners
 
-        section.querySelectorAll('.home-mode').forEach((mode) => {
-            mode.addEventListener('pointerenter', startRinging, { signal })
-            mode.addEventListener('pointerleave', stopRinging, { signal })
-            mode.addEventListener('focusin', startRinging, { signal })
-            mode.addEventListener('focusout', stopRinging, { signal })
+        words.forEach((word) => {
+            const start = () => { word.ringing = true }
+            const end = () => { word.ringing = false }
+
+            word.mode.addEventListener('pointerenter', start, { signal })
+            word.mode.addEventListener('pointerleave', end, { signal })
+            word.mode.addEventListener('focusin', start, { signal })
+            word.mode.addEventListener('focusout', end, { signal })
         })
 
         return () => {

@@ -9,7 +9,6 @@ precision highp float;
 uniform vec2 size; // of the canvas, in its own pixels
 uniform float scale; // canvas pixels per CSS pixel
 uniform float time;
-uniform vec3 pointer; // x, y and strength
 
 float hash(vec2 p) {
     p = fract(p * vec2(123.34, 345.45));
@@ -46,7 +45,8 @@ const createProgram = (gl: WebGLRenderingContext, fragmentShader: string) => {
     return gl.getProgramParameter(program, gl.LINK_STATUS) ? program : null
 }
 
-// Fills a canvas with a fragment shader, which can use everything in SHARED.
+// Fills a canvas with a fragment shader, which can use everything in SHARED
+// and declares its own `uniform vec3 points[n]`: x, y and strength for each spot that reacts.
 // Returns null where WebGL is not available.
 export const createShader = (canvas: HTMLCanvasElement, fragmentShader: string) => {
     const gl = canvas.getContext('webgl', { antialias: false })
@@ -67,7 +67,7 @@ export const createShader = (canvas: HTMLCanvasElement, fragmentShader: string) 
     const sizeUniform = gl.getUniformLocation(program, 'size')
     const scaleUniform = gl.getUniformLocation(program, 'scale')
     const timeUniform = gl.getUniformLocation(program, 'time')
-    const pointerUniform = gl.getUniformLocation(program, 'pointer')
+    const pointsUniform = gl.getUniformLocation(program, 'points')
 
     return {
         resize: () => {
@@ -80,9 +80,9 @@ export const createShader = (canvas: HTMLCanvasElement, fragmentShader: string) 
             gl.uniform2f(sizeUniform, canvas.width, canvas.height)
             gl.uniform1f(scaleUniform, canvas.width / canvas.offsetWidth)
         },
-        draw: (time: number, x: number, y: number, strength: number) => {
+        draw: (time: number, points: number[][]) => {
             gl.uniform1f(timeUniform, time)
-            gl.uniform3f(pointerUniform, x, y, strength)
+            gl.uniform3fv(pointsUniform, points.flat())
             gl.drawArrays(gl.TRIANGLES, 0, 3)
         },
         remove: () => {
