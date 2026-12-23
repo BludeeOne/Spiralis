@@ -13,7 +13,7 @@ export function Home() {
             <header className="home-section home-hero">
                 <StarField />
                 <Haze />
-                <img className="home-strings" src="/home/hero-strings.png" alt="" />
+                <img className="home-strings" src="/home/strings.png" alt="" />
 
                 <div className="home-inner">
                     <div className="home-hero-copy">
@@ -35,7 +35,7 @@ export function Home() {
 
             <section className="home-section home-modes">
                 <Waves />
-                <img className="home-strings" src="/home/lilac-edge.png" alt="" />
+                <img className="home-strings" src="/home/strings.png" alt="" />
                 <div className="home-grain" />
 
                 <div className="home-inner home-modes-list">

@@ -53,7 +53,7 @@ export function StarField() {
             },
             draw: (seconds) => {
                 // Slowly turn the field around the spiral. These roughly
-                // match where hero-strings.png puts its center.
+                // match where strings.png puts its center.
                 const centerX = width * 0.78
                 const centerY = height - 380 * Math.max(width, 900) / 1280
                 const cos = Math.cos(-seconds * 0.008)
