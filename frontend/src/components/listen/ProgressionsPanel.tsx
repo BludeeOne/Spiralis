@@ -1,7 +1,7 @@
 /** ProgressionsPanel.tsx — what you've played, as roman numerals in the key */
 
-import type { Numbered } from '../types'
-import { Panel, Pending } from './Panel'
+import type { Numbered } from '../../types'
+import { Panel, Pending } from '../shared/Panel'
 
 export function ProgressionPanel({ progression, pending }: { progression: Numbered[]; pending: boolean }) {
   const recent = progression.slice(-4)

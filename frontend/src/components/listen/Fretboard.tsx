@@ -1,8 +1,8 @@
 /* Fretboard.tsx - shows the user different fingerings of their scales*/
 
  
-import { Panel } from './Panel'
-import type { ScaleResponse } from "../types"
+import { Panel } from '../shared/Panel'
+import type { ScaleResponse } from "../../types"
 
 
 //need to flip the strings since its upside down

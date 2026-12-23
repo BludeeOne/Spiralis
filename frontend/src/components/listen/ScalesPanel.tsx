@@ -1,6 +1,6 @@
 /** ScalesPanel.tsx — every scale that contains the notes played */
 
-import { Panel, Pending } from './Panel'
+import { Panel, Pending } from '../shared/Panel'
 
 export function ScalesPanel({ scales, pending }: { scales: string[]; pending: boolean }) {
   return (

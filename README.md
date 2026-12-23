@@ -169,8 +169,10 @@ backend/
     chord_report.py      grades detection against the recordings
 frontend/src/
   pages/                 Home.tsx, Listen.tsx, login.tsx
-  components/            one file per panel, plus CircleOfFifths,
-                         StarField, Fretboard, NavBar
+  components/
+    home/                CircleOfFifths, StarField
+    listen/              one file per Listen panel, plus Fretboard, Tuner, Timeline
+    shared/              Panel, NavBar (used by more than one page)
   audio/                 useMic.ts, wav.ts, pitch.ts
   api.ts · types.ts · styles.css
 docs/                    research notes, project journal, screenshots

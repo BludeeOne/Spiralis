@@ -1,7 +1,7 @@
 /** ChordPanel.tsx — the chord currently sounding */
 
-import type { ChordInfo, HistoryItem } from '../types'
-import { Panel, Pending } from './Panel'
+import type { ChordInfo, HistoryItem } from '../../types'
+import { Panel, Pending } from '../shared/Panel'
 
 interface Props {
   live: ChordInfo | null
