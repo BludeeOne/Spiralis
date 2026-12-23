@@ -44,10 +44,10 @@ export function StarField() {
         const draw = (time: number) => {
             const elapsed = time / 1000
 
-            // Slowly turn the field around the spiral. These match where
-            // hero-strings.png (1280 wide, never under 900px) puts its center.
-            const centerX = width * 0.77
-            const centerY = height - 475 * Math.max(width, 900) / 1280
+            // Slowly turn the field around the spiral. These roughly
+            // match where hero-strings.png puts its center.
+            const centerX = width * 0.78
+            const centerY = height - 380 * Math.max(width, 900) / 1280
             const cos = Math.cos(-elapsed * 0.008)
             const sin = Math.sin(-elapsed * 0.008)
 
