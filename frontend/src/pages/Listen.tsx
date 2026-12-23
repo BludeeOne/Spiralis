@@ -156,7 +156,7 @@ export default function Listen() {
           <Fretboard data={scale} keyInfo={committed.key} keyPcs={keyPcs} pick={scalePick} onPick={setScalePick}
             showBorrowed={showBorrowed} onShowBorrowed={setShowBorrowed}
             highlights={highlights} onHighlights={setHighlights}
-            chord={committed.chord?.name ?? null} guitar={guitar} onGuitar={pickGuitar} capo={capo} onCapo={setCapo} />
+            guitar={guitar} onGuitar={pickGuitar} capo={capo} onCapo={setCapo} />
         )}
       </main>
     </div>
