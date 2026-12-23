@@ -26,7 +26,7 @@ Each source file starts with a header explaining the science or logic behind it.
 
 - **Strum detection in the browser.** The main chord display only updates on a strong strum. A smaller live display still shows what's being heard between strums. BPM is calculated using the spacing between strong strums.
 - **A  music theory engine** (`backend/theory/`). Chord identification uses overtone-aware chroma templates covering 15 chord types across 12 roots. From there, the application estimates keys, calculates Roman numerals, suggests possible next chords, fits scales, and finds fretboard positions.
-- **A fretboard that follows the music.** The fretboard displays scale tones across 12 frets, with root notes highlighted in gold. It updates based on the detected key.
+- **A fretboard that follows the music.** The fretboard displays scale tones across 12 frets, with root notes highlighted in gold. A dropdown lights up the 3rds, 5ths, 7ths, and 9ths. It updates based on the detected key.
 
 
 ---
@@ -188,7 +188,8 @@ frontend/src/
     listen/              one file per Listen panel, plus Fretboard, Tuner, Timeline
     shared/              Panel, NavBar (used by more than one page)
   audio/                 useMic.ts, wav.ts, pitch.ts
-  session/               useSession.ts (current chord, key, history), scalePick.ts (fretboard scales)
+  session/               useSession.ts (current chord, key, history), scalePick.ts (fretboard scales),
+                         intervals.ts (fretboard highlights)
   api.ts · types.ts · styles.css
 docs/                    research notes, project journal, screenshots
 ```

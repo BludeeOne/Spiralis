@@ -13,6 +13,11 @@
   --diminished: #e05f5f;
   --augmented: #a867ed;
   --dom-7: #3edccc;
+  /* intervals highlighted on the fretboard */
+  --third: #5fe0a2;
+  --fifth: #6ab7ff;
+  --seventh: #c48bff;
+  --ninth: #ff9ad5;
 
   --display: 'Fraunces', 'Iowan Old Style', Georgia, serif;
   --body: 'Instrument Sans', system-ui, -apple-system, sans-serif;
@@ -226,7 +231,8 @@ section[id] {scroll-margin-top: 90px;}
   font-size: 1.1rem;
   color: var(--text);
 }
-select.fretboard-value {
+select.fretboard-value,
+button.fretboard-value {
     font-family: inherit;
     padding: 2px 6px;
     background: var(--night);
@@ -241,6 +247,50 @@ select.fretboard-value {
     margin: 0;
     padding: 0;
     list-style: none;
+}
+.highlight-picker { position: relative; }
+.highlight-picker button { min-width: 150px; padding-right: 28px; text-align: left; }
+.highlight-picker button::after {
+    content: '';
+    position: absolute;
+    right: 12px;
+    bottom: 13px;
+    width: 7px;
+    height: 7px;
+    border: solid var(--text);
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+}
+.highlight-menu {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    z-index: 1;
+    min-width: 250px;
+    padding: 6px 0;
+    background: var(--night);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+}
+.highlight-menu label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 12px;
+    color: var(--text);
+    cursor: pointer;
+}
+.highlight-menu label:has(:disabled) { color: var(--muted); cursor: default; }
+.highlight-menu label:has(:disabled) i { opacity: .4; }
+.highlight-menu input { width: 16px; height: 16px; margin: 0; cursor: inherit; }
+.highlight-menu i { width: 10px; height: 10px; border-radius: 50%; }
+.highlight-menu small { margin-left: auto; }
+.fretboard-interval {
+    font: 700 10px var(--body);
+    fill: var(--night);
+    text-anchor: middle;
+    dominant-baseline: central;
+    pointer-events: none;
 }
 .fretboard-legend label { color: var(--text); cursor: pointer; }
 .fretboard-legend input {

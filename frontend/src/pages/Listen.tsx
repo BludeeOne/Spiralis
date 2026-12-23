@@ -25,8 +25,8 @@ const COMMIT_WEAK = false
 
 export default function Listen() {
   const {
-    committed, heard, history, historyRef, selected, scalePick, showBorrowed,
-    setHeard, setSelected, setScalePick, setShowBorrowed, commit, reset,
+    committed, heard, history, historyRef, selected, scalePick, showBorrowed, highlights,
+    setHeard, setSelected, setScalePick, setShowBorrowed, setHighlights, commit, reset,
   } = useSession()
   const [backendError, setBackendError] = useState<string | null>(null)
   const [scale, setScale] = useState<ScaleResponse | null>(null)
@@ -154,7 +154,8 @@ export default function Listen() {
         <ScalesPanel scales={committed?.scales ?? []} pending={pending.has('fitting_scales')} />
         {committed?.key && (
           <Fretboard data={scale} keyInfo={committed.key} keyPcs={keyPcs} pick={scalePick} onPick={setScalePick}
-            showBorrowed={showBorrowed} onShowBorrowed={setShowBorrowed} />
+            showBorrowed={showBorrowed} onShowBorrowed={setShowBorrowed}
+            highlights={highlights} onHighlights={setHighlights} />
         )}
       </main>
     </div>
