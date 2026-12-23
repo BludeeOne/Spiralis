@@ -271,7 +271,7 @@ def analyze(audio: UploadFile = File(...), history: str = Form("[]")):
 @router.get("/scale")
 def scale(root: int, mode: str):
     """return the scale notes for a given root and mode"""
-    if mode not in scales.SCALE_INTERVALS:
+    if mode not in scales.SCALE_INTERVALS and mode not in scales.PENTATONIC:
         raise HTTPException(422, f"Invalid mode: {mode}")
     
     pcs = scales.get_scale(root, mode) #pitch classes

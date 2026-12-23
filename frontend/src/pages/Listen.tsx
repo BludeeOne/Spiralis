@@ -45,14 +45,13 @@ export default function Listen() {
   const mode = committed?.key?.mode
 
   useEffect(() => {
-      if (!tonic) {
+      // tonic 0 is C, so check for undefined instead of !tonic
+      if (tonic === undefined || !mode) {
           setScale(null)
           return
       }
 
-  if (!mode) return
-
-  const scaleMode = mode === 'minor' ? 'natural_minor' : mode
+      const scaleMode = mode === 'minor' ? 'minor_pentatonic' : 'major_pentatonic'
       getScale(tonic, scaleMode).then(setScale)
       }, [tonic, mode])
 
