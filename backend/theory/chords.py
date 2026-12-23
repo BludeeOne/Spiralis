@@ -32,7 +32,7 @@ In this file
 """
 import math
 
-from .notes import name_of
+from .notes import key_spelling, name_in_key, name_of, name_on_letter
 
 #Intervals above the root for each chord type so it just do the math to find the right notes
 CHORD_TYPES = {
@@ -52,6 +52,10 @@ CHORD_TYPES = {
     "7sus4": (0, 5, 7, 10),
     "add9": (0, 2, 4, 7),
 }
+
+
+#how many letters above the root each interval is written, so a third is always two letters up
+LETTER_STEPS = {0: 0, 2: 1, 3: 2, 4: 2, 5: 3, 6: 4, 7: 4, 8: 4, 9: 5, 10: 6, 11: 6}
 
 
 def build(root: int, suffix: str) -> set[int]:
@@ -177,6 +181,35 @@ def identify_chroma(chroma, bass: int | None = None) -> tuple[int, str, float] |
 
 def chord_name(root: int, suffix: str, flats: bool = False) -> str:
     return name_of(root, flats) + suffix
+
+
+def chord_spelling(root: int, suffix: str, tonic: int, mode: str = "major") -> dict[int, str]:
+    """return the note name for every pitch in a chord, root first"""
+    root = root % 12
+    root_name = name_in_key(root, tonic, mode)
+    roots = [root_name]
+
+    #a root outside the key can be a sharp or a flat, except the raised 7th in minor
+    raised_seventh = mode == "minor" and root == (tonic + 11) % 12
+    if root not in key_spelling(tonic, mode) and not raised_seventh:
+        roots += [name_of(root), name_of(root, flats=True)]
+
+    def spelled_from(name):
+        result = {}
+
+        for interval in CHORD_TYPES.get(suffix, (0, 4, 7)):
+            #dim7 is a stack of thirds, so its top note is a 7th and not a 6th
+            steps = 6 if suffix == "dim7" and interval == 9 else LETTER_STEPS[interval]
+            pitch = (root + interval) % 12
+            result[pitch] = name_on_letter(pitch, name[0], steps)
+
+        return result
+
+    #fewest accidentals wins, and min keeps the key's own spelling on a tie
+    return min(
+        (spelled_from(name) for name in roots),
+        key=lambda names: sum(len(name) - 1 for name in names.values()),
+    )
 
 
 def is_minorish(suffix: str) -> bool:

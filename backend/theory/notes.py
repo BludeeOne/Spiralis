@@ -50,6 +50,7 @@ NOTES: list[Note] = [
 ]
 
 LETTERS = {"C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11}
+LETTER_ORDER = list(LETTERS)
 
 #tonics whose normal key signatures use flats
 FLAT_MAJOR = {5, 10, 3, 8, 1}
@@ -100,6 +101,14 @@ def name_of(pitch: int, flats: bool = False) -> str:
     return note.sharp_name
 
 
+def name_on_letter(pitch: int, first_letter: str, steps: int) -> str:
+    """name a pitch using the letter a number of steps above first_letter"""
+    letter = LETTER_ORDER[(LETTER_ORDER.index(first_letter) + steps) % 7]
+    difference = (pitch - LETTERS[letter] + 6) % 12 - 6
+
+    return letter + ("#" * difference if difference > 0 else "b" * -difference)
+
+
 def key_spelling(tonic: int, mode: str = "major") -> dict[int, str]:
     """return the correct note name for every pitch in a key"""
     tonic = tonic % 12
@@ -110,28 +119,12 @@ def key_spelling(tonic: int, mode: str = "major") -> dict[int, str]:
         steps = [0, 2, 3, 5, 7, 8, 10]
 
     tonic_name = name_of(tonic, uses_flats(tonic, mode))
-    first_letter = tonic_name[0]
-
-    letter_order = ["C", "D", "E", "F", "G", "A", "B"]
-    start = letter_order.index(first_letter)
 
     result = {}
 
     for degree, step in enumerate(steps):
         pitch = (tonic + step) % 12
-        letter = letter_order[(start + degree) % 7]
-
-        natural_pitch = LETTERS[letter]
-        difference = (pitch - natural_pitch + 6) % 12 - 6
-
-        if difference > 0:
-            name = letter + ("#" * difference)
-        elif difference < 0:
-            name = letter + ("b" * abs(difference))
-        else:
-            name = letter
-
-        result[pitch] = name
+        result[pitch] = name_on_letter(pitch, tonic_name[0], degree)
 
     return result
 
