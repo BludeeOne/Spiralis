@@ -1,0 +1,64 @@
+from theory.chords import build
+from theory.progressions import detect_key, diatonic_chord, progression_name, roman_numeral, suggest_next
+
+
+def test_diatonic_triads_in_c_major():
+    suffixes = [diatonic_chord(d, 0, "major")[1] for d in range(7)]
+    assert suffixes == ["", "m", "m", "", "", "m", "dim"]
+
+
+def test_minor_key_uses_major_v():
+    # A minor: v would be Em, but the harmonic-minor V is E major
+    assert diatonic_chord(4, 9, "minor") == (4, "")
+    assert diatonic_chord(0, 9, "minor") == (9, "m")
+
+
+def test_roman_numerals_in_c_major():
+    assert roman_numeral(0, "", 0, "major") == "I"
+    assert roman_numeral(2, "m", 0, "major") == "ii"
+    assert roman_numeral(7, "7", 0, "major") == "V7"
+    assert roman_numeral(11, "dim", 0, "major") == "vii°"
+
+
+def test_borrowed_and_secondary_chords():
+    assert roman_numeral(10, "", 0, "major") == "bVII"  # Bb in C
+    assert roman_numeral(2, "", 0, "major") == "V/V"  # D major in C
+    assert roman_numeral(4, "7", 0, "major") == "V7/vi"  # E7 in C
+
+
+def test_v_in_g():
+    assert roman_numeral(2, "", 7, "major") == "V"
+
+
+def test_suggest_next_from_v_goes_home():
+    numerals = [n for _, _, n in suggest_next(7, 0, "major")]
+    assert numerals[0] == "I"
+
+
+def test_progression_names():
+    assert progression_name(["I", "V", "vi", "IV"]) == ("Pop", "uplifting and familiar")
+    assert progression_name(["ii7", "V7", "I"]) == ("Jazz", "strong resolution")
+    assert progression_name(["I", "ii"]) is None
+
+
+def chords(*pairs):
+    return [sorted(build(root, suffix)) for root, suffix in pairs]
+
+
+def test_detect_key_major():
+    # G C D G
+    assert detect_key(chords((7, ""), (0, ""), (2, ""), (7, ""))) == (7, "major")
+
+
+def test_detect_key_minor():
+    # Am Dm E Am
+    assert detect_key(chords((9, "m"), (2, "m"), (4, ""), (9, "m"))) == (9, "minor")
+
+
+def test_detect_key_pop_progression_starting_on_vi():
+    # Am F C G is still C major
+    assert detect_key(chords((9, "m"), (5, ""), (0, ""), (7, ""))) == (0, "major")
+
+
+def test_detect_key_empty():
+    assert detect_key([]) is None
