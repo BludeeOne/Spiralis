@@ -231,6 +231,16 @@ button.fretboard-value {
 .highlight-menu input { width: 16px; height: 16px; margin: 0; cursor: inherit; }
 .highlight-menu i { width: 10px; height: 10px; border-radius: 50%; }
 .highlight-menu small { margin-left: auto; }
+/* the neck slides when the capo moves, and the picture opens up for the guitar's body */
+.fretboard-view { overflow: hidden; }
+.fretboard {
+    display: block;
+    transition: margin .7s cubic-bezier(.3, .7, .2, 1);
+}
+.fretboard-neck { transition: transform .7s cubic-bezier(.3, .7, .2, 1); }
+@media (prefers-reduced-motion: reduce) {
+    .fretboard, .fretboard-neck { transition: none; }
+}
 .fretboard-interval {
     font: 700 10px var(--body);
     fill: var(--night);
@@ -242,6 +252,7 @@ button.fretboard-value {
     fill: var(--muted);
     stroke: var(--panel);
     stroke-width: 5;
+    stroke-linejoin: round;
     paint-order: stroke;
 }
 .guitar-label {
