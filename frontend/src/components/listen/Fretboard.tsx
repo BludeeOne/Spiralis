@@ -16,8 +16,11 @@ const rowY = (stringNum: number) => 20 + flipString(stringNum) * 24
 const NUT_X = 45
 const FRET_W = (600 - NUT_X - 10) / 12
 const fretX = (i:number) => NUT_X + i * FRET_W
-const cxHelper = (fret: number) => fret === 0 ? NUT_X - 12 : fretX(fret - 0.5) //so its inbeteen frets
-const MARKERS = [3, 5, 7, 9, 12] // fret markers
+const FRETS = Array.from({ length: 13 }, (_, i) => i) // the frets on screen, 0 is the nut or the capo
+const cxHelper = (fret: number) => fretX(fret - 0.5) //so its inbeteen frets
+const MAX_CAPO = 7
+const CAPO_X = NUT_X - 6 // middle of the drawn capo, the open notes sit on it
+const MARKERS = [3, 5, 7, 9, 12, 15, 17, 19] // fret markers, up to the 12th fret above the highest capo
 const MARKER_Y = rowY(-1)  
 
 interface Props {
@@ -30,14 +33,22 @@ interface Props {
     onShowBorrowed: (show: boolean) => void
     highlights: Interval[]
     onHighlights: (highlights: Interval[]) => void
+    capo: number // 0 is no capo
+    onCapo: (capo: number) => void
 }
 
 export function Fretboard({
     data, keyInfo, keyPcs, pick, onPick, showBorrowed, onShowBorrowed, highlights, onHighlights,
+    capo, onCapo,
 }: Props) {
     // notes of the picked scale that the key doesn't have, like Eb in C Dorian
     const isBorrowed = (pc: PitchClass) => !keyPcs.includes(pc)
-    const pcAt = (string: number, fret: number) => (TUNING_PCS[string] + fret) % 12
+    // frets count from the capo, the way you play them
+    const pcAt = (string: number, fret: number) => (TUNING_PCS[string] + capo + fret) % 12
+    const noteX = (fret: number) => {
+        if (fret > 0) return cxHelper(fret)
+        return capo ? CAPO_X : NUT_X - 12
+    }
 
     const intervals = data ? intervalsIn(data) : []
     const litAt = (pc: PitchClass) => intervals.find((i) => i.pc === pc && highlights.includes(i.name))
@@ -79,6 +90,20 @@ export function Fretboard({
                     onHighlights={onHighlights}
                 />
 
+                <label>
+                    Capo
+                    <select
+                        className="fretboard-value"
+                        value={capo}
+                        onChange={(e) => onCapo(Number(e.target.value))}
+                    >
+                        <option value={0}>None</option>
+                        {Array.from({ length: MAX_CAPO }, (_, i) => (
+                            <option key={i + 1} value={i + 1}>Fret {i + 1}</option>
+                        ))}
+                    </select>
+                </label>
+
                 <ul className="fretboard-legend">
                     <li><i style={{ background: 'var(--gold)' }} /> Root</li>
                     <li><i style={{ background: 'var(--text)' }} /> In the key</li>
@@ -116,7 +141,7 @@ export function Fretboard({
                         </text>
                     </g>
                 ))}
-                {Array.from({ length: 13 }, (_, i) => (
+                {FRETS.map((i) => (
                     <line
                         key={i}
                         x1={fretX(i)}
@@ -127,38 +152,42 @@ export function Fretboard({
                         strokeWidth={i === 0 ? 4 : 1}
                     />
                 ))}
-                {data?.strings.map((s) =>
-                    s.frets.filter((f) => showBorrowed || !isBorrowed(pcAt(s.string, f))).map((f) => {
-                        const pc = pcAt(s.string, f)
+                {capo > 0 && (
+                    <g>
+                        <rect x={CAPO_X - 11} y={rowY(5) - 14} width={22} height={148} rx={11} fill="var(--capo)" />
+                        <text className="fretboard-capo" x={CAPO_X} y={MARKER_Y}>{capo}</text>
+                    </g>
+                )}
+                {data && TUNING.map((_, string) =>
+                    FRETS.map((f) => {
+                        const pc = pcAt(string, f)
+                        if (!data.pcs.includes(pc) || (isBorrowed(pc) && !showBorrowed)) return null
                         const lit = litAt(pc)
                         return (
-                            <g key={`${s.string}-${f}`}>
+                            <g key={`${string}-${f}`}>
                                 <circle
-                                    cx={cxHelper(f)}
-                                    cy={rowY(s.string)}
+                                    cx={noteX(f)}
+                                    cy={rowY(string)}
                                     r={lit ? 8.5 : 7}
                                     fill={lit?.color ?? dotColor(pc)}
                                     stroke={lit && isBorrowed(pc) ? 'var(--coral)' : 'none'}
                                     strokeWidth={2.5}
                                 />
                                 {lit && (
-                                    <text className="fretboard-interval" x={cxHelper(f)} y={rowY(s.string)}>
+                                    <text className="fretboard-interval" x={noteX(f)} y={rowY(string)}>
                                         {lit.label}
                                     </text>
                                 )}
                             </g>
                         )
                     }))}  
-                {MARKERS.map((f) =>
-                    f === 12 ? (
-                        <g key={f}>
-                            <circle cx={cxHelper(f) - 5} cy={MARKER_Y} r={3} fill="var(--muted)" />
-                            <circle cx={cxHelper(f) + 5} cy={MARKER_Y} r={3} fill="var(--muted)" />
-                        </g>
-                    ) : (
-                        <circle key={f} cx={cxHelper(f)} cy={MARKER_Y} r={3} fill="var(--muted)" />
-                    )
-                )}  
+                {MARKERS.map((marker) => {
+                    const fret = marker - capo
+                    if (fret < 1 || fret > 12) return null
+                    return (marker === 12 ? [-5, 5] : [0]).map((dx) => (
+                        <circle key={`${marker}${dx}`} cx={cxHelper(fret) + dx} cy={MARKER_Y} r={3} fill="var(--muted)" />
+                    ))
+                })}
             </svg>
         </Panel>
     )
