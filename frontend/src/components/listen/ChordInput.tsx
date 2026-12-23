@@ -40,7 +40,7 @@ export function ChordInput({ onAdd }: Props) {
       <input
         value={text}
         onChange={(e) => edit(e.target.value)}
-        placeholder="Type your chords here, like C G Am F"
+        placeholder="Type your chords here"
         autoComplete="off"
         autoCapitalize="off"
         spellCheck={false}
