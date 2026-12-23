@@ -47,7 +47,12 @@ def test_name_in_key_outside_the_scale():
     assert name_in_key(10, 0, "major") == "Bb"
 
 
-@pytest.mark.xfail(reason="minor keys spell the raised 7th as a flat: G# in A minor comes out Ab", strict=True)
-def test_name_in_key_raised_seventh_in_minor():
+@pytest.mark.parametrize(
+    ("tonic", "leading_tone"),
+    [("C", "B"), ("C#", "B#"), ("D", "C#"), ("Eb", "D"), ("E", "D#"), ("F", "E"),
+     ("F#", "E#"), ("G", "F#"), ("G#", "F##"), ("A", "G#"), ("Bb", "A"), ("B", "A#")],
+)
+def test_name_in_key_raised_seventh_in_minor(tonic, leading_tone):
     # the V chord in A minor is E G# B, so the leading tone must be G#
-    assert name_in_key(8, 9, "minor") == "G#"
+    root = pitch_of(tonic)
+    assert name_in_key(root + 11, root, "minor") == leading_tone

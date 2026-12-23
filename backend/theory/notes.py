@@ -144,6 +144,11 @@ def name_in_key(pitch: int, tonic: int, mode: str = "major") -> str:
     if pitch in spelling:
         return spelling[pitch]
 
+    #the raised 7th in minor keeps the 7th's letter: G -> G# in A minor, Db -> D in Eb minor
+    if mode == "minor" and pitch == (tonic + 11) % 12:
+        seventh = spelling[(tonic + 10) % 12]
+        return seventh[:-1] if seventh.endswith("b") else seventh + "#"
+
     #keep natural notes natural when they are outside the key
     natural_names = {
         value: letter for letter, value in LETTERS.items()
