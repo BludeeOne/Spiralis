@@ -47,6 +47,12 @@ The important thing about this file is that it connects the audio detection
 side to the music theory side without doing all of that work itself.
 
 
+TYPED CHORDS
+
+`/api/chords` takes chords as text instead of audio. They skip step 1 and go
+through the same step 2 and 3, so typed and heard chords always agree.
+
+
 ERROR HANDLING
 
 If Essentia can't decode or process the audio, the error is caught and
@@ -64,6 +70,8 @@ from fastapi import APIRouter, File, Form, HTTPException, UploadFile
 from app import theory_bridge
 from theory import scales
 from app.audio.detection import active_pitch_classes, extract_features
+from app.schemas import TypedChords
+from theory.typed import read_chords
 
 router = APIRouter(prefix="/api")
 
@@ -208,7 +216,34 @@ def analyze(audio: UploadFile = File(...), history: str = Form("[]")):
                         "suffix": chord.get("suffix", ""),
                     },
                 ][-MAX_HISTORY:]
-                
+
+    return _response(hist, chord, pcs, feats["bpm"] or None, pending)
+
+
+@router.post("/chords")
+def typed_chords(body: TypedChords):
+    """add typed chords to the history. Empty text just works the history out again"""
+    try:
+        typed = read_chords(body.text)
+    except ValueError as e:
+        raise HTTPException(422, str(e)) from e
+
+    hist = [h.model_dump() for h in body.history]
+    hist += [{k: c[k] for k in ("name", "pcs", "root", "suffix")} for c in typed]
+    hist = hist[-MAX_HISTORY:]
+
+    # the last chord counts as the one sounding, with its notes from the root up
+    chord = dict(hist[-1]) if hist else None
+    pcs = sorted(chord["pcs"], key=lambda p: (p - chord["root"]) % 12) if chord else []
+
+    return {
+        **_response(hist, chord, pcs, None, []),
+        "simplified": [{"typed": c["typed"], "name": c["name"]} for c in typed if c["simplified"]],
+    }
+
+
+def _response(hist, chord, pcs, bpm, pending):
+    """The theory side of the response: everything that follows from the chords so far"""
     key = (
         _call(
             "estimate_key",
@@ -270,7 +305,7 @@ def analyze(audio: UploadFile = File(...), history: str = Form("[]")):
         "progression": progression,
         "suggestions": suggestions,
         "scales": _scale_names(scales),
-        "bpm": feats["bpm"] or None,
+        "bpm": bpm,
         "pending": pending,
     }
 

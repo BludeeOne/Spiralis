@@ -275,41 +275,6 @@ def scale_positions(scale_root, scale_type):
     return fingerings.scale_positions(pcs)
 
 
-def parse_written(chords_in):
-    """convert written chord names into the same format as detected chords"""
-    result = []
-
-    for name in chords_in:
-        name = name.strip()
-        if not name:
-            continue
-
-        root_name = name[0]
-
-        if len(name) > 1 and name[1] in ("#", "b", "♯", "♭"):
-            root_name += name[1]
-            suffix = name[2:]
-        else:
-            suffix = name[1:]
-
-        root = notes.pitch_of(root_name)
-
-        if root is None:
-            continue
-
-        identified = chords.identify(chords.build(root, suffix))
-
-        if identified:
-            identified_root, identified_suffix = identified
-            result.append({
-                "root": identified_root,
-                "suffix": identified_suffix,
-                "name": chords.chord_name(identified_root, identified_suffix),
-            })
-
-    return result
-
-
 def analyze(frames, key_hint=None):
     """analyze detected frames (pcs lists or {"pcs", "bass"} dicts) into a TheoryResult"""
     history = []
@@ -344,11 +309,3 @@ def analyze(frames, key_hint=None):
         suggestions=suggest_next(history[-1], key),
         scales=fitting_scales(key),
     )
-
-
-def analyze_written(names):
-    """Chord names in (["C", "G7", "Am"]), same TheoryResult out as live audio"""
-    parsed = parse_written(names)
-    frames = [sorted(chords.build(c["root"], c["suffix"])) for c in parsed]
-
-    return analyze(frames)

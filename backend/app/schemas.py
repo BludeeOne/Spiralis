@@ -55,6 +55,14 @@ class AnalysisResponse(BaseModel):
     theory_status: str               
 
 
-class WrittenInput(BaseModel):
+class HistoryItem(BaseModel):
+    name: str
+    pcs: list[int]
+    root: int
+    suffix: str
+
+
+class TypedChords(BaseModel):
     #incase theyd rather just write intheir song without having to play it
-    chords: list[str] = Field(min_length=1)   # chord names, e.g. ["C", "G7", "Am", "F"]
+    text: str = Field(max_length=2000)   # e.g. "C G7 Am F"
+    history: list[HistoryItem] = Field(default_factory=list)   # the chords so far

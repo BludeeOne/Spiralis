@@ -21,7 +21,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app import theory_bridge
 from app.database.connection_to_db import init_db
 from app.audio.detection import extract_features
-from app.schemas import AnalysisResponse, AudioFeatures, TheoryResult, WrittenInput
+from app.schemas import AnalysisResponse, AudioFeatures
 
 from app.routes.analyze import router as analyze_router
 from app.routes.auth import router as auth_router  # noqa: E402
@@ -84,16 +84,6 @@ def analyze_audio(file: UploadFile):
         theory, status = None, f"pending: {e}"
 
     return AnalysisResponse(features=features, theory=theory, theory_status=status)
-
-
-@app.post("/analyze/written", response_model=TheoryResult)
-def analyze_written(body: WrittenInput):
-    try:
-        return theory_bridge.analyze_written(body.chords)
-    except NotImplementedError as e:
-        raise HTTPException(501, str(e)) from e
-    except (KeyError, ValueError) as e:  # bad note name from pitch_of
-        raise HTTPException(422, f"Invalid note: {e}") from e
 
 
 from app.routes.analyze import router as analyze_router  # noqa: E402
