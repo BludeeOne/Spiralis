@@ -25,8 +25,8 @@ const COMMIT_WEAK = false
 
 export default function Listen() {
   const {
-    committed, heard, history, historyRef, selected, scalePick,
-    setHeard, setSelected, setScalePick, commit, reset,
+    committed, heard, history, historyRef, selected, scalePick, showBorrowed,
+    setHeard, setSelected, setScalePick, setShowBorrowed, commit, reset,
   } = useSession()
   const [backendError, setBackendError] = useState<string | null>(null)
   const [scale, setScale] = useState<ScaleResponse | null>(null)
@@ -51,7 +51,7 @@ export default function Listen() {
           return
       }
 
-      // the picked scale, plus the key's own notes to tell which dots fall outside it
+      // the picked scale, plus the key's own notes to tell which dots are borrowed
       let stale = false // a newer key or pick has replaced this request
       Promise.all([getScale(tonic, scaleName(scalePick, mode)), getScale(tonic, scaleName('full', mode))])
           .then(([picked, full]) => {
@@ -153,7 +153,8 @@ export default function Listen() {
           listening={mic.listening} onToggle={mic.listening ? mic.stop : mic.start} bpm={mic.bpm} />
         <ScalesPanel scales={committed?.scales ?? []} pending={pending.has('fitting_scales')} />
         {committed?.key && (
-          <Fretboard data={scale} keyInfo={committed.key} keyPcs={keyPcs} pick={scalePick} onPick={setScalePick} />
+          <Fretboard data={scale} keyInfo={committed.key} keyPcs={keyPcs} pick={scalePick} onPick={setScalePick}
+            showBorrowed={showBorrowed} onShowBorrowed={setShowBorrowed} />
         )}
       </main>
     </div>

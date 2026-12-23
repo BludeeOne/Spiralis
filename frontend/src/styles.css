@@ -242,6 +242,15 @@ select.fretboard-value {
     padding: 0;
     list-style: none;
 }
+.fretboard-legend label { color: var(--text); cursor: pointer; }
+.fretboard-legend input {
+    width: 16px;
+    height: 16px;
+    margin: 0 6px 0 0;
+    vertical-align: -2px;
+    accent-color: var(--coral);
+    cursor: inherit;
+}
 .fretboard-legend i {
     display: inline-block;
     width: 10px;
