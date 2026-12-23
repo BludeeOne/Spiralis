@@ -1,10 +1,10 @@
 /**
- * Listen.tsx — layout + the analyze loop: mic chunk -> api.ts -> panels
+ * Listen.tsx — layout + the analyze loop: mic chunk or typed chords -> api.ts -> panels
 **/
 
 import { useCallback, useRef, useState, useEffect } from 'react'
 
-import { analyze, getScale } from '../api'
+import { addTyped, analyze, getScale } from '../api'
 import { useMic, type ChunkInfo } from '../audio/useMic'
 import { scaleName } from '../session/scalePick'
 import { useSession } from '../session/useSession'
@@ -23,6 +23,11 @@ import {Fretboard} from '../components/listen/Fretboard'
 // this commit weak is for upstrokes, currently trying to focus on down strokes, will see if turning off upstrokes fucks anything
 const COMMIT_WEAK = false
 
+const describe = (err: unknown) =>
+  err instanceof TypeError
+    ? 'Can’t reach the backend. Start it with: uvicorn app.main:app --reload'
+    : err instanceof Error ? err.message : String(err)
+
 export default function Listen() {
   const {
     committed, heard, history, historyRef, selected, scalePick, showBorrowed, highlights, guitar, capo,
@@ -36,11 +41,17 @@ export default function Listen() {
   const strumBusy = useRef(false)
   const queuedStrum = useRef<Blob | null>(null)
 
-  const report = (err: unknown) =>
-    setBackendError(err instanceof TypeError
-      ? 'Can’t reach the backend. Start it with: uvicorn app.main:app --reload'
-      : err instanceof Error ? err.message : String(err))
-  
+  const report = (err: unknown) => setBackendError(describe(err))
+
+  // Each new chord builds on the history before it, so strums and typed chords
+  // take turns: the next one starts once the last has landed.
+  const lastTurn = useRef<Promise<unknown>>(Promise.resolve())
+  const takeTurn = useCallback(<T,>(job: () => Promise<T>): Promise<T> => {
+    const turn = lastTurn.current.then(job)
+    lastTurn.current = turn.catch(() => {}) // a failed turn doesn't hold up the next
+    return turn
+  }, [])
+
   const tonic = committed?.key?.tonic
   const mode = committed?.key?.mode
 
@@ -95,12 +106,15 @@ export default function Listen() {
 
     let next: Blob | null = wav
     while (next) {
+      const strum = next
       try {
-        const res = await analyze(next, historyRef.current)
-        setHeard(res)
+        await takeTurn(async () => {
+          const res = await analyze(strum, historyRef.current)
+          setHeard(res)
 
-        // a strum that didn't resolve to a chord leaves the last one on screen
-        if (res.chord) commit(res)
+          // a strum that didn't resolve to a chord leaves the last one on screen
+          if (res.chord) commit(res)
+        })
         setBackendError(null)
       } catch (err) {
         report(err)
@@ -111,7 +125,21 @@ export default function Listen() {
     }
 
     strumBusy.current = false
-  }, [commit, historyRef, setHeard])
+  }, [commit, historyRef, setHeard, takeTurn])
+
+  // typed chords join the same history; the input shows its own errors
+  const addChords = (text: string) => takeTurn(async () => {
+    try {
+      const res = await addTyped(text, historyRef.current)
+      setSelected(null)
+      setHeard(res)
+      commit(res)
+      setBackendError(null)
+      return res.simplified
+    } catch (err) {
+      throw new Error(describe(err), { cause: err })
+    }
+  })
 
   const onChunk = useCallback((wav: Blob, info: ChunkInfo) => {
     if (info.kind === 'strum' && (info.strong || COMMIT_WEAK)) sendStrum(wav)
@@ -150,7 +178,7 @@ export default function Listen() {
         <SuggestedPanel suggestions={committed?.suggestions ?? []} pending={pending.has('suggest_next')} />
         {/* BPM now comes from strong-strum spacing in the browser; the backend's is always empty for short chunks */}
         <Timeline history={history} selected={selected} onSelect={setSelected}
-          listening={mic.listening} onToggle={mic.listening ? mic.stop : mic.start} bpm={mic.bpm} />
+          listening={mic.listening} onToggle={mic.listening ? mic.stop : mic.start} bpm={mic.bpm} onAdd={addChords} />
         <ScalesPanel scales={committed?.scales ?? []} pending={pending.has('fitting_scales')} />
         {committed?.key && (
           <Fretboard data={scale} keyInfo={committed.key} keyPcs={keyPcs} pick={scalePick} onPick={setScalePick}

@@ -1,6 +1,7 @@
 /** Timeline.tsx — chord history over time */
 
-import type { HistoryItem } from '../../types'
+import type { HistoryItem, Simplified } from '../../types'
+import { ChordInput } from './ChordInput'
 
 interface Props {
   history: HistoryItem[]
@@ -9,9 +10,10 @@ interface Props {
   listening: boolean
   onToggle: () => void
   bpm: number | null
+  onAdd: (text: string) => Promise<Simplified[]>
 }
 
-export function Timeline({ history, selected, onSelect, listening, onToggle, bpm }: Props) {
+export function Timeline({ history, selected, onSelect, listening, onToggle, bpm, onAdd }: Props) {
   const last = history.length - 1
   const prev = () => onSelect(selected === null ? (last >= 0 ? last : null) : Math.max(0, selected - 1))
   const next = () => onSelect(selected === null || selected >= last ? null : selected + 1)
@@ -27,7 +29,7 @@ export function Timeline({ history, selected, onSelect, listening, onToggle, bpm
         <span className="bpm">{bpm ? `${Math.round(bpm)} BPM` : '— BPM'}</span>
       </div>
       <ol className="chips">
-        {history.length === 0 && <li className="empty">Chords you play land here</li>}
+        {history.length === 0 && <li className="empty">Chords you play or type land here</li>}
         {history.map((h, i) => (
           <li key={i}>
             <button className={i === selected ? 'chip selected' : 'chip'} onClick={() => onSelect(i === selected ? null : i)}>
@@ -36,6 +38,7 @@ export function Timeline({ history, selected, onSelect, listening, onToggle, bpm
           </li>
         ))}
       </ol>
+      <ChordInput empty={!history.length} onAdd={onAdd} />
     </section>
   )
 }
