@@ -83,6 +83,8 @@ a.mode:hover h2 { color: var(--gold); }
 
 .numerals { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 18px;
   font: 400 2rem/1.15 var(--display); }
+.n-name { display: block; font: 400 .85rem/1.3 var(--body); color: var(--muted); }
+.numerals .outside { color: var(--muted); }
 
 .suggestions { list-style: none; margin: 0; padding: 0; }
 .suggestions li { display: flex; justify-content: space-between; align-items: baseline; padding: 6px 0; border-bottom: 1px solid var(--line); }

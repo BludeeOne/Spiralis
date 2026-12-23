@@ -45,7 +45,7 @@ class TheoryResult(BaseModel):
     key: KeyInfo | None = None
     history: list[dict] = Field(default_factory=list)          # [{root, suffix, name, ...}] chord changes
     progression: list[str | None] = Field(default_factory=list)  # e.g. ["I", "V", "vi", "IV"]
-    suggestions: list[dict] = Field(default_factory=list)      # [{root, suffix, name, numeral}]
+    suggestions: list[dict] = Field(default_factory=list)      # [{root, suffix, name, numeral, simple}]
     scales: list[dict] = Field(default_factory=list)           # [{root, type, name}]
 
 

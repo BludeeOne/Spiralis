@@ -26,7 +26,7 @@ NEXT-CHORD SUGGESTIONS
   neighbouring keys on the circle of fifths
 
 In this file
-  - roman numeral of a chord in a key
+  - roman numeral of a chord in a key (full and simplified)
   - diatonic chords for a key
   - suggested next chords / alternate song paths
 """
@@ -127,6 +127,21 @@ def roman_numeral(root: int, suffix: str, tonic: int, mode: str) -> str | None:
             return numeral + TAILS.get(suffix, suffix)
 
     return None
+
+
+def simple_numeral(root: int, suffix: str, tonic: int, mode: str) -> str | None:
+    """Plain I-VII for a chord built on a scale degree, lowercase when minor or diminished.
+
+    Returns None when the root is outside the key.
+    """
+    scale = key_scale(tonic, mode)
+    root = root % 12
+
+    if root not in scale:
+        return None
+
+    numeral = ROMAN[scale.index(root)]
+    return numeral.lower() if is_minorish(suffix) else numeral
 
 
 def suggest_next(root: int, tonic: int, mode: str) -> list[tuple[int, str, str]]:

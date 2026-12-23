@@ -99,6 +99,19 @@ def roman_numeral(chord, key):
     return progressions.roman_numeral(root, suffix, key["tonic"], key["mode"])
 
 
+def simple_numeral(chord, key):
+    """translate a chord dictionary into a plain I-VII numeral"""
+    if not chord:
+        return None
+
+    root, suffix = _root_suffix(chord)
+
+    if root is None:
+        return None
+
+    return progressions.simple_numeral(root, suffix, key["tonic"], key["mode"])
+
+
 def suggest_next(chord, key):
     """return likely next chords for the current chord"""
     if not chord:
@@ -117,6 +130,7 @@ def suggest_next(chord, key):
             "suffix": suffix,
             "name": chords.chord_name(root, suffix, flats),
             "numeral": numeral,
+            "simple": progressions.simple_numeral(root, suffix, key["tonic"], key["mode"]),
         }
         for root, suffix, numeral in suggestions
     ]
