@@ -68,7 +68,7 @@ import numpy as np
 from fastapi import APIRouter, File, Form, HTTPException, UploadFile
 
 from app import theory_bridge
-from theory import scales
+from theory import chords, scales
 from app.audio.detection import active_pitch_classes, extract_features
 from app.schemas import TypedChords
 from theory.typed import read_chords
@@ -319,3 +319,12 @@ def scale(root: int, mode: str):
     strings = theory_bridge.scale_positions(root, mode)
     
     return {"root": root, "mode": mode, "pcs": pcs, "strings": strings}
+
+
+@router.get("/fingerings")
+def chord_fingerings(root: int, suffix: str = ""):
+    """return ways to finger a chord. With a capo on, ask for the root moved down by its fret"""
+    if suffix not in chords.CHORD_TYPES:
+        raise HTTPException(422, f"Invalid chord type: {suffix}")
+
+    return {"root": root % 12, "suffix": suffix, "shapes": theory_bridge.chord_shapes(root, suffix)}

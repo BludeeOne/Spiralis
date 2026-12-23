@@ -256,17 +256,9 @@ def spell(pcs, key, chord=None):
     ]
 
 
-def chord_voicings(chord, key=None):
-    """return playable guitar voicings for a chord"""
-    if not chord:
-        return []
-
-    voicings = fingerings.chord_voicings(
-        chords.build(chord["root"], chord["suffix"]),
-        root=chord["root"],
-    )
-
-    return voicings
+def chord_shapes(root, suffix):
+    """return ways to finger a chord on the guitar, the best one first"""
+    return fingerings.chord_shapes(root, suffix)
 
 
 def scale_positions(scale_root, scale_type):

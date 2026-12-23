@@ -1,7 +1,14 @@
 import pytest
 
-from theory.chords import build
-from theory.fingerings import chord_voicings, neck_positions, scale_positions
+from theory.chords import CHORD_TYPES, build
+from theory.fingerings import (
+    MOVABLE_SHAPES,
+    OPEN_SHAPES,
+    STANDARD_TUNING,
+    chord_shapes,
+    neck_positions,
+    scale_positions,
+)
 from theory.scales import get_scale
 
 E_STRING, A_STRING = 0, 1
@@ -33,26 +40,94 @@ def test_pentatonic_dots_never_touch(root, scale_type):
         assert {fret % 12 for fret in frets} == {(fret + root) % 12 for fret in c_row["frets"]}
 
 
-def test_open_c_shape_is_suggested():
-    shapes = [v["frets"] for v in chord_voicings(build(0, ""), root=0)]
-    assert [None, 3, 2, 0, 1, 0] in shapes
+EVERY_CHORD = [(root, suffix) for suffix in CHORD_TYPES for root in range(12)]
 
 
-def test_open_e_minor_is_top_choice():
-    best = chord_voicings(build(4, "m"), root=4)[0]
-    assert best["frets"] == [0, 2, 2, 0, 0, 0]
+def frets_of(root, suffix):
+    return [shape["frets"] for shape in chord_shapes(root, suffix)]
 
 
-def test_voicings_contain_every_chord_tone_and_fit_the_hand():
-    tones = build(7, "7")
-    for voicing in chord_voicings(tones, root=7):
-        played = [(s, f) for s, f in enumerate(voicing["frets"]) if f is not None]
-        notes = {([4, 9, 2, 7, 11, 4][s] + f) % 12 for s, f in played}
-        assert tones <= notes
-        fretted = [f for _, f in played if f > 0]
-        if fretted:
-            assert max(fretted) - min(fretted) <= 4
+def every_shape():
+    """each shape of each chord, with the strings it plays"""
+    for root, suffix in EVERY_CHORD:
+        for shape in chord_shapes(root, suffix):
+            strings = [i for i, f in enumerate(shape["frets"]) if f is not None]
+            yield (root, suffix), shape["frets"], shape["fingers"], strings
 
 
-def test_at_most_five_voicings():
-    assert len(chord_voicings(build(0, ""), root=0)) <= 5
+def test_familiar_chords_start_with_their_open_shape():
+    assert frets_of(0, "")[0] == [None, 3, 2, 0, 1, 0]
+    assert frets_of(2, "m")[0] == [None, None, 0, 2, 3, 1]
+    assert frets_of(4, "m")[0] == [0, 2, 2, 0, 0, 0]
+    assert frets_of(0, "7")[0] == [None, 3, 2, 3, 1, 0]
+
+
+def test_f_goes_up_the_neck():
+    assert frets_of(5, "") == [
+        [1, 3, 3, 2, 1, 1],
+        [None, None, 3, 5, 6, 5],
+        [None, 8, 7, 5, 6, 5],
+        [None, 8, 10, 10, 10, 8],
+    ]
+
+
+def test_every_chord_type_has_shapes():
+    assert set(MOVABLE_SHAPES) == set(OPEN_SHAPES) == set(CHORD_TYPES)
+
+
+@pytest.mark.parametrize("root, suffix", EVERY_CHORD)
+def test_two_to_four_different_shapes_in_order(root, suffix):
+    shapes = frets_of(root, suffix)
+    assert 2 <= len(shapes) <= 4
+    assert len({tuple(frets) for frets in shapes}) == len(shapes)
+
+    lowest = [min(f for f in frets if f is not None) for frets in shapes[1:]]
+    assert lowest == sorted(lowest)
+
+
+def test_shapes_have_the_right_notes():
+    for (root, suffix), frets, _, strings in every_shape():
+        chord = f"{root}{suffix} {frets}"
+        notes = {(STANDARD_TUNING[s] + frets[s]) % 12 for s in strings}
+        fifth = (root + CHORD_TYPES[suffix][2]) % 12
+
+        assert notes <= build(root, suffix), chord
+        #only the fifth can be left out, the other notes give the chord its name
+        assert build(root, suffix) - notes <= {fifth}, chord
+        assert (STANDARD_TUNING[strings[0]] + frets[strings[0]]) % 12 == root, chord
+
+
+def test_shapes_can_be_strummed_and_reached():
+    for chord, frets, _, strings in every_shape():
+        assert strings == list(range(strings[0], strings[-1] + 1)), (chord, frets)
+        pressed = [f for f in frets if f]
+        assert max(pressed) - min(pressed) <= 3, (chord, frets)
+        assert max(pressed) <= 12, (chord, frets)
+
+
+@pytest.mark.parametrize("root, suffix", EVERY_CHORD)
+def test_first_shape_fits_above_the_highest_capo(root, suffix):
+    #the electric has 24 frets and a capo up to 17
+    assert max(f for f in frets_of(root, suffix)[0] if f is not None) <= 7
+
+
+def test_a_hand_can_hold_every_shape():
+    for chord, frets, fingers, _ in every_shape():
+        shape = (chord, frets, fingers)
+        spots = {}
+
+        for string, (fret, finger) in enumerate(zip(frets, fingers)):
+            #a finger on every pressed string, and on no other
+            assert bool(fret) == bool(finger), shape
+            if finger:
+                spots.setdefault(finger, []).append(string)
+
+        for held in spots.values():
+            fret = frets[held[0]]
+            assert {frets[s] for s in held} == {fret}, shape
+            #a barre would press down any lower note between its ends
+            assert all(frets[s] >= fret for s in range(held[0], held[-1] + 1)), shape
+
+        #fingers don't cross: the next finger is never closer to the nut
+        reach = [frets[spots[finger][0]] for finger in sorted(spots)]
+        assert reach == sorted(reach), shape
