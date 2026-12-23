@@ -89,6 +89,10 @@ code { font-size: .9em; color: var(--text); }
 .suggestions li { display: flex; justify-content: space-between; align-items: baseline; padding: 6px 0; border-bottom: 1px solid var(--line); }
 .suggestions li:last-child { border-bottom: 0; }
 .s-name { font: 600 1.35rem/1.2 var(--display); }
+.suggestions button { display: flex; align-items: baseline; gap: 12px; width: 100%; padding: 0; border: 0; background: none; text-align: left; }
+.suggestions button:hover .s-name { color: var(--gold); }
+.suggestions .s-num { margin-left: auto; }
+.s-add { color: var(--gold); font-weight: 600; }
 .s-num { color: var(--muted); font-variant-numeric: tabular-nums; }
 
 .strip { position: relative; display: grid; grid-template-columns: repeat(5, 1fr); margin: 12px 0 8px;
@@ -114,6 +118,9 @@ code { font-size: .9em; color: var(--text); }
 .chip { min-width: 86px; padding: 10px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel);
   font: 600 1.15rem/1 var(--display); white-space: nowrap; }
 .chip.selected { border-color: var(--gold); box-shadow: inset 0 -3px 0 var(--gold); }
+
+.chips li { display: flex; }
+.chip-remove { width: 32px; margin-left: 4px; border: 1px solid var(--line); border-radius: 8px; background: none; }
 
 .chord-input { flex: 1 0 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
 .chord-input label { color: var(--muted); }
