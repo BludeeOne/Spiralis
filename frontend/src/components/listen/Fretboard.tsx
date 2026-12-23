@@ -2,6 +2,7 @@
 
  
 import { Panel } from '../shared/Panel'
+import { shapeOf, shapesKey } from '../../session/capoShapes'
 import { intervalsIn, type Interval } from '../../session/intervals'
 import { scaleOptions, shownPick, type ScalePick } from '../../session/scalePick'
 import type { KeyInfo, PitchClass, ScaleResponse } from "../../types"
@@ -33,13 +34,14 @@ interface Props {
     onShowBorrowed: (show: boolean) => void
     highlights: Interval[]
     onHighlights: (highlights: Interval[]) => void
+    chord: string | null // the last chord played
     capo: number // 0 is no capo
     onCapo: (capo: number) => void
 }
 
 export function Fretboard({
     data, keyInfo, keyPcs, pick, onPick, showBorrowed, onShowBorrowed, highlights, onHighlights,
-    capo, onCapo,
+    chord, capo, onCapo,
 }: Props) {
     // notes of the picked scale that the key doesn't have, like Eb in C Dorian
     const isBorrowed = (pc: PitchClass) => !keyPcs.includes(pc)
@@ -57,6 +59,8 @@ export function Fretboard({
         if (pc === data?.root) return 'var(--gold)'
         return isBorrowed(pc) ? 'var(--coral)' : 'var(--text)'
     }
+
+    const shape = chord && shapeOf(chord, keyInfo, capo)
 
     return (
         <Panel title="Fretboard" area="fretboard" >
@@ -121,6 +125,12 @@ export function Fretboard({
                     )}
                 </ul>
             </div>
+            {capo > 0 && (
+                <p className="fretboard-shapes">
+                    Play <b>{shapesKey(keyInfo, capo)}</b> shapes.
+                    {shape && <> The {chord} you just played is {/^[AEF]/.test(shape) ? 'an' : 'a'} <b>{shape}</b> shape.</>}
+                </p>
+            )}
             <svg viewBox="0 0 600 180" className="fretboard">
                 {TUNING.map((name, string) => (
                     <g key={string}>
