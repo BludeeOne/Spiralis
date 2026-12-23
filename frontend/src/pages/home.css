@@ -11,6 +11,8 @@
   --strings: max(100%, min(900px, 230vw));   /* width of the string pictures, wider than the page on phones */
 }
 
+/* Shows when a Mac or phone bounces past the end of the page. */
+body:has(.home) { background: #0b090c; }
 .home { background: var(--black); color: var(--cream); font-size: 17px; line-height: 1.55; overflow-x: clip; }
 .home h1, .home h2, .home h3 { margin: 0; font-family: var(--poster); font-weight: 400; line-height: .95; letter-spacing: -.02em; }
 .home p { margin: 0; }
@@ -54,9 +56,11 @@
 .home-hero p, .home-hero .home-button { margin-left: clamp(0px, 4vw, 54px); }
 
 /* Listen, MIDI, Write */
-.home-modes { margin-top: -1px; color: var(--oxblood); background: linear-gradient(var(--black) 0 40px, var(--lilac) 40px); }
+.home-modes { margin-top: -1px; color: var(--oxblood); background: linear-gradient(var(--black) 0 6px, var(--lilac) 6px); }
 .home-modes :focus-visible { outline-color: var(--oxblood); }
-.home-modes .home-texture { top: 40px; }
+.home-modes .home-texture { top: 6px; }
+/* The hero has no grain, so it fades in here instead of starting in a straight line. */
+.home-modes .home-grain { mask-image: linear-gradient(transparent, #000 160px); }
 .home-modes .home-strings { top: -1px; }
 .home-modes-list {
   display: grid; grid-template-columns: repeat(auto-fit, minmax(min(270px, 100%), 1fr)); gap: 44px 52px; align-items: start;
@@ -72,6 +76,13 @@
 
 /* How it works */
 .home-how { background: var(--blood); padding: 84px 0 104px; }
+/* The ear and the edge below it are cut from one drawing. They share a width and meet at the section
+   boundary, and the grain is lined up there too, so nothing breaks where red turns to black. */
+.home-ear, .home-ear-edge { position: absolute; left: 50%; width: max(100%, 1100px); max-width: none; height: auto; transform: translateX(-50%); }
+.home-ear { bottom: 0; z-index: -1; }
+.home-ear-edge { top: 0; }
+.home-how .home-grain { background-position: 0 100%; }
+.home-score .home-grain { background-position: 0 1px; }
 .home-how h2 { font-size: clamp(56px, 14.4vw, 188px); line-height: .88; }
 .home-how h2 span { display: block; margin-left: 1.05em; }
 .home-cable { position: relative; display: block; width: 100%; height: clamp(150px, 19.5vw, 250px); margin-top: -34px; overflow: visible; }
@@ -87,12 +98,12 @@
 .home-step p { max-width: 320px; font-size: 18px; font-weight: 500; }
 
 /* Resonate to Illuminate: the staff is drawn in the space above the words, see Score.tsx */
-.home-score { margin-top: -1px; background: linear-gradient(var(--blood) 0 2px, var(--black) 2px); }
-.home-hairs { position: absolute; top: -2px; left: 50%; width: max(100%, 1100px); max-width: none; height: auto; transform: translateX(-50%); }
+.home-score { margin-top: -1px; background: linear-gradient(var(--blood) 0 2px, var(--black) 2px calc(100% - 2px), var(--marigold) 0); }
+.home-sand { position: absolute; bottom: -1px; left: 0; width: max(100%, 900px); max-width: none; height: auto; }
 .score { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; }
 .score-steps {
   position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 28px;
-  max-width: calc(1180px + 2 * var(--gutter)); margin: 0 auto; padding: max(450px, 20vw + 140px) var(--gutter) 120px; list-style: none;
+  max-width: calc(1180px + 2 * var(--gutter)); margin: 0 auto; padding: max(450px, 20vw + 140px) var(--gutter) max(320px, 22vw + 40px); list-style: none;
 }
 .score-steps li { display: flex; flex-direction: column; gap: 8px; }
 .score-steps li:nth-child(1) { margin-top: 44px; }
@@ -105,8 +116,23 @@
 .score-detail { color: #d6cbbd; font-size: 15px; line-height: 1.45; }
 
 @media (max-width: 999px) {
-  .score-steps { grid-template-columns: minmax(0, 1fr); gap: 52px; padding: 570px 24px 96px; }
+  .score-steps { grid-template-columns: minmax(0, 1fr); gap: 52px; padding: 570px 24px 270px; }
   .score-steps li:nth-child(n) { margin-top: 0; }
+}
+
+/* Why Spiralis? */
+.home-about { margin-top: -1px; color: var(--oxblood); background: var(--marigold); }
+/* Lighter grain on gold, eased in from the strength the black section ends with. */
+.home-about .home-grain { mask-image: linear-gradient(#000, rgb(0 0 0 / .55) 240px); }
+.home-drum { position: absolute; bottom: -70px; left: clamp(-90px, -4vw, -16px); width: clamp(400px, 49vw, 660px); max-width: none; height: auto; }
+.home-about-copy { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 5fr); gap: 40px 72px; padding-top: 72px; padding-bottom: 120px; }
+.home-about h2 { align-self: start; font-size: clamp(48px, 7vw, 88px); transform: rotate(-4deg); transform-origin: 0 100%; }
+.home-about h2 span { display: block; margin-left: .3em; }
+.home-about-text { max-width: 600px; display: flex; flex-direction: column; gap: 20px; font-size: 18px; font-weight: 500; }
+
+/* One column, with room left for the drum under the story. */
+@media (max-width: 1099px) {
+  .home-about-copy { grid-template-columns: minmax(0, 1fr); padding-bottom: max(295px, 38.6vw - 20px); }
 }
 
 /* Too narrow for words beside the spiral: put it underneath. */
