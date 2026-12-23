@@ -1,7 +1,7 @@
 /* Fretboard.tsx - shows the user different fingerings of their scales*/
 
  
-import { useEffect } from 'react'
+import { useEffect, useMemo } from 'react'
 
 import type { ScaleExample } from '../../audio/useScaleExample'
 import { Panel } from '../shared/Panel'
@@ -13,14 +13,11 @@ import type { KeyInfo, PitchClass, ScaleResponse } from "../../types"
 import { AcousticBody } from './AcousticBody'
 import { ElectricBody } from './ElectricBody'
 import { HighlightPicker } from './HighlightPicker'
-import { rowY, TUNING } from './neck'
+import { FRET_W, fretX, NUT_X, rowY, SHOWN, TUNING } from './neck'
+import { Strings } from './Strings'
 
 
 const TUNING_PCS = OPEN_STRINGS.map((midi) => midi % 12) // gonna need to change for other tunings
-const NUT_X = 45
-const FRET_W = (600 - NUT_X - 10) / 12
-const fretX = (i:number) => NUT_X + i * FRET_W
-const SHOWN = 12 // how many frets fit on screen
 const cxHelper = (fret: number) => fretX(fret - 0.5) //so its inbeteen frets
 const CAPO_X = NUT_X - 6 // middle of the drawn capo, the open notes sit on it
 const MARKERS = [3, 5, 7, 9, 12, 15, 17, 19, 21, 24] // fret markers
@@ -68,10 +65,11 @@ export function Fretboard({
     const { stop } = example
     useEffect(() => stop, [data, guitar, capo, stop])
 
-    const hear = () => {
-        if (example.playing) stop()
-        else if (data) example.play(scaleWalk(data, capo, Math.min(SHOWN, neckFrets - capo)))
-    }
+    // made again when the picture changes, so notes played before that no longer count
+    const walk = useMemo(
+        () => (data ? scaleWalk(data, capo, Math.min(SHOWN, neckFrets - capo)) : []),
+        [data, capo, neckFrets],
+    )
 
     const pcAt = (string: number, fret: number) => (TUNING_PCS[string] + fret) % 12
 
@@ -87,14 +85,15 @@ export function Fretboard({
         const pc = pcAt(string, fret)
         if (!data?.pcs.includes(pc)) return null
         const lit = litAt(pc)
-        const sounding = example.note?.string === string && example.note.fret === fret
+        const played = walk.some((n) => n.string === string && n.fret === fret && example.played.includes(n))
         // a hidden note still shows for the moment the example plays it
         const hidden = isBorrowed(pc) && !showBorrowed
         return (
             <g
                 key={`${string}-${fret}`}
-                className={`fretboard-note${hidden ? ' hidden' : ''}${sounding ? ' sounding' : ''}`}
+                className={`fretboard-note${hidden ? ' hidden' : ''}${played ? ' played' : ''}`}
             >
+                {played && <circle className="fretboard-ring" cx={x} cy={rowY(string)} r={9} stroke={lit?.color ?? dotColor(pc)} />}
                 <circle
                     cx={x}
                     cy={rowY(string)}
@@ -137,7 +136,7 @@ export function Fretboard({
                         ))}
                     </select>
                 </label>
-                <button type="button" className="fretboard-value fretboard-hear" onClick={hear} disabled={!data}>
+                <button type="button" className="fretboard-value fretboard-hear" onClick={example.playing ? stop : () => example.play(walk)} disabled={!data}>
                     <svg viewBox="0 0 12 12" aria-hidden="true">
                         <path d={example.playing ? 'M1,1h10v10h-10Z' : 'M2,0l10,6 -10,6Z'} />
                     </svg>
@@ -248,25 +247,7 @@ export function Fretboard({
                         </g>
                     </g>
                     {/* the strings stay put while the neck slides under them */}
-                    {TUNING.map((name, string) => (
-                        <g key={string}>
-                            <line
-                                x1={NUT_X}
-                                x2={fretX(SHOWN)}
-                                y1={rowY(string)}
-                                y2={rowY(string)}
-                                stroke="currentColor"
-                            />
-                            <text
-                                x={10}
-                                y={rowY(string)}
-                                fill="currentColor"
-                                dominantBaseline="middle"
-                            >
-                                {name}
-                            </text>
-                        </g>
-                    ))}
+                    <Strings played={example.played} hushed={example.hushed} capo={capo} />
                     <g clipPath="url(#neck-view)">
                         <g className="fretboard-neck" style={slide}>
                             {TUNING.map((_, string) => frets.map((fret) => note(string, fret, cxHelper(fret))))}
