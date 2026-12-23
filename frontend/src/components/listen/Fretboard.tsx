@@ -2,8 +2,10 @@
 
  
 import { Panel } from '../shared/Panel'
+import { intervalsIn, type Interval } from '../../session/intervals'
 import { scaleOptions, shownPick, type ScalePick } from '../../session/scalePick'
 import type { KeyInfo, PitchClass, ScaleResponse } from "../../types"
+import { HighlightPicker } from './HighlightPicker'
 
 
 //need to flip the strings since its upside down
@@ -26,12 +28,19 @@ interface Props {
     onPick: (pick: ScalePick) => void
     showBorrowed: boolean
     onShowBorrowed: (show: boolean) => void
+    highlights: Interval[]
+    onHighlights: (highlights: Interval[]) => void
 }
 
-export function Fretboard({ data, keyInfo, keyPcs, pick, onPick, showBorrowed, onShowBorrowed }: Props) {
+export function Fretboard({
+    data, keyInfo, keyPcs, pick, onPick, showBorrowed, onShowBorrowed, highlights, onHighlights,
+}: Props) {
     // notes of the picked scale that the key doesn't have, like Eb in C Dorian
     const isBorrowed = (pc: PitchClass) => !keyPcs.includes(pc)
     const pcAt = (string: number, fret: number) => (TUNING_PCS[string] + fret) % 12
+
+    const intervals = data ? intervalsIn(data) : []
+    const litAt = (pc: PitchClass) => intervals.find((i) => i.pc === pc && highlights.includes(i.name))
 
     const dotColor = (pc: PitchClass) => {
         if (pc === data?.root) return 'var(--gold)'
@@ -63,6 +72,12 @@ export function Fretboard({ data, keyInfo, keyPcs, pick, onPick, showBorrowed, o
                         ))}
                     </select>
                 </label>
+
+                <HighlightPicker
+                    highlights={highlights}
+                    available={intervals.map((i) => i.name)}
+                    onHighlights={onHighlights}
+                />
 
                 <ul className="fretboard-legend">
                     <li><i style={{ background: 'var(--gold)' }} /> Root</li>
@@ -113,15 +128,27 @@ export function Fretboard({ data, keyInfo, keyPcs, pick, onPick, showBorrowed, o
                     />
                 ))}
                 {data?.strings.map((s) =>
-                    s.frets.filter((f) => showBorrowed || !isBorrowed(pcAt(s.string, f))).map((f) => (
-                        <circle
-                            key={`${s.string}-${f}`}
-                            cx={cxHelper(f)}
-                            cy={rowY(s.string)}
-                            r={7}
-                            fill={dotColor(pcAt(s.string, f))}
-                        />
-                )))}  
+                    s.frets.filter((f) => showBorrowed || !isBorrowed(pcAt(s.string, f))).map((f) => {
+                        const pc = pcAt(s.string, f)
+                        const lit = litAt(pc)
+                        return (
+                            <g key={`${s.string}-${f}`}>
+                                <circle
+                                    cx={cxHelper(f)}
+                                    cy={rowY(s.string)}
+                                    r={lit ? 8.5 : 7}
+                                    fill={lit?.color ?? dotColor(pc)}
+                                    stroke={lit && isBorrowed(pc) ? 'var(--coral)' : 'none'}
+                                    strokeWidth={2.5}
+                                />
+                                {lit && (
+                                    <text className="fretboard-interval" x={cxHelper(f)} y={rowY(s.string)}>
+                                        {lit.label}
+                                    </text>
+                                )}
+                            </g>
+                        )
+                    }))}  
                 {MARKERS.map((f) =>
                     f === 12 ? (
                         <g key={f}>

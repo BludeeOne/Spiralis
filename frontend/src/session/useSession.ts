@@ -1,11 +1,13 @@
 /**
  * useSession.ts — the state of one playing session: the current chord and key,
  * what is being heard right now, the chord history, the selected chord and the
- * scale picked for the fretboard, with or without its borrowed notes
+ * scale picked for the fretboard, with or without its borrowed notes, and the
+ * intervals highlighted on it
  */
 import { useCallback, useRef, useState } from 'react'
 
 import type { AnalyzeResponse, HistoryItem } from '../types'
+import type { Interval } from './intervals'
 import type { ScalePick } from './scalePick'
 
 export function useSession() {
@@ -15,6 +17,7 @@ export function useSession() {
   const [selected, setSelected] = useState<number | null>(null)
   const [scalePick, setScalePick] = useState<ScalePick>('pentatonic')
   const [showBorrowed, setShowBorrowed] = useState(true)
+  const [highlights, setHighlights] = useState<Interval[]>([])
 
   // the mic callbacks read the latest history from here without being rebuilt
   const historyRef = useRef(history)
@@ -34,10 +37,11 @@ export function useSession() {
     setSelected(null)
     setScalePick('pentatonic')
     setShowBorrowed(true)
+    setHighlights([])
   }
 
   return {
-    committed, heard, history, historyRef, selected, scalePick, showBorrowed,
-    setHeard, setSelected, setScalePick, setShowBorrowed, commit, reset,
+    committed, heard, history, historyRef, selected, scalePick, showBorrowed, highlights,
+    setHeard, setSelected, setScalePick, setShowBorrowed, setHighlights, commit, reset,
   }
 }
