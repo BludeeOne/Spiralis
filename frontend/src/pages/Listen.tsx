@@ -141,6 +141,17 @@ export default function Listen() {
     }
   })
 
+  const removeChord = (i: number) => {
+    setSelected(null)
+    takeTurn(async () => {
+      // no new text: the key is worked out again from the chords that are left
+      const res = await addTyped('', historyRef.current.filter((_, j) => j !== i))
+      setHeard(res)
+      commit(res)
+      setBackendError(null)
+    }).catch(report)
+  }
+
   const onChunk = useCallback((wav: Blob, info: ChunkInfo) => {
     if (info.kind === 'strum' && (info.strong || COMMIT_WEAK)) sendStrum(wav)
     else sendListen(wav)
@@ -175,10 +186,11 @@ export default function Listen() {
           selected={selected !== null ? history[selected] ?? null : null} pending={pending.has('identify_chord')} />
         <ProgressionPanel progression={committed?.progression ?? []} pending={pending.has('simple_numeral')} />
         <Tuner analyser={mic.analyser} />
-        <SuggestedPanel suggestions={committed?.suggestions ?? []} pending={pending.has('suggest_next')} />
+        <SuggestedPanel suggestions={committed?.suggestions ?? []} pending={pending.has('suggest_next')}
+          onAdd={(name) => addChords(name).catch(report)} />
         {/* BPM now comes from strong-strum spacing in the browser; the backend's is always empty for short chunks */}
         <Timeline history={history} selected={selected} onSelect={setSelected}
-          listening={mic.listening} onToggle={mic.listening ? mic.stop : mic.start} bpm={mic.bpm} onAdd={addChords} />
+          listening={mic.listening} onToggle={mic.listening ? mic.stop : mic.start} bpm={mic.bpm} onAdd={addChords} onRemove={removeChord} />
         <ScalesPanel scales={committed?.scales ?? []} pending={pending.has('fitting_scales')} />
         {committed?.key && (
           <Fretboard data={scale} keyInfo={committed.key} keyPcs={keyPcs} pick={scalePick} onPick={setScalePick}

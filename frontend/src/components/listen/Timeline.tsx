@@ -11,9 +11,10 @@ interface Props {
   onToggle: () => void
   bpm: number | null
   onAdd: (text: string) => Promise<Simplified[]>
+  onRemove: (i: number) => void
 }
 
-export function Timeline({ history, selected, onSelect, listening, onToggle, bpm, onAdd }: Props) {
+export function Timeline({ history, selected, onSelect, listening, onToggle, bpm, onAdd, onRemove }: Props) {
   const last = history.length - 1
   const prev = () => onSelect(selected === null ? (last >= 0 ? last : null) : Math.max(0, selected - 1))
   const next = () => onSelect(selected === null || selected >= last ? null : selected + 1)
@@ -35,10 +36,13 @@ export function Timeline({ history, selected, onSelect, listening, onToggle, bpm
             <button className={i === selected ? 'chip selected' : 'chip'} onClick={() => onSelect(i === selected ? null : i)}>
               {h.name}
             </button>
+            {i === selected && (
+              <button className="chip-remove" aria-label={`Remove ${h.name}`} onClick={() => onRemove(i)}>×</button>
+            )}
           </li>
         ))}
       </ol>
-      <ChordInput empty={!history.length} onAdd={onAdd} />
+      <ChordInput onAdd={onAdd} />
     </section>
   )
 }
