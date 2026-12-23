@@ -6,8 +6,9 @@ import { useCallback, useRef, useState, useEffect } from 'react'
 
 import { analyze, getScale } from '../api'
 import { useMic, type ChunkInfo } from '../audio/useMic'
+import { scaleName } from '../session/scalePick'
 import { useSession } from '../session/useSession'
-import type { ScaleResponse } from '../types'
+import type { PitchClass, ScaleResponse } from '../types'
 
 import { ChordPanel } from '../components/listen/ChordPanel'
 import { KeyPanel } from '../components/listen/KeyPanel'
@@ -23,9 +24,13 @@ import {Fretboard} from '../components/listen/Fretboard'
 const COMMIT_WEAK = false
 
 export default function Listen() {
-  const { committed, heard, history, historyRef, selected, setHeard, setSelected, commit, reset } = useSession()
+  const {
+    committed, heard, history, historyRef, selected, scalePick,
+    setHeard, setSelected, setScalePick, commit, reset,
+  } = useSession()
   const [backendError, setBackendError] = useState<string | null>(null)
   const [scale, setScale] = useState<ScaleResponse | null>(null)
+  const [keyPcs, setKeyPcs] = useState<PitchClass[]>([])
 
   const listenBusy = useRef(false)
   const strumBusy = useRef(false)
@@ -46,9 +51,23 @@ export default function Listen() {
           return
       }
 
-      const scaleMode = mode === 'minor' ? 'minor_pentatonic' : 'major_pentatonic'
-      getScale(tonic, scaleMode).then(setScale)
-      }, [tonic, mode])
+      // the picked scale, plus the key's own notes to tell which dots fall outside it
+      let stale = false // a newer key or pick has replaced this request
+      Promise.all([getScale(tonic, scaleName(scalePick, mode)), getScale(tonic, scaleName('full', mode))])
+          .then(([picked, full]) => {
+              if (stale) return
+              setScale(picked)
+              setKeyPcs(full.pcs)
+              setBackendError(null)
+          })
+          .catch((err) => {
+              if (stale) return
+              setScale(null)
+              report(err)
+          })
+
+      return () => { stale = true }
+      }, [tonic, mode, scalePick])
 
   // listen chunks: dropped while one is in flight (the next is only 0.5 s away)
   const sendListen = useCallback(async (wav: Blob) => {
@@ -133,7 +152,9 @@ export default function Listen() {
         <Timeline history={history} selected={selected} onSelect={setSelected}
           listening={mic.listening} onToggle={mic.listening ? mic.stop : mic.start} bpm={mic.bpm} />
         <ScalesPanel scales={committed?.scales ?? []} pending={pending.has('fitting_scales')} />
-        {scale && <Fretboard data={scale} keyName={committed?.key?.name} />}
+        {committed?.key && (
+          <Fretboard data={scale} keyInfo={committed.key} keyPcs={keyPcs} pick={scalePick} onPick={setScalePick} />
+        )}
       </main>
     </div>
   )
