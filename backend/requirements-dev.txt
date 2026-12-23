@@ -1,0 +1,2 @@
+# Test tools. The theory tests need only these, not requirements.txt.
+pytest==9.2.0

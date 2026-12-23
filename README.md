@@ -56,6 +56,13 @@ source .venv/bin/activate
 uvicorn app.main:app --reload
 ```
 
+To run the theory tests (from `backend/`, with the venv active):
+
+```bash
+pip install -r requirements-dev.txt   # once
+pytest
+```
+
 The SQLite database (`backend/app/spiralis.db`) is created automatically on the first run and is git-ignored. To use a different database, set `SPIRALIS_DB_URL`.
 
 ### Frontend: Vite on `:5173`
