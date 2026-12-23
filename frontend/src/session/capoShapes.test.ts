@@ -12,6 +12,7 @@ const G = key(7, 'G major')
 test('names the key whose shapes you play', () => {
   assert.equal(shapesKey(G, 3), 'E major')
   assert.equal(shapesKey(key(0, 'C major'), 3), 'A major') // wraps below C
+  assert.equal(shapesKey(key(0, 'C major'), 17), 'G major') // past the 12th fret
   assert.equal(shapesKey(key(9, 'A minor'), 5), 'E minor')
   assert.equal(shapesKey(key(4, 'E major'), 1), 'Eb major')
   assert.equal(shapesKey(key(9, 'A minor'), 1), 'G# minor')
@@ -19,6 +20,10 @@ test('names the key whose shapes you play', () => {
 
 test('capo 3 in G turns G, C and D into E, A and B shapes', () => {
   assert.deepEqual(['G', 'C', 'D'].map((c) => shapeOf(c, G, 3)), ['E', 'A', 'B'])
+})
+
+test('names shapes past the 12th fret', () => {
+  assert.equal(shapeOf('F', key(0, 'C major'), 17), 'C')
 })
 
 test('keeps the chord quality', () => {

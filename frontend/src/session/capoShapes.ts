@@ -11,7 +11,7 @@ const LETTER_PCS = [0, 2, 4, 5, 7, 9, 11]
 const MAJOR_KEYS = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B']
 const MINOR_KEYS = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'G#', 'A', 'Bb', 'B']
 
-const down = (pc: PitchClass, capo: number) => (pc - capo + 12) % 12
+const down = (pc: PitchClass, capo: number) => (pc - capo + 24) % 12 // the capo can be past fret 12
 
 const keyNames = (mode: string) => (mode === 'minor' ? MINOR_KEYS : MAJOR_KEYS)
 
