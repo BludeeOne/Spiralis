@@ -1,5 +1,5 @@
 /**
- * Panel.tsx — shared card wrapper every panel renders inside it,
+ * Panel.tsx — shared card wrapper every panel renders inside it
  */
 import type { ReactNode } from 'react'
 

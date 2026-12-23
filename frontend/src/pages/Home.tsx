@@ -56,13 +56,13 @@ export function Home() {
                     </div>
 
                     <div className="mode">
-                        <h2>Think</h2>
+                        <h2>Process</h2>
                         <p>The picked up audio is sent to the backend for analysis in its Theory Engine </p>
                     </div>
 
                     <div className="mode">
                         <h2>Suggest</h2>
-                        <p>The theory engine names the notes, the chord, finds the key, and shows where you can go next, right on the fretboard.</p>
+                        <p>The theory engine names the notes, the chord, finds the key, and shows where you can go next!</p>
                     </div>
                     
                 </div>
