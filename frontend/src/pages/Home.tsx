@@ -1,5 +1,6 @@
 
 import { Link } from 'react-router-dom'
+import { Cable } from '../components/home/Cable'
 import { StarField } from '../components/home/StarField'
 import './home.css'
 
@@ -30,7 +31,7 @@ export function Home() {
                 </header>
 
                 <section className="home-section home-modes">
-                    <img className="home-waves" src="/home/lilac-waves.png" alt="" loading="lazy" />
+                    <img className="home-texture" src="/home/lilac-waves.png" alt="" loading="lazy" />
                     <img className="home-strings" src="/home/lilac-edge.png" alt="" />
                     <div className="home-grain" />
 
@@ -54,35 +55,46 @@ export function Home() {
                         </div>
                     </div>
                 </section>
+
+                <section id="how" className="home-section home-how">
+                    <img className="home-texture" src="/home/red-ear.png" alt="" loading="lazy" />
+                    <div className="home-grain" />
+
+                    <div className="home-inner">
+                        <h2>How it <span>works</span></h2>
+                    </div>
+
+                    <Cable />
+
+                    <div className="home-inner">
+                        <p className="home-how-intro">Spiralis works in three simple steps:</p>
+
+                        <div className="home-steps">
+                            <div className="home-step">
+                                <h3>Play</h3>
+                                <p>Strum your guitar and Spiralis listens through the browser.</p>
+                            </div>
+
+                            <div className="home-step">
+                                <h3>Process</h3>
+                                <p>The picked up audio is sent to the backend for analysis in its Theory Engine.</p>
+                            </div>
+
+                            <div className="home-step">
+                                <h3>Suggest</h3>
+                                <p>The theory engine names the notes, the chord, finds the key, and shows where you can go next!</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
             </div>
 
             <div className="app">
-                <section id="how">
-                    <h1>How it works</h1>
-                    <p>Spiralis works in three simple steps:    </p>
-                    <div className="modes">
-                        <div className="mode">
-                            <h2>Play</h2>
-                            <p>Strum your guitar and Spiralis listens through the browser</p>
-                        </div>
-
-                        <div className="mode">
-                            <h2>Process</h2>
-                            <p>The picked up audio is sent to the backend for analysis in its Theory Engine </p>
-                        </div>
-
-                        <div className="mode">
-                            <h2>Suggest</h2>
-                            <p>The theory engine names the notes, the chord, finds the key, and shows where you can go next!</p>
-                        </div>
-                    
-                    </div>
-                    <img
-                            className="how-diagram"
-                            src="/how-it-works.svg"
-                            alt="How Spiralis works: microphone, strum detector, Essentia, theory engine, the board"
-                        />
-                </section>
+                <img
+                    className="how-diagram"
+                    src="/how-it-works.svg"
+                    alt="How Spiralis works: microphone, strum detector, Essentia, theory engine, the board"
+                />
                 <section id="about">
                     <h1>Why Spiralis?</h1>
                     <p>The original idea for Spiralis came long before the capstone class and was actually concieved as a frustration I had with the lack of a central hub for music theory and song creation. I have always been 

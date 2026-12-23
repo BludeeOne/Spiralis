@@ -2,6 +2,7 @@
 .home, .nav-home {
   --black: #0b090c;
   --lilac: #b9aef4;
+  --blood: #a8101c;
   --oxblood: #3d0308;    /* text on lilac and gold */
   --marigold: #f0ad2c;   /* buttons */
   --cream: #f6ead6;      /* text on black */
@@ -10,10 +11,11 @@
 }
 
 .home { background: var(--black); color: var(--cream); font-size: 17px; line-height: 1.55; overflow-x: clip; }
-.home h1, .home h2 { margin: 0; font-family: var(--poster); font-weight: 400; line-height: .95; letter-spacing: -.02em; }
+.home h1, .home h2, .home h3 { margin: 0; font-family: var(--poster); font-weight: 400; line-height: .95; letter-spacing: -.02em; }
 .home p { margin: 0; }
 .home-inner { position: relative; max-width: calc(1180px + 2 * var(--gutter)); margin: 0 auto; padding: 0 var(--gutter); }
 .home-section { position: relative; isolation: isolate; overflow: hidden; }
+.home-texture { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: cover; }
 .home-grain { position: absolute; inset: 0; pointer-events: none; opacity: .55; background-image: url('/home/grain.png'); }
 
 /* The strings run from the hero into the lilac section, so both pictures share one size and position. */
@@ -51,7 +53,7 @@
 /* Listen, MIDI, Write */
 .home-modes { margin-top: -1px; color: var(--oxblood); background: linear-gradient(var(--black) 0 40px, var(--lilac) 40px); }
 .home-modes :focus-visible { outline-color: var(--oxblood); }
-.home-waves { position: absolute; inset: 40px 0 0; z-index: -1; width: 100%; height: 100%; object-fit: cover; }
+.home-modes .home-texture { top: 40px; }
 .home-modes .home-strings { top: -1px; }
 .home-modes-list {
   display: grid; grid-template-columns: repeat(auto-fit, minmax(min(270px, 100%), 1fr)); gap: 44px 52px; align-items: start;
@@ -64,6 +66,22 @@
 .home-mode p { max-width: 300px; font-size: 18px; font-weight: 500; }
 .home-mode .soon { font-size: 17px; font-weight: 700; }
 .home-mode .home-button { margin-top: 6px; min-height: 52px; padding: 0 26px; }
+
+/* How it works */
+.home-how { background: var(--blood); padding: 84px 0 104px; }
+.home-how h2 { font-size: clamp(56px, 14.4vw, 188px); line-height: .88; }
+.home-how h2 span { display: block; margin-left: 1.05em; }
+.home-cable { position: relative; display: block; width: 100%; height: clamp(150px, 19.5vw, 250px); margin-top: -34px; overflow: visible; }
+.cable-shadow, .cable-wire { fill: none; stroke-linecap: round; }
+.cable-shadow { stroke: var(--oxblood); stroke-width: 22; opacity: .55; }
+.cable-wire { stroke: var(--marigold); stroke-width: 19; }
+.home-how-intro { padding: 12px 0 34px; font-size: 20px; font-weight: 600; }
+.home-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(270px, 100%), 1fr)); gap: 44px 52px; align-items: start; }
+.home-step { display: flex; flex-direction: column; gap: 12px; }
+.home-step:nth-child(2) { margin-top: clamp(0px, (100vw - 860px) * .13, 54px); }
+.home-step:nth-child(3) { margin-top: clamp(0px, (100vw - 860px) * .26, 109px); }
+.home-step h3 { font-size: 42px; }
+.home-step p { max-width: 320px; font-size: 18px; font-weight: 500; }
 
 /* Too narrow for words beside the spiral: put it underneath. */
 @media (max-width: 900px) {
