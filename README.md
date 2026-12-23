@@ -77,6 +77,13 @@ Open **http://localhost:5173** in your browser.
 
 Vite forwards `/api` requests to the backend, so make sure both terminals are running.
 
+Before opening a PR, run these from `frontend/`:
+
+```bash
+npm run lint       # ESLint
+npm run typecheck  # tsc --noEmit
+```
+
 ---
 
 ## How it works

@@ -9,7 +9,7 @@ function getErrorMessage(detail: unknown): string {
     if (typeof detail === 'string') return detail
 
     if (Array.isArray(detail)) {
-        return detail.map((err: any) => {
+        return detail.map((err: { loc?: (string | number)[]; msg: string }) => {
             const field = err.loc?.at(-1)
             const message = err.msg
 
