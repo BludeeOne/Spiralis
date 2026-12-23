@@ -6,7 +6,7 @@ import { createShader } from './shader'
 // and swell or shrink as the fog drifts past them.
 // Distances, and the pointer, are in units of the hero picture, which is 1280 wide.
 const FRAGMENT_SHADER = `
-const vec2 CENTER = vec2(1002.0, 440.0); // of the spiral in hero-strings.png
+const vec2 CENTER = vec2(1002.0, 440.0); // of the spiral in strings.png
 const float SCALE = 0.8;
 const float DOT = 4.75;
 const vec3 RED = vec3(0.659, 0.063, 0.110);
