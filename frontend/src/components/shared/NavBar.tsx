@@ -1,9 +1,12 @@
 
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 
 export function NavBar() {
+    // the home page has its own look, see home.css
+    const isHome = useLocation().pathname === '/'
+
     return (
-        <nav className="nav">
+        <nav className={isHome ? 'nav nav-home' : 'nav'}>
             <Link to="/" className="nav-logo">Spiralis</Link>
 
             <div className="nav-links">

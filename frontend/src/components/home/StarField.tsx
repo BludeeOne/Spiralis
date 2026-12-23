@@ -1,7 +1,4 @@
-
 import { useEffect, useRef } from 'react'
-
-const TURNS = 0.8
 
 type Star = {
     dx: number
@@ -13,63 +10,20 @@ type Star = {
     color: string
 }
 
-const createStars = (
-    width: number,
-    height: number
-): Star[] => {
-    const stars: Star[] = []
-    const count = Math.min(2600, Math.max(900, Math.floor(width * height / 450)))
-    const spiralCount = Math.floor(count * 0.3)
+const COLORS = ['#f6ead6', '#f6ead6', '#f4c3c6', '#b9aef4']
 
-    const colors = [
-        '239, 235, 225',
-        '239, 235, 225',
-        '239, 235, 225',
-        '180, 171, 255',
-        '250, 194, 83'
-    ]
-
-    // Background stars
-    for (let i = 0; i < count - spiralCount; i++) {
-        const x = Math.random() * width
-        const y = Math.random() * height
-
-        stars.push({
-            dx: x - width / 2,
-            dy: y - height / 2,
-            radius: Math.random() * 1.3 + 0.35,
-            phase: Math.random() * Math.PI * 2,
-            speed: Math.random() * 2.5 + 0.5,
-            brightness: Math.random() * 0.65 + 0.3,
-            color: colors[Math.floor(Math.random() * colors.length)]
-        })
-    }
-
-    // Spiral arm stars
-    for (let i = 0; i < spiralCount; i++) {
-        const arm = Math.floor(Math.random() * 3)
-        const t = Math.random()
-
-        const angle = t * TURNS * 2 * Math.PI + arm * (2 * Math.PI / 3)
-        const radius = t * Math.max(width, height) * 0.8
-        const spread = 4 + t * 35
-
-        const x = radius * Math.cos(angle)
-        const y = radius * Math.sin(angle)
-
-        stars.push({
-            dx: x + (Math.random() - 0.5) * spread * 2,
-            dy: y + (Math.random() - 0.5) * spread * 2,
-            radius: Math.random() * 1.5 + 0.4,
-            phase: Math.random() * Math.PI * 2,
-            speed: Math.random() * 2.8 + 0.6,
-            brightness: Math.random() * 0.6 + 0.35,
-            color: colors[Math.floor(Math.random() * colors.length)]
-        })
-    }
-
-    return stars
-}
+// Stars are placed around the center of the spiral, spread wide enough to
+// still cover the corners as the whole field turns.
+const createStars = (width: number, height: number): Star[] =>
+    Array.from({ length: Math.min(1100, Math.floor(width * height / 900)) }, (_, i) => ({
+        dx: (Math.random() - 0.5) * width * 1.7,
+        dy: (Math.random() - 0.5) * height * 2,
+        radius: Math.random() * 1.2 + 0.4,
+        phase: Math.random() * Math.PI * 2,
+        speed: Math.random() * 2.5 + 0.5,
+        brightness: Math.random() * 0.6 + 0.3,
+        color: COLORS[i % COLORS.length]
+    }))
 
 export function StarField() {
     const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -80,93 +34,80 @@ export function StarField() {
 
         if (!canvas || !context) return
 
+        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
         let animationFrame = 0
+        let visible = false
         let stars: Star[] = []
         let width = 0
         let height = 0
-        let centerX = 0
-        let centerY = 0
-        let startTime = 0
-
-        const resize = () => {
-            const hero = canvas.parentElement
-            const visual = hero?.querySelector('.hero-visual')
-
-            if (!hero || !visual) return
-
-            const heroRect = hero.getBoundingClientRect()
-            const visualRect = visual.getBoundingClientRect()
-            const pixelRatio = Math.min(window.devicePixelRatio || 1, 2)
-
-            width = heroRect.width
-            height = heroRect.height
-
-            canvas.width = width * pixelRatio
-            canvas.height = height * pixelRatio
-
-            context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0)
-
-            centerX = visualRect.left - heroRect.left + visualRect.width / 2
-            centerY = visualRect.top - heroRect.top + visualRect.height / 2
-
-            stars = createStars(width, height)
-        }
 
         const draw = (time: number) => {
-            if (!startTime) startTime = time
+            const elapsed = time / 1000
 
-            const elapsed = (time - startTime) / 1000
-
-            // Slowly rotate the entire galaxy
-            const rotation = elapsed * 0.012
-            const cos = Math.cos(rotation)
-            const sin = Math.sin(rotation)
+            // Slowly turn the field around the spiral. These match where
+            // hero-strings.png (1280 wide, never under 900px) puts its center.
+            const centerX = width * 0.77
+            const centerY = height - 475 * Math.max(width, 900) / 1280
+            const cos = Math.cos(-elapsed * 0.008)
+            const sin = Math.sin(-elapsed * 0.008)
 
             context.clearRect(0, 0, width, height)
 
-            // Purple galaxy haze
-            const hazeRadius = Math.max(width, height) * 0.55
-            const haze = context.createRadialGradient(
-                centerX,
-                centerY,
-                0,
-                centerX,
-                centerY,
-                hazeRadius
-            )
-
-            haze.addColorStop(0, 'rgba(120, 100, 255, 0.28)')
-            haze.addColorStop(0.3, 'rgba(120, 100, 255, 0.14)')
-            haze.addColorStop(1, 'rgba(120, 100, 255, 0)')
-
-            context.fillStyle = haze
-            context.fillRect(0, 0, width, height)
-
-            // Draw rotating and twinkling stars
             stars.forEach((star) => {
-                const x = centerX + star.dx * cos - star.dy * sin
-                const y = centerY + star.dx * sin + star.dy * cos
-
                 const twinkle = (Math.sin(elapsed * star.speed + star.phase) + 1) / 2
-                const opacity = star.brightness * (0.35 + twinkle * 0.65)
 
+                context.globalAlpha = star.brightness * (0.35 + twinkle * 0.65)
+                context.fillStyle = star.color
                 context.beginPath()
-                context.arc(x, y, star.radius, 0, Math.PI * 2)
-                context.fillStyle = `rgba(${star.color}, ${opacity})`
+                context.arc(
+                    centerX + star.dx * cos - star.dy * sin,
+                    centerY + star.dx * sin + star.dy * cos,
+                    star.radius, 0, Math.PI * 2
+                )
                 context.fill()
             })
-
-            animationFrame = requestAnimationFrame(draw)
         }
 
-        resize()
+        const loop = (time: number) => {
+            draw(time)
+            animationFrame = requestAnimationFrame(loop)
+        }
 
-        animationFrame = requestAnimationFrame(draw)
-        window.addEventListener('resize', resize)
+        // Animate only while on screen; hold still if the visitor asked for less motion.
+        const update = () => {
+            cancelAnimationFrame(animationFrame)
+            if (reducedMotion.matches) draw(0)
+            else if (visible) animationFrame = requestAnimationFrame(loop)
+        }
+
+        const resize = () => {
+            const pixelRatio = Math.min(window.devicePixelRatio || 1, 2)
+
+            width = canvas.offsetWidth
+            height = canvas.offsetHeight
+            canvas.width = width * pixelRatio
+            canvas.height = height * pixelRatio
+            context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0)
+
+            stars = createStars(width, height)
+            update()
+        }
+
+        const resizeObserver = new ResizeObserver(resize)
+        const visibilityObserver = new IntersectionObserver(([entry]) => {
+            visible = entry.isIntersecting
+            update()
+        })
+
+        resizeObserver.observe(canvas)
+        visibilityObserver.observe(canvas)
+        reducedMotion.addEventListener('change', update)
 
         return () => {
             cancelAnimationFrame(animationFrame)
-            window.removeEventListener('resize', resize)
+            resizeObserver.disconnect()
+            visibilityObserver.disconnect()
+            reducedMotion.removeEventListener('change', update)
         }
     }, [])
 
