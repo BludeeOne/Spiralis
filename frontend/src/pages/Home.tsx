@@ -1,6 +1,7 @@
 
 import { Link } from 'react-router-dom'
 import { Cable } from '../components/home/Cable'
+import { Drum } from '../components/home/Drum'
 import { Haze } from '../components/home/Haze'
 import { Score } from '../components/home/Score'
 import { StarField } from '../components/home/StarField'
@@ -100,7 +101,7 @@ export function Home() {
 
             <section id="about" className="home-section home-about">
                 <div className="home-grain" />
-                <img className="home-drum" src="/home/drum.png" alt="" loading="lazy" />
+                <Drum />
 
                 <div className="home-inner home-about-copy">
                     <h2>Why <span>Spiralis?</span></h2>
