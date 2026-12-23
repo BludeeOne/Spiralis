@@ -1,6 +1,6 @@
 /**
  * useScaleExample.ts — plays a walk up a scale on a made-up guitar and says
- * which note is sounding, so the fretboard can follow along
+ * which notes it has played, so the fretboard can follow along
  */
 import { useCallback, useEffect, useRef, useState } from 'react'
 
@@ -19,7 +19,8 @@ const TAIL_SEC = 0.3 // for the sound to leave the speakers and the room
 export interface ScaleExample {
   playing: boolean // still walking up
   ringing: boolean // any of it can still be heard
-  note: WalkNote | null // the note being played
+  hushed: boolean // stopped halfway, now fading
+  played: WalkNote[] // the notes so far, in order; kept until the next play
   play: (walk: WalkNote[]) => void
   stop: () => void
 }
@@ -54,9 +55,8 @@ function noteBuffer({ ctx, notes }: Sound, midi: number): AudioBuffer {
 }
 
 export function useScaleExample(): ScaleExample {
-  const [playing, setPlaying] = useState(false)
-  const [ringing, setRinging] = useState(false)
-  const [note, setNote] = useState<WalkNote | null>(null)
+  const [phase, setPhase] = useState<'playing' | 'ringing out' | 'hushed' | null>(null)
+  const [played, setPlayed] = useState<WalkNote[]>([])
 
   const sound = useRef<Sound | null>(null)
   const current = useRef<GainNode | null>(null) // the volume of the example being played
@@ -77,9 +77,8 @@ export function useScaleExample(): ScaleExample {
   const stop = useCallback(() => {
     if (!current.current) return
     hush()
-    setPlaying(false)
-    setNote(null)
-    timers.current = [window.setTimeout(() => setRinging(false), (STOP_SEC + TAIL_SEC) * 1000)]
+    setPhase('hushed')
+    timers.current = [window.setTimeout(() => setPhase(null), (STOP_SEC + TAIL_SEC) * 1000)]
   }, [hush])
 
   const play = useCallback((walk: WalkNote[]) => {
@@ -99,10 +98,10 @@ export function useScaleExample(): ScaleExample {
     const at = (time: number, job: () => void) =>
       timers.current.push(window.setTimeout(job, (time - ctx.currentTime + (ctx.outputLatency || 0)) * 1000))
 
-    walk.forEach((played, i) => {
+    walk.forEach((note, i) => {
       const time = start + i * NOTE_SEC
       // a string rings until it is played again
-      const again = walk.findIndex((n, j) => j > i && n.string === played.string)
+      const again = walk.findIndex((n, j) => j > i && n.string === note.string)
       const quiet = again < 0 ? end + RING_SEC : start + again * NOTE_SEC
       const fade = again < 0 ? FADE_SEC : DAMP_SEC
 
@@ -113,18 +112,15 @@ export function useScaleExample(): ScaleExample {
       source.connect(string).connect(volume)
       source.start(time)
       source.stop(quiet + fade)
-      at(time, () => setNote(played))
+      at(time, () => setPlayed(walk.slice(0, i + 1)))
     })
 
-    setPlaying(true)
-    setRinging(true)
-    at(end, () => {
-      setPlaying(false)
-      setNote(null)
-    })
+    setPhase('playing')
+    setPlayed([])
+    at(end, () => setPhase('ringing out'))
     at(end + RING_SEC + FADE_SEC + TAIL_SEC, () => {
       current.current = null
-      setRinging(false)
+      setPhase(null)
     })
   }, [hush])
 
@@ -136,5 +132,10 @@ export function useScaleExample(): ScaleExample {
     current.current = null
   }, [])
 
-  return { playing, ringing, note, play, stop }
+  return {
+    playing: phase === 'playing',
+    ringing: phase !== null,
+    hushed: phase === 'hushed',
+    played, play, stop,
+  }
 }
