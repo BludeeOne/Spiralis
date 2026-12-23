@@ -100,8 +100,10 @@ function tempoFrom(times: number[]): number | null {
 // opens the mic, feeds the tuner, and sends two kinds of chunks:
 //   'listen' — sliding window every hopSec (the "thinking" feed)
 //   'strum'  — the ringing chord right after each detected attack
+// while paused it sends nothing, and forgets what it heard once it goes on
 export function useMic(
   onChunk: (wav: Blob, info: ChunkInfo) => void,
+  paused = false,
   windowSec = 1.5,
   hopSec = 0.5
 ) {
@@ -119,7 +121,10 @@ export function useMic(
   const streamRef = useRef<MediaStream | null>(null)
   const onChunkRef = useRef(onChunk)
 
+  const pausedRef = useRef(paused)
+
   onChunkRef.current = onChunk
+  pausedRef.current = paused
 
   const stop = useCallback(() => {
     streamRef.current?.getTracks().forEach((track) => track.stop())
@@ -263,6 +268,14 @@ export function useMic(
         // behind, so fast/slow spikes exactly when a new strum hits
         fast += (r - fast) * (1 - Math.exp(-block.length / ms(FAST_MS)))
         slow += (r - slow) * (1 - Math.exp(-block.length / ms(SLOW_MS)))
+
+        if (pausedRef.current) {
+          filled = 0
+          sinceHop = 0
+          captureFrom = -1
+          strongTimes.length = 0
+          return
+        }
 
         // strum loudness = peak of the attack (the pick click), measured
         // during the skipped pick-noise window. Relative only: used to compare strums

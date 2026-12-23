@@ -6,6 +6,7 @@ import { useCallback, useRef, useState, useEffect } from 'react'
 
 import { addTyped, analyze, getScale } from '../api'
 import { useMic, type ChunkInfo } from '../audio/useMic'
+import { useScaleExample } from '../audio/useScaleExample'
 import { scaleName } from '../session/scalePick'
 import { useSession } from '../session/useSession'
 import type { PitchClass, ScaleResponse } from '../types'
@@ -157,7 +158,8 @@ export default function Listen() {
     else sendListen(wav)
   }, [sendListen, sendStrum])
 
-  const mic = useMic(onChunk)
+  const example = useScaleExample()
+  const mic = useMic(onChunk, example.ringing) // or it would hear the example as your playing
   const pending = new Set((committed ?? heard)?.pending ?? [])
 
 
@@ -165,8 +167,10 @@ export default function Listen() {
     <div className="app">
       <header className="top">
         <p className="status" aria-live="polite">
-          {mic.listening ? <><i className="dot live" /> {mic.level.open ? 'Hearing sound' : 'Listening'}</> : <><i className="dot" /> Not listening</>}
-          {mic.listening && (
+          {!mic.listening ? <><i className="dot" /> Not listening</>
+            : example.ringing ? <><i className="dot" /> Mic paused for the example</>
+            : <><i className="dot live" /> {mic.level.open ? 'Hearing sound' : 'Listening'}</>}
+          {mic.listening && !example.ringing && (
             //input meter: -80…-20 dBFS. Gold once the noise gate opens, so you can tell
             //"mic hears nothing" apart from "mic hears it but no chord matched"
             <span className={`meter ${mic.level.open ? 'open' : ''}`} aria-hidden="true">
@@ -185,7 +189,7 @@ export default function Listen() {
         <ChordPanel live={committed?.chord ?? null} notes={heard?.notes ?? []} listening={mic.listening}
           selected={selected !== null ? history[selected] ?? null : null} pending={pending.has('identify_chord')} />
         <ProgressionPanel progression={committed?.progression ?? []} pending={pending.has('simple_numeral')} />
-        <Tuner analyser={mic.analyser} />
+        <Tuner analyser={example.ringing ? null : mic.analyser} />
         <SuggestedPanel suggestions={committed?.suggestions ?? []} pending={pending.has('suggest_next')}
           onAdd={(name) => addChords(name).catch(report)} />
         {/* BPM now comes from strong-strum spacing in the browser; the backend's is always empty for short chunks */}
@@ -196,7 +200,7 @@ export default function Listen() {
           <Fretboard data={scale} keyInfo={committed.key} keyPcs={keyPcs} pick={scalePick} onPick={setScalePick}
             showBorrowed={showBorrowed} onShowBorrowed={setShowBorrowed}
             highlights={highlights} onHighlights={setHighlights}
-            guitar={guitar} onGuitar={pickGuitar} capo={capo} onCapo={setCapo} />
+            guitar={guitar} onGuitar={pickGuitar} capo={capo} onCapo={setCapo} example={example} />
         )}
       </main>
     </div>
