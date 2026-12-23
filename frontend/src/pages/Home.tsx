@@ -1,6 +1,7 @@
 
 import { Link } from 'react-router-dom'
 import { Cable } from '../components/home/Cable'
+import { Haze } from '../components/home/Haze'
 import { Score } from '../components/home/Score'
 import { StarField } from '../components/home/StarField'
 import './home.css'
@@ -10,6 +11,7 @@ export function Home() {
         <div className="home">
             <header className="home-section home-hero">
                 <StarField />
+                <Haze />
                 <img className="home-strings" src="/home/hero-strings.png" alt="" />
 
                 <div className="home-inner">
