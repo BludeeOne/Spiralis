@@ -89,6 +89,7 @@ Before opening a PR, run these from `frontend/`:
 ```bash
 npm run lint       # ESLint
 npm run typecheck  # tsc --noEmit
+npm test           # unit tests, needs Node 22.18 or newer
 ```
 
 ---

@@ -238,6 +238,8 @@ button.fretboard-value {
     dominant-baseline: central;
     pointer-events: none;
 }
+.fretboard-shapes { margin: 4px 0 8px; }
+.fretboard-shapes b { font-weight: 600; color: var(--gold); }
 .fretboard-capo {
     font: 600 11px var(--body);
     fill: var(--text);
