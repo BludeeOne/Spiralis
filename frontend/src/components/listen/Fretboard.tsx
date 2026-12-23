@@ -24,12 +24,18 @@ interface Props {
     keyPcs: PitchClass[]
     pick: ScalePick
     onPick: (pick: ScalePick) => void
+    showBorrowed: boolean
+    onShowBorrowed: (show: boolean) => void
 }
 
-export function Fretboard({ data, keyInfo, keyPcs, pick, onPick }: Props) {
+export function Fretboard({ data, keyInfo, keyPcs, pick, onPick, showBorrowed, onShowBorrowed }: Props) {
+    // notes of the picked scale that the key doesn't have, like Eb in C Dorian
+    const isBorrowed = (pc: PitchClass) => !keyPcs.includes(pc)
+    const pcAt = (string: number, fret: number) => (TUNING_PCS[string] + fret) % 12
+
     const dotColor = (pc: PitchClass) => {
         if (pc === data?.root) return 'var(--gold)'
-        return keyPcs.includes(pc) ? 'var(--text)' : 'var(--coral)'
+        return isBorrowed(pc) ? 'var(--coral)' : 'var(--text)'
     }
 
     return (
@@ -61,8 +67,17 @@ export function Fretboard({ data, keyInfo, keyPcs, pick, onPick }: Props) {
                 <ul className="fretboard-legend">
                     <li><i style={{ background: 'var(--gold)' }} /> Root</li>
                     <li><i style={{ background: 'var(--text)' }} /> In the key</li>
-                    {data?.pcs.some((pc) => !keyPcs.includes(pc)) && (
-                        <li><i style={{ background: 'var(--coral)' }} /> Outside the key</li>
+                    {data?.pcs.some(isBorrowed) && (
+                        <li>
+                            <label>
+                                <input
+                                    type="checkbox"
+                                    checked={showBorrowed}
+                                    onChange={(e) => onShowBorrowed(e.target.checked)}
+                                />
+                                <i style={{ background: 'var(--coral)' }} /> Borrowed notes
+                            </label>
+                        </li>
                     )}
                 </ul>
             </div>
@@ -98,13 +113,13 @@ export function Fretboard({ data, keyInfo, keyPcs, pick, onPick }: Props) {
                     />
                 ))}
                 {data?.strings.map((s) =>
-                    s.frets.map((f) => (
+                    s.frets.filter((f) => showBorrowed || !isBorrowed(pcAt(s.string, f))).map((f) => (
                         <circle
                             key={`${s.string}-${f}`}
                             cx={cxHelper(f)}
                             cy={rowY(s.string)}
                             r={7}
-                            fill={dotColor((TUNING_PCS[s.string] + f) % 12)}
+                            fill={dotColor(pcAt(s.string, f))}
                         />
                 )))}  
                 {MARKERS.map((f) =>
