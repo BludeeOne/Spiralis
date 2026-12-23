@@ -38,7 +38,7 @@ import essentia.standard as es
 from fastapi import HTTPException, UploadFile
 
 from app.routes.analyze import analyze as analyze_route
-from app.theory_bridge import parse_written
+from theory.typed import read_chord
 
 AUDIO_DIR = Path(__file__).parent / "audio"
 EXTENSIONS = {".wav", ".m4a", ".mp3", ".flac"}
@@ -176,8 +176,10 @@ def analyze(samples):
 def expected_for(path):
     """'F#m__e-shape.m4a' -> parsed F#m. Uses the theory engine's own parser."""
     name = path.stem.split("_")[0]
-    parsed = parse_written([name])
-    return parsed[0] if parsed else None
+    try:
+        return read_chord(name)
+    except ValueError:
+        return None
 
 
 def grade(expected, chord):

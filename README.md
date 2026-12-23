@@ -159,6 +159,7 @@ Guitar / microphone
 | Method | Route | Purpose |
 |---|---|---|
 | `POST` | `/api/analyze` | Audio chunk in → notes, chord, key, numerals, suggestions, scales, and BPM |
+| `POST` | `/api/chords` | Typed chords and the chord history in → the same response as `/api/analyze` |
 | `GET` | `/api/scale?root=&mode=` | Returns scale pitch classes and fret positions across every string |
 | `POST` | `/api/auth/signup` · `/login` · `/logout` | Account creation and authentication |
 | `GET` | `/api/auth/me` | Check the current session |
