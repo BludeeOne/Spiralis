@@ -1,10 +1,14 @@
 /* Fretboard.tsx - shows the user different fingerings of their scales*/
 
  
+import { useEffect } from 'react'
+
+import type { ScaleExample } from '../../audio/useScaleExample'
 import { Panel } from '../shared/Panel'
 import { GUITARS, type GuitarName } from '../../session/guitars'
 import { intervalsIn, type Interval } from '../../session/intervals'
 import { scaleOptions, shownPick, type ScalePick } from '../../session/scalePick'
+import { OPEN_STRINGS, scaleWalk } from '../../session/scaleWalk'
 import type { KeyInfo, PitchClass, ScaleResponse } from "../../types"
 import { AcousticBody } from './AcousticBody'
 import { ElectricBody } from './ElectricBody'
@@ -12,7 +16,7 @@ import { HighlightPicker } from './HighlightPicker'
 import { rowY, TUNING } from './neck'
 
 
-const TUNING_PCS = [4, 9, 2, 7, 11, 4] // EADGBE in pitch classes, gonna need to change for other tunings
+const TUNING_PCS = OPEN_STRINGS.map((midi) => midi % 12) // gonna need to change for other tunings
 const NUT_X = 45
 const FRET_W = (600 - NUT_X - 10) / 12
 const fretX = (i:number) => NUT_X + i * FRET_W
@@ -40,11 +44,12 @@ interface Props {
     onGuitar: (guitar: GuitarName) => void
     capo: number // 0 is no capo
     onCapo: (capo: number) => void
+    example: ScaleExample
 }
 
 export function Fretboard({
     data, keyInfo, keyPcs, pick, onPick, showBorrowed, onShowBorrowed, highlights, onHighlights,
-    guitar, onGuitar, capo, onCapo,
+    guitar, onGuitar, capo, onCapo, example,
 }: Props) {
     // notes of the picked scale that the key doesn't have, like Eb in C Dorian
     const isBorrowed = (pc: PitchClass) => !keyPcs.includes(pc)
@@ -59,6 +64,15 @@ export function Fretboard({
     // the neck is drawn from its nut and slides left until the capo's fret is where the nut was
     const slide = { transform: `translateX(${-capo * FRET_W}px)` }
 
+    // an example of another scale, or in another spot, would no longer match the picture
+    const { stop } = example
+    useEffect(() => stop, [data, guitar, capo, stop])
+
+    const hear = () => {
+        if (example.playing) stop()
+        else if (data) example.play(scaleWalk(data, capo, Math.min(SHOWN, neckFrets - capo)))
+    }
+
     const pcAt = (string: number, fret: number) => (TUNING_PCS[string] + fret) % 12
 
     const intervals = data ? intervalsIn(data) : []
@@ -71,10 +85,16 @@ export function Fretboard({
 
     const note = (string: number, fret: number, x: number) => {
         const pc = pcAt(string, fret)
-        if (!data?.pcs.includes(pc) || (isBorrowed(pc) && !showBorrowed)) return null
+        if (!data?.pcs.includes(pc)) return null
         const lit = litAt(pc)
+        const sounding = example.note?.string === string && example.note.fret === fret
+        // a hidden note still shows for the moment the example plays it
+        const hidden = isBorrowed(pc) && !showBorrowed
         return (
-            <g key={`${string}-${fret}`}>
+            <g
+                key={`${string}-${fret}`}
+                className={`fretboard-note${hidden ? ' hidden' : ''}${sounding ? ' sounding' : ''}`}
+            >
                 <circle
                     cx={x}
                     cy={rowY(string)}
@@ -117,6 +137,12 @@ export function Fretboard({
                         ))}
                     </select>
                 </label>
+                <button type="button" className="fretboard-value fretboard-hear" onClick={hear} disabled={!data}>
+                    <svg viewBox="0 0 12 12" aria-hidden="true">
+                        <path d={example.playing ? 'M1,1h10v10h-10Z' : 'M2,0l10,6 -10,6Z'} />
+                    </svg>
+                    {example.playing ? 'Stop' : 'Hear it'}
+                </button>
 
                 <HighlightPicker
                     highlights={highlights}
