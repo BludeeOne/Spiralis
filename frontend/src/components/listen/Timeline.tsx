@@ -42,7 +42,7 @@ export function Timeline({ history, selected, onSelect, listening, onToggle, bpm
           </li>
         ))}
       </ol>
-      <ChordInput empty={!history.length} onAdd={onAdd} />
+      <ChordInput onAdd={onAdd} />
     </section>
   )
 }
