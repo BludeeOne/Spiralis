@@ -57,7 +57,7 @@ export function Home() {
             </section>
 
             <section id="how" className="home-section home-how">
-                <img className="home-texture" src="/home/red-ear.png" alt="" loading="lazy" />
+                <img className="home-ear" src="/home/ear.png" alt="" loading="lazy" />
                 <div className="home-grain" />
 
                 <div className="home-inner">
@@ -89,7 +89,7 @@ export function Home() {
             </section>
 
             <section className="home-section home-score">
-                <img className="home-hairs" src="/home/hair-edge.png" alt="" loading="lazy" />
+                <img className="home-ear-edge" src="/home/ear-edge.png" alt="" loading="lazy" />
                 <img className="home-sand" src="/home/sand-edge.png" alt="" loading="lazy" />
                 <div className="home-grain" />
                 <Score />
