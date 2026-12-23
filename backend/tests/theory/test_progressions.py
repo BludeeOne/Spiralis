@@ -1,3 +1,5 @@
+import pytest
+
 from theory.chords import build
 from theory.progressions import detect_key, diatonic_chord, progression_name, roman_numeral, simple_numeral, suggest_next
 
@@ -78,6 +80,42 @@ def test_detect_key_minor():
 def test_detect_key_pop_progression_starting_on_vi():
     # Am F C G is still C major
     assert detect_key(chords((9, "m"), (5, ""), (0, ""), (7, ""))) == (0, "major")
+
+
+def test_detect_key_from_a_short_v_to_i():
+    # Dm G C, where the ending is what tells C major from its neighbors
+    assert detect_key(chords((2, "m"), (7, ""), (0, ""))) == (0, "major")
+
+
+@pytest.mark.parametrize(
+    "ending",
+    [
+        [(0, ""), (5, "")],  # C F looks like V -> I in F
+        [(9, "m"), (2, "m")],  # Am Dm looks like v -> i in D minor
+        [(2, "m"), (7, "")],  # Dm G looks like v -> I in G
+    ],
+)
+def test_detect_key_stays_put_inside_the_key(ending):
+    # C G Am F, then two more chords from C major
+    song = [(0, ""), (7, ""), (9, "m"), (5, "")]
+    assert detect_key(chords(*song, *ending)) == (0, "major")
+
+
+def test_detect_key_follows_the_suggestions():
+    # the first suggestion, over and over, never leaves the key it came from
+    song = [(0, ""), (7, ""), (9, "m"), (5, "")]
+
+    for _ in range(12):
+        root, suffix, _numeral = suggest_next(song[-1][0], 0, "major")[0]
+        song.append((root, suffix))
+        assert detect_key(chords(*song)) == (0, "major")
+
+
+def test_detect_key_still_hears_a_key_change():
+    # C F G C, then A minor with its E7
+    song = [(0, ""), (5, ""), (7, ""), (0, "")]
+    change = [(9, "m"), (2, "m"), (4, "7"), (9, "m"), (2, "m"), (4, "7")]
+    assert detect_key(chords(*song, *change)) == (9, "minor")
 
 
 def test_detect_key_empty():
