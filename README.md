@@ -188,6 +188,7 @@ frontend/src/
     listen/              one file per Listen panel, plus Fretboard, Tuner, Timeline
     shared/              Panel, NavBar (used by more than one page)
   audio/                 useMic.ts, wav.ts, pitch.ts
+  session/               useSession.ts, the current chord, key and history
   api.ts · types.ts · styles.css
 docs/                    research notes, project journal, screenshots
 ```
