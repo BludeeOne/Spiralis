@@ -2,11 +2,13 @@
  * useSession.ts — the state of one playing session: the current chord and key,
  * what is being heard right now, the chord history, the selected chord and the
  * scale picked for the fretboard, with or without its borrowed notes, and the
- * intervals highlighted on it, and the capo's fret
+ * intervals highlighted on it, the guitar and
+ * its capo's fret
  */
 import { useCallback, useRef, useState } from 'react'
 
 import type { AnalyzeResponse, HistoryItem } from '../types'
+import { GUITARS, type GuitarName } from './guitars'
 import type { Interval } from './intervals'
 import type { ScalePick } from './scalePick'
 
@@ -18,6 +20,7 @@ export function useSession() {
   const [scalePick, setScalePick] = useState<ScalePick>('pentatonic')
   const [showBorrowed, setShowBorrowed] = useState(true)
   const [highlights, setHighlights] = useState<Interval[]>([])
+  const [guitar, setGuitar] = useState<GuitarName>('acoustic')
   const [capo, setCapo] = useState(0) // 0 is no capo
 
   // the mic callbacks read the latest history from here without being rebuilt
@@ -31,7 +34,12 @@ export function useSession() {
     historyRef.current = res.history // a queued strum must build on this one
   }, [])
 
-  // the capo stays: clearing the session doesn't take it off the guitar
+  const pickGuitar = (name: GuitarName) => {
+    setGuitar(name)
+    setCapo((fret) => Math.min(fret, GUITARS[name].maxCapo))
+  }
+
+  // the guitar and its capo stay: clearing the session doesn't put them down
   const reset = () => {
     setHistory([])
     setCommitted(null)
@@ -43,7 +51,7 @@ export function useSession() {
   }
 
   return {
-    committed, heard, history, historyRef, selected, scalePick, showBorrowed, highlights, capo,
-    setHeard, setSelected, setScalePick, setShowBorrowed, setHighlights, setCapo, commit, reset,
+    committed, heard, history, historyRef, selected, scalePick, showBorrowed, highlights, guitar, capo,
+    setHeard, setSelected, setScalePick, setShowBorrowed, setHighlights, pickGuitar, setCapo, commit, reset,
   }
 }
