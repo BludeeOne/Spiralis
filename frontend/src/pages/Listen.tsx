@@ -194,7 +194,7 @@ export default function Listen() {
         {/* big name = last committed chord; small line under it = what's being heard right now */}
         <ChordPanel live={committed?.chord ?? null} notes={heard?.notes ?? []} listening={mic.listening}
           selected={selected !== null ? history[selected] ?? null : null} pending={pending.has('identify_chord')}
-          preview={preview} capo={capo} frets={GUITARS[guitar].frets} />
+          preview={preview} capo={capo} frets={GUITARS[guitar].frets} onHear={example.strum} />
         <ProgressionPanel progression={committed?.progression ?? []} pending={pending.has('simple_numeral')} />
         <Tuner analyser={example.ringing ? null : mic.analyser} />
         <SuggestedPanel suggestions={suggestions} pending={pending.has('suggest_next')}

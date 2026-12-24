@@ -2,6 +2,7 @@
 import type { CSSProperties } from 'react'
 
 import type { ChordInfo, HistoryItem, Suggestion } from '../../types'
+import type { WalkNote } from '../../session/scaleWalk'
 import { Panel, Pending } from '../shared/Panel'
 import { ChordShapes } from './ChordShapes'
 
@@ -14,16 +15,17 @@ interface Props {
   pending: boolean
   capo: number
   frets: number
+  onHear: (notes: WalkNote[]) => void
 }
 
-export function ChordPanel({ live, notes, selected, preview, listening, pending, capo, frets }: Props) {
+export function ChordPanel({ live, notes, selected, preview, listening, pending, capo, frets, onHear }: Props) {
   const chord = preview ?? selected ?? live
   return (
     <Panel title={preview ? 'Try next' : selected ? 'Chord from history' : 'Note / chord'} area="chord" className="chord-panel">
       {chord ? (
         <div className="chord-now">
           <p className="chord-name" key={chord.name} style={{ '--letters': chord.name.length } as CSSProperties}>{chord.name}</p>
-          <ChordShapes key={`${chord.root}${chord.suffix} ${capo}`} root={chord.root} suffix={chord.suffix} capo={capo} frets={frets} />
+          <ChordShapes key={`${chord.root}${chord.suffix} ${capo}`} root={chord.root} suffix={chord.suffix} capo={capo} frets={frets} onHear={onHear} />
         </div>
       ) : pending && notes.length ? (
         <Pending fn="identify_chord" />

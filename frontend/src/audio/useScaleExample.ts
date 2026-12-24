@@ -1,6 +1,6 @@
 /**
- * useScaleExample.ts — plays a walk up a scale on a made-up guitar and says
- * which notes it has played, so the fretboard can follow along
+ * useScaleExample.ts — plays a walk up a scale, or strums a chord, on a made-up guitar
+ * and says which notes it has played, so the fretboard can follow along
  */
 import { useCallback, useEffect, useRef, useState } from 'react'
 
@@ -9,6 +9,7 @@ import { pluck } from './pluck'
 
 const BPM = 100
 const NOTE_SEC = 60 / BPM / 2 // eighth notes
+const STRUM_SEC = 0.035 // from one string to the next in a strum
 const RING_SEC = 2.6 // how long the last notes ring before they fade
 const FADE_SEC = 0.9
 const STOP_SEC = 0.35 // the softer end when it is stopped halfway
@@ -22,6 +23,7 @@ export interface ScaleExample {
   hushed: boolean // stopped halfway, now fading
   played: WalkNote[] // the notes so far, in order; kept until the next play
   play: (walk: WalkNote[]) => void
+  strum: (chord: WalkNote[]) => void
   stop: () => void
 }
 
@@ -81,7 +83,7 @@ export function useScaleExample(): ScaleExample {
     timers.current = [window.setTimeout(() => setPhase(null), (STOP_SEC + TAIL_SEC) * 1000)]
   }, [hush])
 
-  const play = useCallback((walk: WalkNote[]) => {
+  const start = useCallback((walk: WalkNote[], noteSec: number) => {
     hush()
     sound.current ??= makeSound()
     const { ctx, body } = sound.current
@@ -92,17 +94,17 @@ export function useScaleExample(): ScaleExample {
     current.current = volume
 
     const buffers = walk.map(({ midi }) => noteBuffer(sound.current!, midi))
-    const start = ctx.currentTime + LEAD_SEC
-    const end = start + walk.length * NOTE_SEC
+    const first = ctx.currentTime + LEAD_SEC
+    const end = first + walk.length * noteSec
     // timers run on the page's clock, and the speakers are a little behind the audio one
     const at = (time: number, job: () => void) =>
       timers.current.push(window.setTimeout(job, (time - ctx.currentTime + (ctx.outputLatency || 0)) * 1000))
 
     walk.forEach((note, i) => {
-      const time = start + i * NOTE_SEC
+      const time = first + i * noteSec
       // a string rings until it is played again
       const again = walk.findIndex((n, j) => j > i && n.string === note.string)
-      const quiet = again < 0 ? end + RING_SEC : start + again * NOTE_SEC
+      const quiet = again < 0 ? end + RING_SEC : first + again * noteSec
       const fade = again < 0 ? FADE_SEC : DAMP_SEC
 
       const string = new GainNode(ctx)
@@ -115,7 +117,6 @@ export function useScaleExample(): ScaleExample {
       at(time, () => setPlayed(walk.slice(0, i + 1)))
     })
 
-    setPhase('playing')
     setPlayed([])
     at(end, () => setPhase('ringing out'))
     at(end + RING_SEC + FADE_SEC + TAIL_SEC, () => {
@@ -123,6 +124,17 @@ export function useScaleExample(): ScaleExample {
       setPhase(null)
     })
   }, [hush])
+
+  const play = useCallback((walk: WalkNote[]) => {
+    start(walk, NOTE_SEC)
+    setPhase('playing')
+  }, [start])
+
+  // over in a moment, so there is nothing to stop halfway
+  const strum = useCallback((chord: WalkNote[]) => {
+    start(chord, STRUM_SEC)
+    setPhase('ringing out')
+  }, [start])
 
   // leaving the page ends it
   useEffect(() => () => {
@@ -136,6 +148,6 @@ export function useScaleExample(): ScaleExample {
     playing: phase === 'playing',
     ringing: phase !== null,
     hushed: phase === 'hushed',
-    played, play, stop,
+    played, play, strum, stop,
   }
 }

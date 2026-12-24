@@ -2,7 +2,7 @@
  * scaleWalk.ts — the box an example of a scale walks up, one note at a time,
  * e.g. E minor pentatonic is frets 0 3, 0 2, 0 2, 0 2, 0 3, 0 3
  */
-import type { PitchClass, ScaleResponse } from '../types'
+import type { ChordShape, PitchClass, ScaleResponse } from '../types'
 
 export const OPEN_STRINGS = [40, 45, 50, 55, 59, 64] // EADGBE as MIDI notes, low E first
 
@@ -47,3 +47,11 @@ function boxFrom(first: number, root: PitchClass, pcs: PitchClass[], capo: numbe
   const perString = open.slice(first).map((_, i) => walk.filter((n) => n.string === first + i).length)
   return pcs.length === 5 && perString.some((count) => count !== 2) ? null : walk
 }
+
+/** the notes of a strum down across the shape, low string first */
+export const strumNotes = ({ frets }: ChordShape, capo: number): WalkNote[] =>
+  frets.flatMap((shapeFret, string) => {
+    if (shapeFret === null) return []
+    const fret = capo + shapeFret
+    return [{ string, fret, midi: OPEN_STRINGS[string] + fret }]
+  })
