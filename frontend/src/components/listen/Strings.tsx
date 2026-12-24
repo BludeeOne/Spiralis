@@ -13,12 +13,13 @@ interface Props {
   hushed: boolean // the example was stopped, so the strings are let go
   capo: number
   gap: number // between two strings
+  thickness: number // 1 is the usual
   bridge: number // x where the strings end, which can be off the picture
 }
 
 const seconds = () => performance.now() / 1000
 
-export function Strings({ played, hushed, capo, gap, bridge }: Props) {
+export function Strings({ played, hushed, capo, gap, thickness, bridge }: Props) {
   const lines = useRef<(SVGPathElement | null)[]>([])
   const blurs = useRef<(SVGPathElement | null)[]>([])
   const plucks = useRef<Pluck[]>([])
@@ -67,7 +68,7 @@ export function Strings({ played, hushed, capo, gap, bridge }: Props) {
   }, [])
 
   return TUNING.map((_, string) => (
-    <g key={string} className="fretboard-string" strokeWidth={2.6 - string * 0.31}>
+    <g key={string} className="fretboard-string" strokeWidth={(2.6 - string * 0.31) * thickness}>
       <path ref={(el) => { blurs.current[string] = el }} fill="var(--string)" stroke="none" opacity={0.2} />
       <path d={`M${START} ${rowY(string, gap)}H${NUT_X}`} />
       <path ref={(el) => { lines.current[string] = el }} d={`M${NUT_X} ${rowY(string, gap)}H${END}`} />

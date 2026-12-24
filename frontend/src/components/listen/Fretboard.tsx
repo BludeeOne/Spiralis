@@ -1,18 +1,20 @@
 /* Fretboard.tsx - shows the user different fingerings of their scales, with the controls above it */
 
  
-import { useEffect, useMemo } from 'react'
+import { useEffect, useMemo, type ReactNode } from 'react'
 
 import type { ScaleExample } from '../../audio/useScaleExample'
 import { GUITARS, type GuitarName } from '../../session/guitars'
 import { intervalsIn, type Interval } from '../../session/intervals'
 import type { ScalePick } from '../../session/scalePick'
 import { OPEN_STRINGS, scaleWalk } from '../../session/scaleWalk'
+import { usePhone } from '../../session/usePhone'
 import type { PitchClass, ScaleResponse } from "../../types"
 import { Burst } from './Burst'
 import { FretboardBar } from './FretboardBar'
 import { GuitarArt } from './GuitarArt'
-import { BRIDGE_X, EDGE_X, FRET_W, fretX, FULL, NUT_X, PLAIN, rowY, SHOWN, TUNING } from './neck'
+import { BRIDGE_X, EDGE_X, FRET_W, fretX, FULL, NUT_X, PHONE, PHONE_PLAIN, PLAIN, rowY, SHOWN, TUNING } from './neck'
+import { LetterStrip, PhoneBoard } from './PhoneNeck'
 import { useNeckFollow } from './useNeckFollow'
 import { Shout } from './Shout'
 import { Strings } from './Strings'
@@ -24,6 +26,7 @@ const CAPO_X = NUT_X - 6 // middle of the drawn capo, the open notes sit on it
 const MARKERS = [3, 5, 7, 9, 12, 15, 17, 19, 21, 24] // fret markers
 const OPEN_X = NUT_X - 18
 const LETTER_X = 0
+const BURST_STRETCH = 1.95 // on a phone, where the neck is taller
 const HIT = 'M27.9 -1.0L15.1 4.7L21.5 17.1L8.9 12.1L7.3 26.4L-2.2 14.4L-14.2 24.9L-12.1 9.4L-26.4 7.4L-15.9 -0.3L-27.3 -7.6L-11.6 -10.0L-14.5 -23.2L-2.3 -14.4L3.1 -26.7L8.1 -12.5L18.6 -15.2L15.2 -4.2Z' // the little burst behind a played note
 const INK = 'var(--ink)'
 
@@ -43,24 +46,26 @@ interface Props {
     leftHanded: boolean
     simple: boolean // the simplified look: no guitar drawn around the neck
     example: ScaleExample
+    children?: ReactNode // more controls for the bar
 }
 
 export function Fretboard({
     data, keyMode, keyPcs, pick, onPick, showBorrowed, onShowBorrowed, highlights, onHighlights,
-    guitar, capo, onCapo, leftHanded, simple, example,
+    guitar, capo, onCapo, leftHanded, simple, example, children,
 }: Props) {
     // notes of the picked scale that the key doesn't have, like Eb in C Dorian
     const isBorrowed = (pc: PitchClass) => !keyPcs.includes(pc)
     const { frets: neckFrets } = GUITARS[guitar]
     const frets = Array.from({ length: neckFrets }, (_, i) => i + 1)
 
-    const look = simple ? PLAIN : FULL
+    const phone = usePhone()
+    const look = phone ? (simple ? PHONE_PLAIN : PHONE) : simple ? PLAIN : FULL
     const y = (string: number) => rowY(string, look.gap)
     const openX = capo ? CAPO_X : OPEN_X
     const neckEnd = fretX(neckFrets)
     // the acoustic's bridge is always off the picture, and the simplified look has none
     const bridge = guitar === 'electric' && !simple ? neckEnd + BRIDGE_X : Infinity
-    const stringStart = simple ? NUT_X : NUT_X - 34 // they run on over the headstock
+    const stringStart = simple || phone ? NUT_X : NUT_X - 34 // they run on over the headstock
 
     // the neck is drawn from its nut and slides left until the capo's fret is where the nut was
     const slide = { transform: `translateX(${-capo * FRET_W}px)` }
@@ -103,19 +108,15 @@ export function Fretboard({
                 key={`${string}-${fret}`}
                 className={`fretboard-note${hidden ? ' hidden' : ''}${played ? ' played' : ''}`}
             >
-                <circle
-                    cx={x}
-                    cy={y(string)}
-                    r={lit ? 9.6 : open ? 7.4 : 8.9}
-                    fill={lit?.color ?? dotColor(pc)}
-                    stroke={litBorrowed ? 'var(--coral)' : INK}
-                    strokeWidth={litBorrowed ? 3 : 2.3}
-                />
-                {lit && (
-                    <text className="fretboard-interval" x={x} y={y(string)}>
-                        {lit.label}
-                    </text>
-                )}
+                <g transform={`translate(${x} ${y(string)}) scale(${open ? look.openDots : look.dots})`}>
+                    <circle
+                        r={lit ? 9.6 : open ? 7.4 : 8.9}
+                        fill={lit?.color ?? dotColor(pc)}
+                        stroke={litBorrowed ? 'var(--coral)' : INK}
+                        strokeWidth={litBorrowed ? 3 : 2.3}
+                    />
+                    {lit && <text className="fretboard-interval">{lit.label}</text>}
+                </g>
             </g>
         )
     }
@@ -128,7 +129,9 @@ export function Fretboard({
                 highlights={highlights} available={intervals.map((i) => i.name)} onHighlights={onHighlights}
                 maxCapo={GUITARS[guitar].maxCapo} capo={capo} onCapo={onCapo}
                 hasBorrowed={data?.pcs.some(isBorrowed) ?? false} showBorrowed={showBorrowed} onShowBorrowed={onShowBorrowed}
-            />
+            >
+                {children}
+            </FretboardBar>
             <div ref={neckSpace} className="neck-space">
                 <svg viewBox={look.viewBox} className={`fretboard${leftHanded ? ' left-handed' : ''}`}>
                     <defs>
@@ -136,14 +139,16 @@ export function Fretboard({
                         <clipPath id="string-ends">
                             <rect
                                 className="fretboard-neck" style={slide}
-                                x={stringStart} y={-60} width={Math.min(bridge, neckEnd + EDGE_X) - stringStart} height={300}
+                                x={stringStart} y={-100} width={Math.min(bridge, neckEnd + EDGE_X) - stringStart} height={360}
                             />
                         </clipPath>
                     </defs>
-                    <g transform={simple ? undefined : 'rotate(-2.6 338 82)'}>
-                        {!simple && guitar === 'electric' && <Burst />}
+                    <g transform={simple || phone ? undefined : 'rotate(-2.6 338 82)'}>
+                        {!simple && guitar === 'electric' && (phone ? (
+                            <g transform={`translate(0 ${y(2.5)}) scale(1 ${BURST_STRETCH}) translate(0 ${-y(2.5)})`}><Burst stretch={BURST_STRETCH} /></g>
+                        ) : <Burst />)}
                         <g className="fretboard-neck" style={slide}>
-                            {!simple && <GuitarArt guitar={guitar} />}
+                            {!simple && (phone ? <PhoneBoard /> : <GuitarArt guitar={guitar} />)}
                             {MARKERS.filter((marker) => marker <= neckFrets).map((marker) =>
                                 (marker % 12 === 0 ? [-look.gap, look.gap] : [0]).map((dy) => (
                                     <path
@@ -159,10 +164,10 @@ export function Fretboard({
                         </g>
                         {/* the strings stay put while the neck slides under them */}
                         <g clipPath="url(#string-ends)">
-                            <Strings key={look.gap} played={example.played} hushed={example.hushed} capo={capo} gap={look.gap} bridge={bridge - capo * FRET_W} />
+                            <Strings key={look.gap} played={example.played} hushed={example.hushed} capo={capo} gap={look.gap} thickness={look.strings} bridge={bridge - capo * FRET_W} />
                         </g>
                         {example.played.map((n, i) => (
-                            <g key={i} transform={`translate(${n.fret === capo ? openX : cxHelper(n.fret - capo)} ${y(n.string)}) rotate(${((i * 37) % 60) - 30})`}>
+                            <g key={i} transform={`translate(${n.fret === capo ? openX : cxHelper(n.fret - capo)} ${y(n.string)}) rotate(${((i * 37) % 60) - 30}) scale(${look.dots})`}>
                                 {simple ? (
                                     <circle className="fretboard-hit" r={15.7} fill="none" stroke="var(--gold)" strokeWidth={3} />
                                 ) : (
@@ -177,8 +182,9 @@ export function Fretboard({
                             <rect x={NUT_X - 3.5} y={look.top - 1} width={7.4} height={look.height + 2} fill="#fff6e2" stroke={INK} strokeWidth={2.3} />
                             {TUNING.map((_, string) => frets.map((fret) => note(string, fret, cxHelper(fret))))}
                         </g>
+                        {phone && !simple && <LetterStrip guitar={guitar} />}
                         {TUNING.map((name, string) => (
-                            <text key={string} className="fretboard-letter" x={LETTER_X} y={y(string)}>{name}</text>
+                            <text key={string} className="fretboard-letter" x={phone ? LETTER_X - 7 : LETTER_X} y={y(string)}>{name}</text>
                         ))}
                         {capo > 0 && (
                             <g>

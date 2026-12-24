@@ -1,6 +1,9 @@
 /** FretboardBar.tsx — the controls for what the fretboard shows and plays, and what its colors mean */
+import type { ReactNode } from 'react'
+
 import type { Interval } from '../../session/intervals'
 import { scaleOptions, shownPick, type ScalePick } from '../../session/scalePick'
+import { usePhone } from '../../session/usePhone'
 import { HighlightPicker } from './HighlightPicker'
 
 interface Props {
@@ -19,12 +22,29 @@ interface Props {
   hasBorrowed: boolean // the scale has notes that the key doesn't
   showBorrowed: boolean
   onShowBorrowed: (show: boolean) => void
+  children?: ReactNode // more controls, after its own
 }
 
 export function FretboardBar({
   keyMode, pick, onPick, playing, canPlay, onHear, highlights, available, onHighlights,
-  maxCapo, capo, onCapo, hasBorrowed, showBorrowed, onShowBorrowed,
+  maxCapo, capo, onCapo, hasBorrowed, showBorrowed, onShowBorrowed, children,
 }: Props) {
+  const phone = usePhone()
+  const legend = (
+    <ul className="fretboard-legend">
+      <li><i style={{ background: 'var(--gold)' }} /> Root</li>
+      <li><i style={{ background: 'var(--text)' }} /> In the key</li>
+      {hasBorrowed && (
+        <li>
+          <label className="ink-check">
+            <input type="checkbox" checked={showBorrowed} onChange={(e) => onShowBorrowed(e.target.checked)} />
+            <i style={{ background: 'var(--coral)' }} /> Borrowed notes
+          </label>
+        </li>
+      )}
+    </ul>
+  )
+
   return (
     <div className="caption-box fretboard-bar">
       <h2>Fretboard</h2>
@@ -43,28 +63,20 @@ export function FretboardBar({
         {playing ? 'Stop' : 'Hear it'}
       </button>
 
-      <HighlightPicker highlights={highlights} available={available} onHighlights={onHighlights} />
+      <HighlightPicker highlights={highlights} available={available} onHighlights={onHighlights}>
+        {phone && legend}
+      </HighlightPicker>
 
       <label>
         Capo
         <select className="ink-select" value={capo} onChange={(e) => onCapo(Number(e.target.value))}>
-          <option value={0}>None</option>
-          {Array.from({ length: maxCapo }, (_, i) => <option key={i + 1} value={i + 1}>Fret {i + 1}</option>)}
+          <option value={0}>{phone ? 'Capo' : 'None'}</option>
+          {Array.from({ length: maxCapo }, (_, i) => <option key={i + 1} value={i + 1}>{phone ? 'Capo' : 'Fret'} {i + 1}</option>)}
         </select>
       </label>
 
-      <ul className="fretboard-legend">
-        <li><i style={{ background: 'var(--gold)' }} /> Root</li>
-        <li><i style={{ background: 'var(--text)' }} /> In the key</li>
-        {hasBorrowed && (
-          <li>
-            <label className="ink-check">
-              <input type="checkbox" checked={showBorrowed} onChange={(e) => onShowBorrowed(e.target.checked)} />
-              <i style={{ background: 'var(--coral)' }} /> Borrowed notes
-            </label>
-          </li>
-        )}
-      </ul>
+      {!phone && legend}
+      {children}
     </div>
   )
 }

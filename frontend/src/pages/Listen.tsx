@@ -13,6 +13,7 @@ import { scaleName } from '../session/scalePick'
 import { useDismiss } from '../session/useDismiss'
 import { useOnScreen } from '../session/useOnScreen'
 import type { Style } from '../session/styles'
+import { usePhone } from '../session/usePhone'
 import { useSaved } from '../session/useSaved'
 import { useSession } from '../session/useSession'
 import type { HistoryItem, PitchClass, ScaleResponse } from '../types'
@@ -185,6 +186,7 @@ export default function Listen() {
   const mic = useMic(onChunk, example.ringing) // or it would hear the example as your playing
   const pending = new Set((committed ?? heard)?.pending ?? [])
 
+  const phone = usePhone()
   const tab = phoneTab(useLocation().hash)
   const guitarSpace = useRef<HTMLElement>(null)
   const guitarSeen = useOnScreen(guitarSpace)
@@ -200,6 +202,11 @@ export default function Listen() {
     if (stylePanel.current?.contains(document.activeElement)) styleButton.current?.focus()
     setStylesOpen(false)
   }, stylePanel, styleButton)
+
+  const guitarPicker = (
+    <GuitarPicker guitar={guitar} onGuitar={pickGuitar} simple={simpleGuitar} onSimple={setSimpleGuitar}
+      leftHanded={leftHanded} onLeftHanded={setLeftHanded} />
+  )
 
   return (
     <main className="listen" data-tab={tab}>
@@ -252,15 +259,17 @@ export default function Listen() {
             <Fretboard data={scale} keyMode={committed.key.mode} keyPcs={keyPcs} pick={scalePick} onPick={setScalePick}
               showBorrowed={showBorrowed} onShowBorrowed={setShowBorrowed}
               highlights={highlights} onHighlights={setHighlights}
-              guitar={guitar} capo={capo} onCapo={setCapo} leftHanded={leftHanded} simple={simpleGuitar} example={example} />
+              guitar={guitar} capo={capo} onCapo={setCapo} leftHanded={leftHanded} simple={simpleGuitar} example={example}>
+              {phone && guitarPicker}
+            </Fretboard>
           ) : (
             <div className="caption-box">
               <h2>Fretboard</h2>
               <p>Appears once a key is found</p>
             </div>
           )}
-          <GuitarPicker guitar={guitar} onGuitar={pickGuitar} simple={simpleGuitar} onSimple={setSimpleGuitar}
-            leftHanded={leftHanded} onLeftHanded={setLeftHanded} />
+          {/* on a phone it moves into the fretboard's own controls, once those are there */}
+          {!(phone && committed?.key) && guitarPicker}
         </div>
       </section>
 
