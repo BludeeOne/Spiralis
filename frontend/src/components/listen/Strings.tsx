@@ -12,12 +12,13 @@ interface Props {
   played: WalkNote[] // the example so far, the last one is sounding now
   hushed: boolean // the example was stopped, so the strings are let go
   capo: number
+  gap: number // between two strings
   bridge: number // x where the strings end, which can be off the picture
 }
 
 const seconds = () => performance.now() / 1000
 
-export function Strings({ played, hushed, capo, bridge }: Props) {
+export function Strings({ played, hushed, capo, gap, bridge }: Props) {
   const lines = useRef<(SVGPathElement | null)[]>([])
   const blurs = useRef<(SVGPathElement | null)[]>([])
   const plucks = useRef<Pluck[]>([])
@@ -42,7 +43,7 @@ export function Strings({ played, hushed, capo, bridge }: Props) {
       TUNING.forEach((_, string) => {
         if (!plucks.current.some((p) => p.string === string)) return
         const own = moving.filter((p) => p.string === string)
-        const { line, blur } = stringPaths(own, rowY(string), NUT_X, own.length ? end : END, now)
+        const { line, blur } = stringPaths(own, rowY(string, gap), NUT_X, own.length ? end : END, now)
         lines.current[string]?.setAttribute('d', line)
         blurs.current[string]?.setAttribute('d', own.length ? blur : '')
       })
@@ -68,8 +69,8 @@ export function Strings({ played, hushed, capo, bridge }: Props) {
   return TUNING.map((_, string) => (
     <g key={string} className="fretboard-string" strokeWidth={2.6 - string * 0.31}>
       <path ref={(el) => { blurs.current[string] = el }} fill="var(--string)" stroke="none" opacity={0.2} />
-      <path d={`M${START} ${rowY(string)}H${NUT_X}`} />
-      <path ref={(el) => { lines.current[string] = el }} d={`M${NUT_X} ${rowY(string)}H${END}`} />
+      <path d={`M${START} ${rowY(string, gap)}H${NUT_X}`} />
+      <path ref={(el) => { lines.current[string] = el }} d={`M${NUT_X} ${rowY(string, gap)}H${END}`} />
     </g>
   ))
 }
