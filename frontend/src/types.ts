@@ -49,6 +49,12 @@ export interface Numbered {
   simple: string | null // plain "V", null when the root is outside the key
 }
 
+// a Try next chord
+export interface Suggestion extends Numbered {
+  root: PitchClass
+  suffix: string
+}
+
 
 export interface AnalyzeResponse {
   notes: string[] // spelled names of what's sounding now
@@ -57,7 +63,7 @@ export interface AnalyzeResponse {
   key: KeyInfo | null
   history: HistoryItem[] // server-normalized history incl. current chord
   progression: Numbered[] // aligned 1:1 with history
-  suggestions: Numbered[]
+  suggestions: Suggestion[]
   scales: string[]
   bpm: number | null
   pending: string[] // theory_bridge functions not implemented yet
