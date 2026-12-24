@@ -1,9 +1,9 @@
 /**
  * Headstock.tsx — the end of the neck with the tuning pegs, one for each guitar.
- * Drawn at the size of the approved design, where the nut is at x = 222 and the strings
- * run between y = 316 and y = 526, then scaled to meet the neck.
+ * Drawn at the size of the approved design, then scaled to meet the neck.
  */
 import type { GuitarName } from '../../session/guitars'
+import { DESIGN_TO_NECK } from './neck'
 
 const INK = 'var(--ink)'
 const RED = '#c4182a'
@@ -35,7 +35,7 @@ const PEGS = [0, 1, 2].flatMap((i) => [
 export function Headstock({ guitar }: { guitar: GuitarName }) {
   const { fill, peg, outline } = HEADS[guitar]
   return (
-    <g transform="translate(-81.86 -160.57) scale(.5714)">
+    <g transform={DESIGN_TO_NECK}>
       <path d={outline} transform="translate(9 14)" fill={INK} />
       {PEGS.map((place) => (
         <g key={place} transform={place}>

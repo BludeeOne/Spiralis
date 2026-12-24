@@ -9,6 +9,7 @@ import { useMic, type ChunkInfo } from '../audio/useMic'
 import { useScaleExample } from '../audio/useScaleExample'
 import { GUITARS } from '../session/guitars'
 import { scaleName } from '../session/scalePick'
+import { useOnScreen } from '../session/useOnScreen'
 import { useSession } from '../session/useSession'
 import type { PitchClass, ScaleResponse, Suggestion } from '../types'
 
@@ -167,6 +168,9 @@ export default function Listen() {
   const mic = useMic(onChunk, example.ringing) // or it would hear the example as your playing
   const pending = new Set((committed ?? heard)?.pending ?? [])
 
+  const guitarSpace = useRef<HTMLElement>(null)
+  const guitarSeen = useOnScreen(guitarSpace)
+
   // a new chord brings new suggestions, which ends the preview of an old one
   const suggestions = committed?.suggestions ?? []
   const preview = pointedAt && suggestions.includes(pointedAt) ? pointedAt : null
@@ -198,7 +202,7 @@ export default function Listen() {
         </div>
       </section>
 
-      <section className={`guitar-space ${guitar}`} aria-label="Guitar">
+      <section ref={guitarSpace} className={`guitar-space ${guitar}${guitarSeen ? '' : ' still'}`} aria-label="Guitar">
         <img className="torn-edge" src="/listen/torn-edge.webp" alt="" />
         <div className="listen-inner">
           {committed?.key ? (

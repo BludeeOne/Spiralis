@@ -193,13 +193,13 @@ section[id] {scroll-margin-top: 90px;}
 @media (prefers-reduced-motion: reduce) {
     .fretboard-neck { transition: none; }
 }
-/* a note the example plays jumps, shakes with its string and sends out a ring, then settles on its own */
-.fretboard-note, .fretboard-ring { transform-box: fill-box; transform-origin: center; }
+/* a note the example plays jumps, shakes with its string and gets a little burst behind it, then settles on its own */
+.fretboard-note, .fretboard-hit { transform-box: fill-box; transform-origin: center; }
 .fretboard-note { transition: opacity .3s; }
 .fretboard-note.hidden { opacity: 0; }
 .fretboard-note.played { animation: note-jump 1s linear; }
 .fretboard-note.hidden.played { animation: note-jump 1s linear, note-show 1.4s ease-in; }
-.fretboard-ring { fill: none; stroke-width: 2; opacity: 0; animation: note-ring 1s ease-out; }
+.fretboard-hit { opacity: 0; animation: note-hit .56s ease-out; }
 @keyframes note-jump {
     0% { transform: translateY(0) scale(1.5); }
     5% { transform: translateY(2px) scale(1.44); }
@@ -213,9 +213,11 @@ section[id] {scroll-margin-top: 90px;}
     85% { transform: translateY(.15px) scale(1.01); }
     100% { transform: none; }
 }
-@keyframes note-ring {
-    0% { opacity: .75; transform: scale(.8); }
-    100% { opacity: 0; transform: scale(2); }
+@keyframes note-hit {
+    0% { opacity: 1; transform: scale(.3); }
+    16% { transform: scale(1.12); }
+    70% { opacity: 1; transform: scale(1); }
+    100% { opacity: 0; transform: scale(.86); }
 }
 @keyframes note-show {
     0%, 30% { opacity: 1; }
@@ -224,7 +226,7 @@ section[id] {scroll-margin-top: 90px;}
 @media (prefers-reduced-motion: reduce) {
     .fretboard-note.played { animation: none; }
     .fretboard-note.hidden.played { animation: note-show 1.4s ease-in; }
-    .fretboard-ring { animation: note-show 1s ease-in; }
+    .fretboard-hit { animation: note-show .56s ease-in; }
 }
 .fretboard-interval {
     font: 700 11px var(--body);
