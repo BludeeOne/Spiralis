@@ -73,6 +73,53 @@
   .fretboard-capo { font-size: 20px; }
   .fretboard { --picked: #5cf0a5; } /* the green of the chord being played */
 
+  /* the star chart: all of it on one screen, with the most room for Try next */
+  .theory-space { padding-bottom: 12px; }
+  .board { display: block; }
+  .theory-space:not(.simple) .dial.zoomed { height: 240px; margin-top: -14px; aspect-ratio: auto; }
+  .theory-space:not(.simple) .dial.zoomed .dial-sky { inset: -40px calc(-1 * var(--gutter)) 0; --fade-ends: linear-gradient(#000 calc(100% - 70px), transparent); }
+  .theory-space:not(.simple) .dial.zoomed .dial-sky svg { top: 14px; left: 4%; width: 92%; }
+  .theory-space:not(.simple) .dial.zoomed .dial-mini { width: 44px; bottom: 14px; }
+  .theory-space:not(.simple) .dial:not(.zoomed) { margin-top: 0; }
+  .now-playing { margin: 0; }
+  /* the key sits on top of the chord playing now, as one block */
+  .now-key { position: absolute !important; z-index: 1; top: 0; left: 0; padding: 0; }
+  .now-key :is(h2, .now-aside), .now-chord > h2, .now-chord .chord-shapes > p, .song-path, .song-tile span { display: none; }
+  .now-playing .key-name { font-size: 23px; color: var(--gold); }
+  .now-playing > .now-chord { min-height: 126px; padding: 0 0 4px; border-top: 0; }
+  .theory-space .now-chord .chord-name:not(.notes-only) { margin-top: 30px; font-size: min(60px, 140px / var(--letters)); }
+  .now-chord > .empty, .now-chord .notes-only { align-self: center; margin-top: 26px; }
+  .now-notes { margin: 0; }
+  .now-notes p { font-size: 20px; }
+  .chord-shapes { grid-template-columns: 44px 124px 44px; min-height: 0; }
+
+  .now-playing > .song { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 0 8px; padding: 6px 0; }
+  .now-playing .song h2 { font-size: 23px; line-height: 34px; }
+  .song-type, .song-clear { height: 34px; padding: 0 11px; border: 1.5px solid #6a5fb8; border-radius: 8px; background: none; color: #cfc4ff; font: 600 16px/1 var(--button); }
+  .song-type[aria-expanded=true] { border-color: var(--gold); color: var(--gold); }
+  .song :is(.song-tiles, .chord-input) { grid-column: 1 / -1; }
+  .song-tiles { gap: 6px; min-height: 0; margin-block: 0; }
+  .song-tiles li { display: flex; gap: 4px; }
+  .song-tiles .empty { flex: 1; }
+  .chord-input { margin-top: 8px; }
+  .song-tile { display: block; width: auto; min-width: 46px; height: 38px; padding: 0 11px; border-radius: 8px; text-align: center; }
+  .song-tile strong { font-size: 21px; }
+  .song-remove { position: static; width: 38px; height: 38px; }
+
+  .try-next { flex-direction: column; flex-wrap: nowrap; gap: 6px; min-height: 0; padding-top: 8px; }
+  .try-title { justify-content: space-between; }
+  .try-title h2 { font-size: 36px; line-height: 40px; }
+  .try-chords { flex: none; grid-auto-flow: column; gap: 10px; }
+  .try-chords li { flex-direction: column; align-items: center; gap: 0; padding: 7px 2px 0; border: 1.5px solid color-mix(in srgb, var(--mood) 45%, transparent); border-radius: 14px; }
+  .try-add { min-width: 62px; height: 44px; margin: 0; font-size: 22px; }
+  .try-shape { flex: none; width: 150px; max-width: 100%; padding: 0; }
+  .try-chords:has(li:nth-child(3)) .try-shape { width: 112px; }
+  .try-turn { display: flex; align-items: center; justify-content: space-between; width: 100%; margin-top: -8px; }
+  .try-turn button { flex: 0 1 44px; height: 44px; padding: 0; border: 0; background: none; color: var(--cream); font-size: 20px; }
+  .try-turn span { color: var(--muted); font: 600 15px/1 var(--display); white-space: nowrap; }
+
+  .style-panel { position: fixed; top: auto; right: 8px; bottom: calc(var(--tabs) + 8px); left: 8px; box-sizing: border-box; width: auto; max-height: 70svh; overflow-y: auto; }
+
   .phone-tabs {
     position: fixed; z-index: 10; inset: auto 0 0; display: grid; grid-template-columns: repeat(3, 1fr);
     box-sizing: border-box; height: var(--tabs); border-top: 1.5px solid #6a5fb8; background: var(--black);
@@ -86,9 +133,11 @@
   .phone-tabs svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 }
 
-/* a short window, like a phone's browser with its own bars showing: all six strings still fit */
+/* a short window, like a phone's browser with its own bars showing: all six strings still fit, and Try next is in sight */
 @media (max-width: 700px) and (max-height: 740px) {
   .guitar-space:not(.simple) .neck-space { margin-top: -62px; }
+  .theory-space:not(.simple) .dial.zoomed { height: 190px; }
+  .theory-space:not(.simple) .dial.zoomed .dial-sky svg { left: 12%; width: 76%; }
 }
 @media (max-width: 380px) {
   .guitar-space .fretboard-bar { grid-template-columns: 84px 74px repeat(2, minmax(0, 1fr)); }

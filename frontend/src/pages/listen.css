@@ -190,7 +190,7 @@ body:has(.listen) { background: #0b090c; }
   border: 0; border-radius: 10px; background: var(--mood); color: var(--ink); text-align: left; font: 600 18px/1 var(--button); animation: tile-land .2s ease-out;
 }
 .song-tile span + span { justify-self: end; }
-.song-tile strong { grid-column: 1 / -1; align-self: end; font-family: var(--display); font-weight: 600; line-height: 1.1; }
+.song-tile strong { grid-column: 1 / -1; align-self: end; font: 600 min(44px, 122px / var(--letters))/1.1 var(--display); }
 .song-tile[aria-pressed=true] { box-shadow: 0 0 0 2px var(--black), 0 0 0 5px var(--cream); }
 .song-remove { position: absolute; right: -4px; bottom: -4px; width: 30px; height: 30px; padding: 0; border: 2px solid var(--cream); border-radius: 50%; background: var(--ink); color: var(--cream); font: 700 18px/1 var(--body); }
 .song-path { flex: 1; min-width: 180px; color: var(--muted); font-weight: 500; }

@@ -58,7 +58,7 @@ export function Dial({ keyInfo, song, selected, suggestions, simple, onAdd }: Pr
   const landing = `${song.length} ${selected}` // a new current chord lands with a flash
 
   return (
-    <section ref={section} className={seen ? 'dial' : 'dial still'} aria-label="Chords by key">
+    <section ref={section} className={`dial${keyInfo ? ' zoomed' : ''}${seen ? '' : ' still'}`} aria-label="Chords by key">
       <div className="dial-sky">
         <svg viewBox={viewBox}>
           {!simple && <image href="/listen/dial.webp" x={-RIM} y={-RIM} width={2 * RIM} height={2 * RIM} />}
