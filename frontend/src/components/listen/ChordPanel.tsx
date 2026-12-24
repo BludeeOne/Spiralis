@@ -13,16 +13,17 @@ interface Props {
   pending: boolean
   capo: number
   frets: number
+  leftHanded: boolean
   onHear: (notes: WalkNote[]) => void
 }
 
-export function ChordPanel({ live, notes, selected, preview, listening, pending, capo, frets, onHear }: Props) {
+export function ChordPanel({ live, notes, selected, preview, listening, pending, capo, frets, leftHanded, onHear }: Props) {
   const chord = preview ?? selected ?? live
   return (
     <Panel title={preview ? 'Try next' : selected ? 'Chord from history' : 'Note / chord'} area="chord" className="chord-panel">
       {chord ? (
         <div className="chord-now">
-          <ChordShapes key={`${chord.root}${chord.suffix} ${capo}`} name={chord.name} root={chord.root} suffix={chord.suffix} capo={capo} frets={frets} onHear={onHear} />
+          <ChordShapes key={`${chord.root}${chord.suffix} ${capo}`} name={chord.name} root={chord.root} suffix={chord.suffix} capo={capo} frets={frets} leftHanded={leftHanded} onHear={onHear} />
         </div>
       ) : pending && notes.length ? (
         <Pending fn="identify_chord" />

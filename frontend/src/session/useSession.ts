@@ -3,7 +3,7 @@
  * what is being heard right now, the chord history, the selected chord and the
  * scale picked for the fretboard, with or without its borrowed notes, and the
  * intervals highlighted on it, the guitar and
- * its capo's fret
+ * its capo's fret, and which hand it is made for
  */
 import { useCallback, useRef, useState } from 'react'
 
@@ -22,6 +22,7 @@ export function useSession() {
   const [highlights, setHighlights] = useState<Interval[]>([])
   const [guitar, setGuitar] = useState<GuitarName>('acoustic')
   const [capo, setCapo] = useState(0) // 0 is no capo
+  const [leftHanded, setLeftHanded] = useState(false)
 
   // the mic callbacks read the latest history from here without being rebuilt
   const historyRef = useRef(history)
@@ -51,7 +52,7 @@ export function useSession() {
   }
 
   return {
-    committed, heard, history, historyRef, selected, scalePick, showBorrowed, highlights, guitar, capo,
-    setHeard, setSelected, setScalePick, setShowBorrowed, setHighlights, pickGuitar, setCapo, commit, reset,
+    committed, heard, history, historyRef, selected, scalePick, showBorrowed, highlights, guitar, capo, leftHanded,
+    setHeard, setSelected, setScalePick, setShowBorrowed, setHighlights, pickGuitar, setCapo, setLeftHanded, commit, reset,
   }
 }

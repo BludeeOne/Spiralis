@@ -32,8 +32,8 @@ const describe = (err: unknown) =>
 
 export default function Listen() {
   const {
-    committed, heard, history, historyRef, selected, scalePick, showBorrowed, highlights, guitar, capo,
-    setHeard, setSelected, setScalePick, setShowBorrowed, setHighlights, pickGuitar, setCapo, commit, reset,
+    committed, heard, history, historyRef, selected, scalePick, showBorrowed, highlights, guitar, capo, leftHanded,
+    setHeard, setSelected, setScalePick, setShowBorrowed, setHighlights, pickGuitar, setCapo, setLeftHanded, commit, reset,
   } = useSession()
   const [backendError, setBackendError] = useState<string | null>(null)
   const [scale, setScale] = useState<ScaleResponse | null>(null)
@@ -194,7 +194,7 @@ export default function Listen() {
         {/* big name = last committed chord; small line under it = what's being heard right now */}
         <ChordPanel live={committed?.chord ?? null} notes={heard?.notes ?? []} listening={mic.listening}
           selected={selected !== null ? history[selected] ?? null : null} pending={pending.has('identify_chord')}
-          preview={preview} capo={capo} frets={GUITARS[guitar].frets} onHear={example.strum} />
+          preview={preview} capo={capo} frets={GUITARS[guitar].frets} leftHanded={leftHanded} onHear={example.strum} />
         <ProgressionPanel progression={committed?.progression ?? []} pending={pending.has('simple_numeral')} />
         <Tuner analyser={example.ringing ? null : mic.analyser} />
         <SuggestedPanel suggestions={suggestions} pending={pending.has('suggest_next')}
@@ -207,7 +207,8 @@ export default function Listen() {
           <Fretboard data={scale} keyInfo={committed.key} keyPcs={keyPcs} pick={scalePick} onPick={setScalePick}
             showBorrowed={showBorrowed} onShowBorrowed={setShowBorrowed}
             highlights={highlights} onHighlights={setHighlights}
-            guitar={guitar} onGuitar={pickGuitar} capo={capo} onCapo={setCapo} example={example} />
+            guitar={guitar} onGuitar={pickGuitar} capo={capo} onCapo={setCapo}
+            leftHanded={leftHanded} onLeftHanded={setLeftHanded} example={example} />
         )}
       </main>
     </div>

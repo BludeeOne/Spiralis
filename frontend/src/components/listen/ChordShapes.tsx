@@ -13,11 +13,12 @@ interface Props {
   suffix: string
   capo: number
   frets: number // how many the guitar has
+  leftHanded: boolean
   onHear: (notes: WalkNote[]) => void
 }
 
 /** Give it a key made of the chord and the capo, so that a new chord starts at its first shape. */
-export function ChordShapes({ name, root, suffix, capo, frets, onHear }: Props) {
+export function ChordShapes({ name, root, suffix, capo, frets, leftHanded, onHear }: Props) {
   const [shapes, setShapes] = useState<ChordShape[]>([])
   const [at, setAt] = useState(0)
 
@@ -49,7 +50,7 @@ export function ChordShapes({ name, root, suffix, capo, frets, onHear }: Props) 
       <div className="chord-shapes">
         {shape && (
           <button type="button" className="chord-hear" onClick={() => onHear(strumNotes(shape, capo))}>
-            <ChordDiagram key={i} shape={shape} root={root} capo={capo} />
+            <ChordDiagram key={i} shape={shape} root={root} capo={capo} leftHanded={leftHanded} />
             <svg className="chord-hear-icon" viewBox="0 0 12 12" role="img" aria-label="Hear it"><path d="M2,0l10,6 -10,6Z" /></svg>
           </button>
         )}
