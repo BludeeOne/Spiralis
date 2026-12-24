@@ -32,7 +32,7 @@ export function ChordPanel({ live, notes, selected, preview, listening, pending,
         //show what was heard instead of falling back to "Listening…"
         <p className="chord-name notes-only" key={notes.join()}>{notes.join(' ')}</p>
       ) : (
-        <p className="empty">{listening ? 'Listening…' : 'Press play and strum, or type a chord'}</p>
+        <p className="empty">{listening ? 'Listening…' : 'Start listening and strum, or type a chord'}</p>
       )}
       {/* hidden, not gone, during a preview: the page below must not move */}
       {!selected && chord && notes.length > 0 && <p className="notes" style={{ visibility: preview ? 'hidden' : undefined }}>{notes.join('  ')}</p>}
