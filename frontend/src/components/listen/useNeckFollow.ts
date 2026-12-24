@@ -16,6 +16,9 @@ export function useNeckFollow(note: WalkNote | undefined, capo: number, leftHand
     const along = (fretX(note.fret - capo) - FRET_W / 2 - x) / width
     const drawn = neck.getBoundingClientRect(), seen = box.current.getBoundingClientRect()
     const noteX = drawn.left + drawn.width * (leftHanded ? 1 - along : along)
+    const margin = Math.min(48, seen.width / 8)
+    if (noteX > seen.left + margin && noteX < seen.right - margin) return // in sight already
+
     const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'
     box.current.scrollBy({ left: noteX - (seen.left + seen.width / 2), behavior })
   }, [note, capo, leftHanded])
