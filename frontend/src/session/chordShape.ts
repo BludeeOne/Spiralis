@@ -1,5 +1,5 @@
 /** chordShape.ts — what a chord diagram needs to know about a shape. Frets count from the capo */
-import type { ChordShape } from '../types'
+import type { ChordShape, PitchClass } from '../types'
 
 export const FRETS_SHOWN = 4 // how many frets a diagram has room for
 
@@ -13,6 +13,19 @@ export function topFret(shape: ChordShape): number {
 
 /** a high capo can leave too little neck for the shape */
 export const fitsNeck = (shape: ChordShape, room: number) => Math.max(...pressed(shape)) <= room
+
+const LETTERS = 'CDEFGAB'
+const NATURALS = [0, 2, 4, 5, 7, 9, 11] // the pitch classes of those letters
+const LETTERS_UP = [0, 1, 1, 2, 2, 3, 4, 4, 4, 5, 6, 6] // by semitones above the root, a third is always two letters up
+
+/** the "/E" in C/E: the lowest note when it isn't the root, spelled from the root. Empty when it is */
+export function slashBass(name: string, root: PitchClass, lowest: PitchClass): string {
+  if (lowest === root) return ''
+
+  const letter = (LETTERS.indexOf(name[0]) + LETTERS_UP[(lowest - root + 12) % 12]) % 7
+  const sharps = ((lowest - NATURALS[letter] + 18) % 12) - 6
+  return `/${LETTERS[letter]}${(sharps < 0 ? 'b' : '#').repeat(Math.abs(sharps))}`
+}
 
 export interface Barre {
   fret: number

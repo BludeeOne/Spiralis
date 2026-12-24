@@ -1,6 +1,4 @@
 /** ChordPanel.tsx — the chord currently sounding, or the Try next one pointed at, and how to finger it */
-import type { CSSProperties } from 'react'
-
 import type { ChordInfo, HistoryItem, Suggestion } from '../../types'
 import type { WalkNote } from '../../session/scaleWalk'
 import { Panel, Pending } from '../shared/Panel'
@@ -24,8 +22,7 @@ export function ChordPanel({ live, notes, selected, preview, listening, pending,
     <Panel title={preview ? 'Try next' : selected ? 'Chord from history' : 'Note / chord'} area="chord" className="chord-panel">
       {chord ? (
         <div className="chord-now">
-          <p className="chord-name" key={chord.name} style={{ '--letters': chord.name.length } as CSSProperties}>{chord.name}</p>
-          <ChordShapes key={`${chord.root}${chord.suffix} ${capo}`} root={chord.root} suffix={chord.suffix} capo={capo} frets={frets} onHear={onHear} />
+          <ChordShapes key={`${chord.root}${chord.suffix} ${capo}`} name={chord.name} root={chord.root} suffix={chord.suffix} capo={capo} frets={frets} onHear={onHear} />
         </div>
       ) : pending && notes.length ? (
         <Pending fn="identify_chord" />
