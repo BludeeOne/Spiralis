@@ -76,7 +76,7 @@ export function dialChords(key: KeyInfo | null, zoom: number): DialChord[] {
     const name = root + (minor ? 'm' : '')
 
     return {
-      id: `${quality}${step}`, add: name, label: pretty(name), ...point(radius, stepAngle(step)),
+      id: `${quality}${step}`, add: name, label: name, ...point(radius, stepAngle(step)),
       size: NAME_SIZE * scale / zoom, mood: !inKey ? null : isHome ? 'home' : minor ? 'moody' : 'bright',
     }
   })
@@ -84,11 +84,9 @@ export function dialChords(key: KeyInfo | null, zoom: number): DialChord[] {
   const chords = [...ring('major', MAJORS, 398), ...ring('minor', MINORS, 268)]
   if (home !== null) {
     chords.push({
-      id: 'dim', add: `${DIMS[home]}dim`, label: `${pretty(DIMS[home])}°`, ...point(158, stepAngle(home)),
+      id: 'dim', add: `${DIMS[home]}dim`, label: `${DIMS[home]}°`, ...point(158, stepAngle(home)),
       size: NAME_SIZE * .72 / zoom, mood: 'moody',
     })
   }
   return chords
 }
-
-const pretty = (name: string) => name.replace('b', '♭')

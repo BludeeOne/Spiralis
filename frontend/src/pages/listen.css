@@ -82,7 +82,7 @@ body:has(.listen) { background: #0b090c; }
 .dial-reach { fill: transparent; }
 .dial-star { fill: currentColor; }
 .dial-chord text {
-  font-family: var(--brush); text-anchor: middle; fill: #fff3dc;
+  font-family: var(--display); font-weight: 600; text-anchor: middle; fill: #fff3dc;
   stroke: #3a0308; stroke-width: .093em; stroke-linejoin: round; paint-order: stroke;
 }
 .dial-chord.far text { fill: #a79dc4; stroke: none; }
