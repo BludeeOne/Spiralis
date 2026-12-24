@@ -188,15 +188,10 @@ section[id] {scroll-margin-top: 90px;}
 .left-handed text { scale: -1 1; transform-box: fill-box; transform-origin: center; }
 
 /********** fretboard stuff *******/
-/* the neck slides when the capo moves, and the picture opens up for the guitar's body */
-.fretboard-view { overflow: hidden; }
-.fretboard {
-    display: block;
-    transition: margin .7s cubic-bezier(.3, .7, .2, 1);
-}
+/* the neck slides when the capo moves */
 .fretboard-neck { transition: transform .7s cubic-bezier(.3, .7, .2, 1); }
 @media (prefers-reduced-motion: reduce) {
-    .fretboard, .fretboard-neck { transition: none; }
+    .fretboard-neck { transition: none; }
 }
 /* a note the example plays jumps, shakes with its string and sends out a ring, then settles on its own */
 .fretboard-note, .fretboard-ring { transform-box: fill-box; transform-origin: center; }
@@ -232,29 +227,16 @@ section[id] {scroll-margin-top: 90px;}
     .fretboard-ring { animation: note-show 1s ease-in; }
 }
 .fretboard-interval {
-    font: 700 10px var(--body);
+    font: 700 11px var(--body);
     fill: var(--night);
     text-anchor: middle;
     dominant-baseline: central;
     pointer-events: none;
 }
-.fretboard-marker {
-    fill: var(--muted);
-    stroke: var(--panel);
-    stroke-width: 5;
-    stroke-linejoin: round;
-    paint-order: stroke;
-}
 .guitar-label {
     font: 12.75px 'Homemade Apple', cursive;
     fill: #33240f;
     text-anchor: middle;
-}
-.fretboard-capo {
-    font: 600 11px var(--body);
-    fill: var(--text);
-    text-anchor: middle;
-    dominant-baseline: central;
 }
 
 /********login stuff********/

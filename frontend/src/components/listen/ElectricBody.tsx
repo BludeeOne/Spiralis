@@ -3,28 +3,29 @@
  * pickup and a locking tremolo. The stripes nod to Eddie Van Halen's guitar, but the layout is our own.
  * x = 0 is the last fret; the strings run between y = 20 and y = 140.
  */
-import { rowY, TUNING } from './neck'
+import { BRIDGE_X, rowY, TUNING } from './neck'
 
 const BLACK = '#0b090c'
 const WHITE = '#f3efe6'
 const PICKUP_X = 92
-const TREMOLO_X = 170
+const TREMOLO_X = BRIDGE_X - 14
 
-// traced from a photo: both sides scoop in toward the body, then swing out to the horns
+// traced from a photo: both sides scoop in toward the body, then swing out to the horns.
+// Only the horns show whole; the rest runs far off the picture
 const OUTLINE = [
-  'M-262,150 C-257.7,150.7 -242.7,151 -236,154 C-229.3,157 -224,162.7 -222,168 C-220,173.3 -219.3,180 -224,186 C-228.7,192 -235.7,199 -250,204 C-264.3,209 -285,212.7 -310,216 C-335,219.3 -385,222.7 -400,224 V260 H620 V-90 H-190',
-  'L-190,-64 C-183.3,-62.8 -163.7,-60 -150,-57 C-136.3,-54 -119.7,-50.8 -108,-46 C-96.3,-41.2 -85.8,-34 -80,-28 C-74.2,-22 -72.3,-15.2 -73,-10 C-73.7,-4.8 -77.8,-0.7 -84,3 C-90.2,6.7 -105.7,10.5 -110,12 Z',
+  'M-339.7,150 C-334.1,150.7 -314.6,151 -306.0,154 C-297.3,157 -290.4,162.7 -287.8,168 C-285.2,173.3 -284.3,180 -290.4,186 C-296.5,192 -305.6,199 -324.1,204 C-342.6,209 -369.5,212.7 -401.9,216 C-434.3,219.3 -499.1,222.7 -518.6,224 C-560,228 -604,236 -640,248 C-676,260 -680,288 -646,312 C-600,372 -420,440 -200,480 V1500 H900 V-1500 H-100 V-400',
+  'C-300,-300 -500,-250 -620,-192 C-664,-168 -652,-126 -600,-116 L-246.3,-64 C-237.6,-62.8 -212.2,-60 -194.5,-57 C-176.7,-54 -155.2,-50.8 -140.0,-46 C-124.8,-41.2 -111.2,-34 -103.7,-28 C-96.2,-22 -93.7,-15.2 -94.6,-10 C-95.5,-4.8 -100.9,-0.7 -108.9,3 C-116.9,6.7 -137.0,10.5 -142.6,12 Z',
 ].join(' ')
 
 // x1, y1, x2, y2, width; the black tape goes over the white
 const WHITE_TAPE = [
-  [-404, 52, 234, -102, 9], [-324, 420, 94, -240, 5], [-358, 54, 258, 296, 12], [-132, 398, 132, -218, 14],
-  [-192, 122, 402, 224, 6], [-242, -104, 242, 94, 6], [-4, -212, 84, 382, 4], [-172, 114, 422, -84, 13],
-  [-172, 153, 422, 25, 4], [-18, 366, 268, -206, 7], [42, -164, 328, 254, 11], [-18, 314, 378, 6, 9],
-  [-204, -114, -6, 84, 4], [-330, 108, 0, 262, 5],
+  [-1424, 299, 808, -241, 9], [-992, 1476, 470, -834, 5], [-1343, -334, 812, 514, 12], [-555, 1383, 370, -772, 14],
+  [-1143, -42, 937, 316, 6], [-1017, -420, 678, 272, 6], [-144, -1163, 163, 917, 4], [-1123, 430, 957, -262, 13],
+  [-1123, 358, 957, -90, 4], [-475, 1282, 525, -721, 7], [-415, -832, 585, 630, 11], [-651, 806, 734, -271, 9],
+  [-520, -430, 172, 262, 4], [-858, -139, 297, 401, 5],
 ]
 const BLACK_TAPE = [
-  [-184, 374, 124, -209, 10], [-176, -70, 396, 260, 8], [102, 382, 278, -212, 9], [-484, 14, 594, -66, 6],
+  [-676, 1307, 401, -734, 10], [-1092, -598, 911, 557, 8], [-179, 1333, 436, -747, 9], [-2208, 142, 1564, -138, 6],
 ]
 
 const tape = (stripes: number[][], color: string) =>
@@ -37,12 +38,12 @@ export function ElectricBody() {
     <g>
       <clipPath id="electric-outline"><path d={OUTLINE} /></clipPath>
       <g clipPath="url(#electric-outline)">
-        <rect x={-470} y={-90} width={1100} height={350} fill="#b3121d" />
+        <rect x={-760} y={-1500} width={1660} height={3000} fill="#b3121d" />
         {tape(WHITE_TAPE, WHITE)}
         {tape(BLACK_TAPE, BLACK)}
-        <rect x={-470} y={-90} width={1100} height={350} fill="url(#body-gloss)" opacity={0.7} />
+        <rect x={-760} y={-1500} width={1660} height={3000} fill="url(#body-gloss)" opacity={0.7} />
       </g>
-      <path d={OUTLINE} fill="none" stroke="#3d0308" strokeWidth={1.5} />
+      <path d={OUTLINE} fill="none" stroke="var(--ink)" strokeWidth={5} />
 
       <rect x={PICKUP_X} y={8} width={58} height={144} rx={4} fill={BLACK} stroke="#3b3642" />
       {[15, 43].map((coil) => (
