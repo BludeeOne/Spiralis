@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { chordId, dialChords, dialView, keyStep, stepAngle, turnBetween } from './dial.ts'
+import { chordId, chordMood, dialChords, dialView, keyStep, stepAngle, turnBetween } from './dial.ts'
 
 const key = (tonic: number, mode: string) => ({ name: '', relative: null, tonic, mode })
 const at = (tonic: number, mode: string) => ({ angle: stepAngle(keyStep(key(tonic, mode))), lift: 0 })
@@ -46,4 +46,11 @@ test('a played chord is found by its triad', () => {
 test('the dial turns the short way', () => {
   assert.equal(turnBetween(stepAngle(0), stepAngle(11)), -30)
   assert.equal(turnBetween(stepAngle(11), stepAngle(1)), 60)
+})
+
+test('a chord takes its mood from the key', () => {
+  const mood = (root: number, suffix: string, mode = 'major') => chordMood({ root, suffix }, mode === 'major' ? key(0, 'major') : key(9, 'minor'))
+  assert.deepEqual([mood(0, 'maj7'), mood(7, '7'), mood(2, 'm7'), mood(11, 'dim')], ['home', 'bright', 'moody', 'moody'])
+  assert.deepEqual([mood(9, 'm', 'minor'), mood(0, '', 'minor')], ['home', 'bright'])
+  assert.deepEqual([mood(2, ''), mood(5, 'm'), mood(2, 'dim')], [null, null, null])
 })

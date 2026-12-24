@@ -50,20 +50,20 @@ export function ChordDiagram({ shape, root, capo, leftHanded }: Props) {
 
       {barres(shape).map(({ fret, from, to }) => (
         <line key={from} x1={stringX(from)} x2={stringX(to)} y1={dotY(fret)} y2={dotY(fret)}
-          stroke="var(--text)" strokeWidth={7} opacity={0.45} />
+          stroke="currentColor" strokeWidth={7} opacity={0.45} />
       ))}
       {frets.map((fret, string) => {
         const x = stringX(string)
         if (fret === null) {
           return <path key={string} d={`M${x - 3.5},${markY - 3.5}l7,7m0,-7l-7,7`} stroke="var(--muted)" strokeWidth={1.6} />
         }
-        // gold like the roots on the fretboard
-        const color = (OPEN_STRINGS[string] + capo + fret) % 12 === root ? 'var(--gold)' : 'var(--text)'
+        // the roots are filled in, the other notes are rings
+        const filled = (OPEN_STRINGS[string] + capo + fret) % 12 === root ? ' root' : ''
         return fret === 0 ? (
-          <circle key={string} cx={x} cy={markY} r={4} fill="none" stroke={color} strokeWidth={1.8} />
+          <circle key={string} className={`chord-diagram-open${filled}`} cx={x} cy={markY} r={4} />
         ) : (
-          <g key={string}>
-            <circle cx={x} cy={dotY(fret)} r={9} fill={color} />
+          <g key={string} className={`chord-diagram-dot${filled}`}>
+            <circle cx={x} cy={dotY(fret)} r={9} />
             <text className="chord-diagram-finger" x={x} y={dotY(fret) + 0.5}>{fingers[string]}</text>
           </g>
         )

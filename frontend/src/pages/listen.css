@@ -114,26 +114,78 @@ body:has(.listen) { background: #0b090c; }
 .dial-mini circle { fill: var(--black); stroke: #7d70d8; stroke-width: 2; }
 .dial-mini path { fill: #b01521; stroke: var(--cream); stroke-width: 2; stroke-linejoin: round; }
 
-/* until the panels get their new look they stand beside the dial, or under it in a narrower window */
-.listen .board {
-  grid-template-columns: minmax(0, 700fr) repeat(2, minmax(0, 297fr));
-  grid-template-areas: "dial chord chord" "dial key prog" "dial tuner suggest" "timeline timeline timeline";
+/* The key, the chord playing now and the tuner, beside the dial or under it in a narrower window. Dark behind the words. */
+.board {
+  display: grid; gap: 16px; grid-template-columns: minmax(0, 700fr) repeat(2, minmax(0, 297fr));
+  grid-template-areas: "dial now now" "dial prog suggest" "timeline timeline timeline";
 }
-@media (max-width: 1180px) {
-  .listen .board {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.55fr) minmax(0, 1fr);
-    grid-template-areas: "dial dial dial" "key chord prog" "tuner chord suggest" "timeline timeline timeline";
-  }
+.now-playing { grid-area: now; position: relative; min-width: 0; margin-bottom: 8px; background: rgb(11 9 12 / .8); box-shadow: 0 0 30px 16px rgb(11 9 12 / .8); }
+.now-playing > section { position: relative; padding: 12px 0 14px; }
+.now-playing > section + section { border-top: 1.5px solid #6a5fb8; }
+.now-playing h2, .now-playing h3 { margin: 0; font: 600 17px/1.2 var(--body); color: var(--muted); }
+.now-aside { margin: 0; font-weight: 500; color: var(--muted); font-variant-numeric: tabular-nums; }
+.now-key { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 16px; min-height: 104px; }
+.now-key h2 { width: 100%; }
+.now-playing .key-name { margin: 0; font: 600 52px/1.15 var(--display); }
+
+.now-chord { --mood: var(--cream); display: flex; flex-wrap: wrap; align-items: center; gap: 0 24px; min-height: 206px; }
+.now-chord.home { --mood: var(--gold); }
+.now-chord.bright { --mood: #ff7458; }
+.now-chord.moody { --mood: #b3a5f5; }
+.now-chord > h2 { position: absolute; top: 12px; }
+.chord-name {
+  margin: 14px 0 0; font: 400 8rem/1 var(--display); font-variation-settings: 'opsz' 144;
+  letter-spacing: -.03em; color: var(--mood); animation: land .28s ease-out;
+}
+/* a longer name gets smaller to leave room for the diagram */
+.now-chord .chord-name:not(.notes-only) { font-size: min(8rem, 16rem / var(--letters)); }
+.chord-name.notes-only { font-size: clamp(2rem, 6vw, 3.2rem); letter-spacing: .04em; }
+.chord-bass { display: inline-grid; font-size: .45em; }
+.chord-bass > * { grid-area: 1 / 1; }
+.now-notes { order: 1; margin-top: 14px; }
+.now-notes p { margin: 4px 0 0; font: 600 28px/1.1 var(--display); word-spacing: .2em; }
+.now-chord .empty { margin-top: 14px; }
+
+.chord-shapes { order: 2; margin-left: auto; display: grid; grid-template-columns: 32px 158px 32px; align-items: center; min-height: 166px; }
+/* all in one row whatever order they come in, so the diagram stays first for screen readers */
+.chord-shapes > :not(p) { grid-row: 1; }
+.chord-shapes > button:not(.chord-hear) { width: 32px; height: 32px; padding: 0; border: 0; background: none; color: var(--cream); font-size: 20px; }
+.chord-shapes > button:not(.chord-hear):hover:enabled { color: var(--gold); }
+.chord-shapes p { grid-column: 2; margin: 0; text-align: center; color: var(--muted); font-size: .88rem; }
+.chord-hear { grid-column: 2; position: relative; padding: 0; border: 0; background: none; }
+.chord-hear-icon { position: absolute; left: 3px; bottom: 8px; width: 11px; height: 11px; fill: var(--mood); }
+.chord-hear:hover .chord-hear-icon { transform: scale(1.35); }
+.chord-diagram { display: block; width: 100%; color: var(--mood); animation: land .28s ease-out; }
+.chord-diagram text { font: 600 11px var(--body); fill: var(--muted); text-anchor: middle; dominant-baseline: central; }
+.chord-diagram .chord-diagram-capo { fill: var(--text); }
+.chord-diagram-open, .chord-diagram-dot circle { fill: var(--black); stroke: currentColor; stroke-width: 1.8; }
+.chord-diagram .root, .chord-diagram .root circle { fill: currentColor; }
+.chord-diagram .chord-diagram-finger { font-weight: 700; fill: currentColor; }
+.chord-diagram .root .chord-diagram-finger { fill: var(--ink); }
+
+.now-tuner { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 16px; }
+.tuner-ruler { position: relative; width: 100%; height: 88px; margin: 8px 22px 0; }
+.tuner-ruler span { position: absolute; bottom: 48px; translate: -50%; font: 600 24px/1 var(--display); color: #9a90ba; }
+.tuner-ruler span:nth-child(3) { font-size: 36px; color: var(--cream); }
+.tuner-ruler.in-tune span:nth-child(3) { color: #5cf0a5; }
+.tuner-ticks { position: absolute; left: 0; bottom: 0; width: 100%; height: 44px; fill: none; stroke: #7d70d8; stroke-width: 2; }
+.tuner-ticks path { vector-effect: non-scaling-stroke; }
+.tuner-star { position: absolute; bottom: -2px; width: 48px; translate: -50%; fill: var(--cream); transition: left .08s linear; }
+.tuner-ruler.in-tune .tuner-star { fill: #5cf0a5; }
+.tuner-ruler.held { opacity: .65; }
+@media (prefers-reduced-motion: reduce) { .chord-name, .chord-diagram { animation: none; } }
+
+@media (max-width: 1280px) {
+  .board { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: "dial dial" "now now" "prog suggest" "timeline timeline"; }
   .dial { min-height: 0; aspect-ratio: 780 / 700; }
   .dial-sky { right: calc(-1 * var(--gutter)); --fade-right: linear-gradient(#000 0 0); }
   .dial-sky svg { width: 100%; }
 }
-@media (max-width: 820px) {
-  .listen .board { grid-template-columns: 1fr 1fr; grid-template-areas: "dial dial" "chord chord" "key prog" "tuner suggest" "timeline timeline"; }
-}
 @media (max-width: 540px) {
-  .listen .board { grid-template-columns: minmax(0, 1fr); grid-template-areas: "dial" "chord" "key" "prog" "suggest" "tuner" "timeline"; }
+  .board { grid-template-columns: minmax(0, 1fr); grid-template-areas: "dial" "now" "prog" "suggest" "timeline"; }
   .dial-mini { width: 52px; left: 0; }
+  .now-playing .key-name { font-size: 40px; }
+  .chord-shapes { margin: 0 auto; }
 }
 
 .guitar-space { position: relative; overflow: hidden; min-height: 520px; padding: calc(var(--torn) * .8) 0 64px; --torn: max(10.25vw, 92px); }

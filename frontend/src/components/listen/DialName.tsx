@@ -1,11 +1,7 @@
 /** DialName.tsx — one chord on the dial: a star with its name under it, and a button */
 
 import type { DialChord } from './dial'
-
-const star = (waist: number, turn = 0) => 'M' + Array.from({ length: 8 }, (_, i) => {
-  const a = i * Math.PI / 4 + turn, r = i % 2 ? waist : 1
-  return `${(r * Math.sin(a)).toFixed(3)} ${(-r * Math.cos(a)).toFixed(3)}`
-}).join('L') + 'Z'
+import { star } from './star'
 
 const STAR = star(.16)
 const FLASH = star(.12)

@@ -18,6 +18,7 @@ const CENTER = { x: 406, y: 328 }
 const NAME_SIZE = 54
 
 export type Mood = 'home' | 'bright' | 'moody'
+type Quality = 'major' | 'minor'
 
 /** Where the view is: the way the red section points, and how far back it stands (0 close to the section, 1 all of the dial). */
 export interface DialPlace {
@@ -58,6 +59,22 @@ export function chordId({ root, suffix }: Pick<HistoryItem, 'root' | 'suffix'>, 
   return minor ? `minor${(root + 3) * 7 % 12}` : `major${root * 7 % 12}`
 }
 
+/** What a triad is to the key. Null when it's borrowed from another. */
+function moodAt(quality: Quality, step: number, key: KeyInfo): Mood | null {
+  const home = keyStep(key)
+  if (![0, 1, 11].includes((step - home + 12) % 12)) return null
+  if (step === home && quality === key.mode) return 'home'
+  return quality === 'minor' ? 'moody' : 'bright'
+}
+
+/** The same for any chord, by its triad. */
+export function chordMood(chord: Pick<HistoryItem, 'root' | 'suffix'>, key: KeyInfo): Mood | null {
+  const id = chordId(chord, key)
+  if (id === null || id === 'dim') return id && 'moody'
+  const quality = id.startsWith('minor') ? 'minor' : 'major'
+  return moodAt(quality, Number(id.slice(5)), key)
+}
+
 /** The part of the dial in sight. */
 export function dialView({ angle, lift }: DialPlace) {
   const edge = [-45, -30, -15, 0, 15, 30, 45].flatMap((d) => [RINGS.hub, RINGS.outer].map((r) => point(r, angle + d)))
@@ -79,19 +96,17 @@ export function dialView({ angle, lift }: DialPlace) {
 export function dialChords(key: KeyInfo | null, { angle }: DialPlace, zoom: number): DialChord[] {
   const home = key && keyStep(key)
 
-  const ring = (quality: 'major' | 'minor', names: string[], radius: number) => names.map((usual, step): DialChord => {
+  const ring = (quality: Quality, names: string[], radius: number) => names.map((usual, step): DialChord => {
     const minor = quality === 'minor'
-    const inKey = home !== null && [0, 1, 11].includes((step - home + 12) % 12)
     // the section can still be on its way to the key
     const lit = home !== null && Math.abs(turnBetween(angle, stepAngle(step))) < 45
     const root = SPELLED[`${home} ${quality} ${step}`] ?? usual
-    const isHome = step === home && quality === key?.mode
     const scale = lit ? (minor ? .8 : 1) : (minor ? .54 : .62)
     const name = root + (minor ? 'm' : '')
 
     return {
       id: `${quality}${step}`, add: name, label: name, ...point(radius, stepAngle(step)),
-      size: NAME_SIZE * scale / zoom, lit, mood: !inKey ? null : isHome ? 'home' : minor ? 'moody' : 'bright',
+      size: NAME_SIZE * scale / zoom, lit, mood: key && moodAt(quality, step, key),
     }
   })
 
