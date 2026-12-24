@@ -13,7 +13,7 @@ import { useOnScreen } from '../session/useOnScreen'
 import type { Style } from '../session/styles'
 import { useSaved } from '../session/useSaved'
 import { useSession } from '../session/useSession'
-import type { HistoryItem, PitchClass, ScaleResponse, Suggestion } from '../types'
+import type { HistoryItem, PitchClass, ScaleResponse } from '../types'
 
 import { ChordPanel } from '../components/listen/ChordPanel'
 import { Dial } from '../components/listen/Dial'
@@ -22,7 +22,7 @@ import { KeyPanel } from '../components/listen/KeyPanel'
 import { ListenButton } from '../components/listen/ListenButton'
 import { ScalesPicker } from '../components/listen/ScalesPicker'
 import { Song } from '../components/listen/Song'
-import { SuggestedPanel } from '../components/listen/SuggestedPanel'
+import { TryNext } from '../components/listen/TryNext'
 import { Tuner } from '../components/listen/Tuner'
 import {Fretboard} from '../components/listen/Fretboard'
 import './listen.css'
@@ -44,7 +44,6 @@ export default function Listen() {
   const [backendError, setBackendError] = useState<string | null>(null)
   const [scale, setScale] = useState<ScaleResponse | null>(null)
   const [keyPcs, setKeyPcs] = useState<PitchClass[]>([])
-  const [pointedAt, setPointedAt] = useState<Suggestion | null>(null)
 
   const listenBusy = useRef(false)
   const strumBusy = useRef(false)
@@ -184,9 +183,7 @@ export default function Listen() {
   const guitarSeen = useOnScreen(guitarSpace)
   const [simpleGuitar, setSimpleGuitar] = useSaved('simple-guitar')
 
-  // a new chord brings new suggestions, which ends the preview of an old one
   const suggestions = committed?.suggestions ?? []
-  const preview = pointedAt && suggestions.includes(pointedAt) ? pointedAt : null
 
 
   return (
@@ -206,13 +203,13 @@ export default function Listen() {
               {/* big name = last committed chord; the notes beside it = what's being heard right now */}
               <ChordPanel live={committed?.chord ?? null} notes={heard?.notes ?? []} keyInfo={committed?.key ?? null} listening={mic.listening}
                 selected={selected !== null ? history[selected] ?? null : null} pending={pending.has('identify_chord')}
-                preview={preview} capo={capo} frets={GUITARS[guitar].frets} leftHanded={leftHanded} onHear={example.strum} />
+                capo={capo} frets={GUITARS[guitar].frets} leftHanded={leftHanded} onHear={example.strum} />
               <Tuner analyser={example.ringing ? null : mic.analyser} />
               <Song history={history} keyInfo={committed?.key ?? null} progression={committed?.progression ?? []} name={committed?.progression_name ?? null}
                 selected={selected} onSelect={setSelected} onAdd={addChords} onRemove={removeChord} onClear={reset} />
             </div>
-            <SuggestedPanel suggestions={suggestions} pending={pending.has('suggest_next')} style={style} onStyle={changeStyle}
-              onAdd={addChord} onPreview={setPointedAt} />
+            <TryNext suggestions={suggestions} keyInfo={committed?.key ?? null} style={style} onStyle={changeStyle} onAdd={addChord}
+              capo={capo} frets={GUITARS[guitar].frets} leftHanded={leftHanded} onHear={example.strum} />
           </div>
         </div>
       </section>

@@ -42,26 +42,11 @@ code { font-size: .9em; color: var(--text); }
 
 .alert { background: rgb(224 128 110 / .12); border-left: 3px solid var(--coral); padding: 10px 14px; margin: 0 0 16px; border-radius: 4px; }
 
-.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; min-height: 150px; }
-.panel-title { margin: 0 0 10px; font: 500 .95rem/1.2 var(--body); color: var(--muted); }
 .sub { margin: 0; color: var(--muted); }
 .empty { color: var(--muted); margin: 0; }
 .pending { margin: 0; color: var(--coral); font-size: .9rem; }
 
 @keyframes land { from { opacity: .2; transform: translateY(6px); } }
-
-.suggestions { list-style: none; margin: 0; padding: 0; }
-.suggestions li { display: flex; justify-content: space-between; align-items: baseline; padding: 6px 0; border-bottom: 1px solid var(--line); }
-.suggestions li:last-child { border-bottom: 0; }
-/* on the title's line, so the panel stays as tall as it was; sized to the picked style where the browser can */
-.style-picker { float: right; margin: -35px -4px 0 0; padding: 4px 0; border: 0; border-radius: 6px; background: none; color: var(--gold); font: 600 1rem/1.2 var(--body); cursor: pointer; field-sizing: content; }
-.style-picker option { background: var(--panel); color: var(--text); }
-.s-name { font: 600 1.35rem/1.2 var(--display); }
-.suggestions button { display: flex; align-items: baseline; gap: 12px; width: 100%; padding: 0; border: 0; background: none; text-align: left; }
-.suggestions button:is(:hover, :focus-visible) .s-name { color: var(--gold); }
-.suggestions .s-num { margin-left: auto; }
-.s-add { color: var(--gold); font-weight: 600; }
-.s-num { color: var(--muted); font-variant-numeric: tabular-nums; }
 
 .cta { border: 1px solid var(--line); border-radius: 999px; padding: 10px 22px; color: var(--text); text-decoration: none; transition: border-color .2s, color .2s; }
 .cta:hover { border-color: var(--gold); color: var(--gold); }

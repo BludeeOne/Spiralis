@@ -1,7 +1,7 @@
-/** ChordPanel.tsx — the chord currently sounding, or the Try next one pointed at, and how to finger it */
-import type { ChordInfo, HistoryItem, KeyInfo, Suggestion } from '../../types'
+/** ChordPanel.tsx — the chord currently sounding, or the one picked in the song, and how to finger it */
+import type { ChordInfo, HistoryItem, KeyInfo } from '../../types'
 import type { WalkNote } from '../../session/scaleWalk'
-import { Pending } from '../shared/Panel'
+import { Pending } from '../shared/Pending'
 import { ChordShapes } from './ChordShapes'
 import { chordMood } from './dial'
 
@@ -10,7 +10,6 @@ interface Props {
   notes: string[]
   keyInfo: KeyInfo | null // the chord's color says what it is to the key
   selected: HistoryItem | null
-  preview: Suggestion | null
   listening: boolean
   pending: boolean
   capo: number
@@ -19,9 +18,9 @@ interface Props {
   onHear: (notes: WalkNote[]) => void
 }
 
-export function ChordPanel({ live, notes, keyInfo, selected, preview, listening, pending, capo, frets, leftHanded, onHear }: Props) {
-  const chord = preview ?? selected ?? live
-  const title = preview ? 'Try next' : selected ? 'From your song' : 'Playing now'
+export function ChordPanel({ live, notes, keyInfo, selected, listening, pending, capo, frets, leftHanded, onHear }: Props) {
+  const chord = selected ?? live
+  const title = selected ? 'From your song' : 'Playing now'
   const mood = chord && keyInfo && (chordMood(chord, keyInfo) ?? 'borrowed')
 
   return (
@@ -30,7 +29,7 @@ export function ChordPanel({ live, notes, keyInfo, selected, preview, listening,
       {chord ? (
         <>
           <ChordShapes key={`${chord.root}${chord.suffix} ${capo}`} name={chord.name} root={chord.root} suffix={chord.suffix} capo={capo} frets={frets} leftHanded={leftHanded} onHear={onHear} />
-          {!selected && !preview && notes.length > 0 && <div className="now-notes"><h3>Notes</h3><p>{notes.join(' ')}</p></div>}
+          {!selected && notes.length > 0 && <div className="now-notes"><h3>Notes</h3><p>{notes.join(' ')}</p></div>}
         </>
       ) : pending && notes.length ? (
         <Pending fn="identify_chord" />
