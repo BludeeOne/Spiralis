@@ -15,6 +15,7 @@ import { useSession } from '../session/useSession'
 import type { PitchClass, ScaleResponse, Suggestion } from '../types'
 
 import { ChordPanel } from '../components/listen/ChordPanel'
+import { Dial } from '../components/listen/Dial'
 import { GuitarPicker } from '../components/listen/GuitarPicker'
 import { KeyPanel } from '../components/listen/KeyPanel'
 import { ListenButton } from '../components/listen/ListenButton'
@@ -149,6 +150,9 @@ export default function Listen() {
     }
   })
 
+  // from the dial or Try next, which have nowhere of their own to show an error
+  const addChord = (name: string) => { addChords(name).catch(report) }
+
   const removeChord = (i: number) => {
     setSelected(null)
     takeTurn(async () => {
@@ -188,6 +192,7 @@ export default function Listen() {
           {(mic.error || backendError) && <p className="alert" role="alert">{mic.error ?? backendError}</p>}
 
           <div className="board">
+            <Dial keyInfo={committed?.key ?? null} onAdd={addChord} />
             <KeyPanel keyInfo={committed?.key ?? null} pending={pending.has('estimate_key')} />
             {/* big name = last committed chord; small line under it = what's being heard right now */}
             <ChordPanel live={committed?.chord ?? null} notes={heard?.notes ?? []} listening={mic.listening}
@@ -196,7 +201,7 @@ export default function Listen() {
             <ProgressionPanel progression={committed?.progression ?? []} pending={pending.has('simple_numeral')} />
             <Tuner analyser={example.ringing ? null : mic.analyser} />
             <SuggestedPanel suggestions={suggestions} pending={pending.has('suggest_next')}
-              onAdd={(name) => addChords(name).catch(report)} onPreview={setPointedAt} />
+              onAdd={addChord} onPreview={setPointedAt} />
             {/* BPM now comes from strong-strum spacing in the browser; the backend's is always empty for short chunks */}
             <Timeline history={history} selected={selected} onSelect={setSelected}
               bpm={mic.bpm} onAdd={addChords} onRemove={removeChord} onClear={reset} />
