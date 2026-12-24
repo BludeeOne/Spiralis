@@ -31,12 +31,6 @@ export function scaleOptions(keyMode: string): [ScalePick, string][] {
   ]
 }
 
-/** the scales made for a key, for the buttons that pick one */
-export const fittingScales = (keyMode: string): [ScalePick, string][] => [
-  ['pentatonic', 'Pentatonic'],
-  ...(keyMode === 'minor' ? [['full', 'Minor'], HARMONIC] : [['full', 'Major']]) as [ScalePick, string][],
-]
-
 /** the option to show as picked: Aeolian is the full scale once the key turns minor, and so is harmonic minor once it turns major */
 export const shownPick = (pick: ScalePick, keyMode: string): ScalePick =>
   pick === homeMode(keyMode) || (pick === 'harmonic_minor' && keyMode !== 'minor') ? 'full' : pick

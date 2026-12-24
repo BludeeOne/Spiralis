@@ -21,7 +21,6 @@ import { Dial } from '../components/listen/Dial'
 import { GuitarPicker } from '../components/listen/GuitarPicker'
 import { KeyPanel } from '../components/listen/KeyPanel'
 import { ListenButton } from '../components/listen/ListenButton'
-import { ScalesPicker } from '../components/listen/ScalesPicker'
 import { Song } from '../components/listen/Song'
 import { StylePanel } from '../components/listen/StylePanel'
 import { TryNext } from '../components/listen/TryNext'
@@ -239,9 +238,6 @@ export default function Listen() {
       <section ref={guitarSpace} className={`guitar-space ${guitar}${simpleGuitar ? ' simple' : ''}${guitarSeen ? '' : ' still'}`} aria-label="Guitar">
         <img className="torn-edge" src="/listen/torn-edge.webp" alt="" />
         <div className="listen-inner">
-          <button type="button" className="simplify-button" onClick={() => setSimpleGuitar(!simpleGuitar)}>
-            {simpleGuitar ? 'Full guitar look' : 'Simplify guitar'}
-          </button>
           {committed?.key ? (
             <Fretboard data={scale} keyMode={committed.key.mode} keyPcs={keyPcs} pick={scalePick} onPick={setScalePick}
               showBorrowed={showBorrowed} onShowBorrowed={setShowBorrowed}
@@ -253,10 +249,8 @@ export default function Listen() {
               <p>Appears once a key is found</p>
             </div>
           )}
-          <div className="caption-row">
-            {committed?.key && <ScalesPicker keyMode={committed.key.mode} pick={scalePick} onPick={setScalePick} />}
-            <GuitarPicker guitar={guitar} onGuitar={pickGuitar} leftHanded={leftHanded} onLeftHanded={setLeftHanded} />
-          </div>
+          <GuitarPicker guitar={guitar} onGuitar={pickGuitar} simple={simpleGuitar} onSimple={setSimpleGuitar}
+            leftHanded={leftHanded} onLeftHanded={setLeftHanded} />
         </div>
       </section>
     </main>
