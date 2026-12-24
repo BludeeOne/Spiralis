@@ -1,10 +1,11 @@
-/** Dial.tsx — the map of keys and chords. The key's section is red, the current chord green; click a chord to add it to the song */
+/** Dial.tsx — the map of keys and chords. The key's section is red, the current chord green; click a chord to add it to the song.
+    The simplified dial is plain and still, with all of it in sight */
 
 import { useRef } from 'react'
 
 import { useOnScreen } from '../../session/useOnScreen'
 import type { HistoryItem, KeyInfo, Suggestion } from '../../types'
-import { chordId, dialChords, dialView, keyStep, point, RIM, RINGS } from './dial'
+import { chordId, dialChords, dialView, keyStep, point, RIM, RINGS, simplePlace } from './dial'
 import { DialName, starSpot } from './DialName'
 import { DialPath } from './DialPath'
 import { useDialTravel } from './useDialTravel'
@@ -36,13 +37,16 @@ interface Props {
   song: HistoryItem[]
   selected: number | null // null follows the last chord
   suggestions: Suggestion[]
+  simple: boolean
   onAdd: (name: string) => void
 }
 
-export function Dial({ keyInfo, song, selected, suggestions, onAdd }: Props) {
+export function Dial({ keyInfo, song, selected, suggestions, simple, onAdd }: Props) {
   const section = useRef<HTMLElement>(null)
   const seen = useOnScreen(section)
-  const place = useDialTravel(keyInfo && keyStep(keyInfo))
+  const step = keyInfo && keyStep(keyInfo)
+  const travel = useDialTravel(step, simple)
+  const place = simple ? simplePlace(step) : travel
   const { zoom, viewBox, shows } = dialView(place)
   const turn = keyInfo ? `rotate(${place.angle})` : undefined
 
@@ -57,7 +61,7 @@ export function Dial({ keyInfo, song, selected, suggestions, onAdd }: Props) {
     <section ref={section} className={seen ? 'dial' : 'dial still'} aria-label="Chords by key">
       <div className="dial-sky">
         <svg viewBox={viewBox}>
-          <image href="/listen/dial.webp" x={-RIM} y={-RIM} width={2 * RIM} height={2 * RIM} />
+          {!simple && <image href="/listen/dial.webp" x={-RIM} y={-RIM} width={2 * RIM} height={2 * RIM} />}
           <g className="dial-lines">
             <circle className="dial-rim" r={RIM - 1} />
             {[492, ...Object.values(RINGS)].map((r) => <circle key={r} r={r} />)}
@@ -66,35 +70,39 @@ export function Dial({ keyInfo, song, selected, suggestions, onAdd }: Props) {
           </g>
           {turn && (
             <g className="dial-section" transform={turn}>
-              <image href="/listen/key-section.webp" x={-RIM} y={-RIM} width={2 * RIM} height={2 * RIM} />
+              {!simple && <image href="/listen/key-section.webp" x={-RIM} y={-RIM} width={2 * RIM} height={2 * RIM} />}
               <path className="dial-section-lines" d={SECTION_LINES} />
-              <path d={SECTION} />
+              <path className="dial-section-edge" d={SECTION} />
             </g>
           )}
-          <defs>
-            {Object.entries(GLOWS).map(([name, stops]) => (
-              <radialGradient key={name} id={`glow-${name}`}>
-                {stops.map(([offset, color, opacity]) => <stop key={offset} offset={offset} stopColor={color} stopOpacity={opacity} />)}
-              </radialGradient>
-            ))}
-          </defs>
-          <g className="dial-glows">
-            {chords.map((c, i) => {
-              const role = roles[i]
-              if (c.id === 'dim' && !role) return null // it has no star to glow
-              const size = role === 'now' ? 150 : role === 'next' ? 104 : c.lit ? 60 : 30
-              const color = role === 'now' ? (c.id === 'dim' ? 'home' : 'now') : // softer behind a name with no star
-                c.lit ? c.mood ?? 'borrowed' : 'far'
-              return <circle key={c.id} className={role ?? undefined} {...starSpot(c)} r={size / zoom} fill={`url(#glow-${color})`} />
-            })}
-          </g>
+          {!simple && (
+            <>
+              <defs>
+                {Object.entries(GLOWS).map(([name, stops]) => (
+                  <radialGradient key={name} id={`glow-${name}`}>
+                    {stops.map(([offset, color, opacity]) => <stop key={offset} offset={offset} stopColor={color} stopOpacity={opacity} />)}
+                  </radialGradient>
+                ))}
+              </defs>
+              <g className="dial-glows">
+                {chords.map((c, i) => {
+                  const role = roles[i]
+                  if (c.id === 'dim' && !role) return null // it has no star to glow
+                  const size = role === 'now' ? 150 : role === 'next' ? 104 : c.lit ? 60 : 30
+                  const color = role === 'now' ? (c.id === 'dim' ? 'home' : 'now') : // softer behind a name with no star
+                    c.lit ? c.mood ?? 'borrowed' : 'far'
+                  return <circle key={c.id} className={role ?? undefined} {...starSpot(c)} r={size / zoom} fill={`url(#glow-${color})`} />
+                })}
+              </g>
+            </>
+          )}
           <DialPath spots={song.slice(-4).map((played) => chords.find((c) => c.id === idOf(played)))} gap={22 / zoom} />
           {chords.map((c, i) => (
-            <DialName key={c.id} chord={c} role={roles[i]} landing={landing} zoom={zoom} seen={shows(c)} onAdd={onAdd} />
+            <DialName key={c.id} chord={c} role={roles[i]} landing={landing} zoom={zoom} simple={simple} seen={shows(c)} onAdd={onAdd} />
           ))}
         </svg>
       </div>
-      {turn && (
+      {turn && !simple && (
         <svg className="dial-mini" viewBox="-52 -52 104 104" aria-hidden="true">
           <circle r="50" />
           <path d="M0 0L35.4 -35.4A50 50 0 0 1 35.4 35.4Z" transform={turn} />

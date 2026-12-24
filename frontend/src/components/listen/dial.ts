@@ -16,6 +16,7 @@ export const RINGS = { outer: 474, minors: 325, dims: 212, hub: 104 }
 const VIEW = { width: 780, height: 700 } // on a full-size screen, in px
 const CENTER = { x: 406, y: 328 }
 const NAME_SIZE = 54
+const SIMPLE_NAME_SIZE = 30
 
 export type Mood = 'home' | 'bright' | 'moody'
 type Quality = 'major' | 'minor'
@@ -24,6 +25,7 @@ type Quality = 'major' | 'minor'
 export interface DialPlace {
   angle: number
   lift: number
+  turn?: number // how far the dial itself is turned: only the simplified one is
 }
 
 export interface DialChord {
@@ -75,6 +77,9 @@ export function chordMood(chord: Pick<HistoryItem, 'root' | 'suffix'>, key: KeyI
   return moodAt(quality, Number(id.slice(5)), key)
 }
 
+/** The simplified dial is all in sight and never travels: it's turned, to have the key's section on the right. */
+export const simplePlace = (step: number | null): DialPlace => ({ angle: 0, lift: 1, turn: -stepAngle(step ?? 0) })
+
 /** The part of the dial in sight. */
 export function dialView({ angle, lift }: DialPlace) {
   const edge = [-45, -30, -15, 0, 15, 30, 45].flatMap((d) => [RINGS.hub, RINGS.outer].map((r) => point(r, angle + d)))
@@ -93,29 +98,31 @@ export function dialView({ angle, lift }: DialPlace) {
 }
 
 /** Every chord on the dial. Names keep their size on screen however far the view is zoomed. */
-export function dialChords(key: KeyInfo | null, { angle }: DialPlace, zoom: number): DialChord[] {
+export function dialChords(key: KeyInfo | null, { angle, turn }: DialPlace, zoom: number): DialChord[] {
   const home = key && keyStep(key)
+  const nameSize = (turn === undefined ? NAME_SIZE : SIMPLE_NAME_SIZE) / zoom
+  const wayTo = (step: number) => stepAngle(step) + (turn ?? 0)
 
   const ring = (quality: Quality, names: string[], radius: number) => names.map((usual, step): DialChord => {
     const minor = quality === 'minor'
     // the section can still be on its way to the key
-    const lit = home !== null && Math.abs(turnBetween(angle, stepAngle(step))) < 45
+    const lit = home !== null && Math.abs(turnBetween(angle, wayTo(step))) < 45
     const root = SPELLED[`${home} ${quality} ${step}`] ?? usual
     const scale = lit ? (minor ? .8 : 1) : (minor ? .54 : .62)
     const name = root + (minor ? 'm' : '')
 
     return {
-      id: `${quality}${step}`, add: name, label: name, ...point(radius, stepAngle(step)),
-      size: NAME_SIZE * scale / zoom, lit, mood: key && moodAt(quality, step, key),
+      id: `${quality}${step}`, add: name, label: name, ...point(radius, wayTo(step)),
+      size: nameSize * scale, lit, mood: key && moodAt(quality, step, key),
     }
   })
 
   const chords = [...ring('major', MAJORS, 398), ...ring('minor', MINORS, 268)]
   if (home !== null) {
-    const dim = DIMS[(Math.round((angle + 90) / 30) % 12 + 12) % 12] // of the key the section is over
+    const dim = DIMS[(Math.round((angle - (turn ?? 0) + 90) / 30) % 12 + 12) % 12] // of the key the section is over
     chords.push({
       id: 'dim', add: `${dim}dim`, label: `${dim}°`, ...point(158, angle),
-      size: NAME_SIZE * .72 / zoom, lit: true, mood: 'moody',
+      size: nameSize * .72, lit: true, mood: 'moody',
     })
   }
   return chords
