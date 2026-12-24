@@ -13,6 +13,7 @@ import { Burst } from './Burst'
 import { FretboardBar } from './FretboardBar'
 import { GuitarArt } from './GuitarArt'
 import { BRIDGE_X, EDGE_X, FRET_W, fretX, FULL, NUT_X, PLAIN, rowY, SHOWN, TUNING } from './neck'
+import { useNeckFollow } from './useNeckFollow'
 import { Shout } from './Shout'
 import { Strings } from './Strings'
 
@@ -74,6 +75,9 @@ export function Fretboard({
         [data, capo, neckFrets],
     )
 
+    const latest = example.played.at(-1)
+    const neckSpace = useNeckFollow(latest && walk.includes(latest) ? latest : undefined, capo, leftHanded)
+
     const pcAt = (string: number, fret: number) => (TUNING_PCS[string] + fret) % 12
 
     const intervals = data ? intervalsIn(data) : []
@@ -125,7 +129,7 @@ export function Fretboard({
                 maxCapo={GUITARS[guitar].maxCapo} capo={capo} onCapo={onCapo}
                 hasBorrowed={data?.pcs.some(isBorrowed) ?? false} showBorrowed={showBorrowed} onShowBorrowed={onShowBorrowed}
             />
-            <div className="neck-space">
+            <div ref={neckSpace} className="neck-space">
                 <svg viewBox={look.viewBox} className={`fretboard${leftHanded ? ' left-handed' : ''}`}>
                     <defs>
                         {/* from just past the nut to the bridge, sliding along with the neck */}
