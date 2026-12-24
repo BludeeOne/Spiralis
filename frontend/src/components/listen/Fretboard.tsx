@@ -1,18 +1,17 @@
-/* Fretboard.tsx - shows the user different fingerings of their scales*/
+/* Fretboard.tsx - shows the user different fingerings of their scales, with the controls above it */
 
  
 import { useEffect, useMemo } from 'react'
 
 import type { ScaleExample } from '../../audio/useScaleExample'
-import { Panel } from '../shared/Panel'
 import { GUITARS, type GuitarName } from '../../session/guitars'
 import { intervalsIn, type Interval } from '../../session/intervals'
-import { scaleOptions, shownPick, type ScalePick } from '../../session/scalePick'
+import type { ScalePick } from '../../session/scalePick'
 import { OPEN_STRINGS, scaleWalk } from '../../session/scaleWalk'
-import type { KeyInfo, PitchClass, ScaleResponse } from "../../types"
+import type { PitchClass, ScaleResponse } from "../../types"
 import { AcousticBody } from './AcousticBody'
 import { ElectricBody } from './ElectricBody'
-import { HighlightPicker } from './HighlightPicker'
+import { FretboardBar } from './FretboardBar'
 import { FRET_W, fretX, NUT_X, rowY, SHOWN, TUNING } from './neck'
 import { Strings } from './Strings'
 
@@ -29,7 +28,7 @@ const percent = (y: number) => `${(y / 600) * 100}%` // margins count in the pic
 
 interface Props {
     data: ScaleResponse | null // null when the scale could not be loaded
-    keyInfo: KeyInfo
+    keyMode: string
     keyPcs: PitchClass[]
     pick: ScalePick
     onPick: (pick: ScalePick) => void
@@ -38,17 +37,15 @@ interface Props {
     highlights: Interval[]
     onHighlights: (highlights: Interval[]) => void
     guitar: GuitarName
-    onGuitar: (guitar: GuitarName) => void
     capo: number // 0 is no capo
     onCapo: (capo: number) => void
     leftHanded: boolean
-    onLeftHanded: (leftHanded: boolean) => void
     example: ScaleExample
 }
 
 export function Fretboard({
-    data, keyInfo, keyPcs, pick, onPick, showBorrowed, onShowBorrowed, highlights, onHighlights,
-    guitar, onGuitar, capo, onCapo, leftHanded, onLeftHanded, example,
+    data, keyMode, keyPcs, pick, onPick, showBorrowed, onShowBorrowed, highlights, onHighlights,
+    guitar, capo, onCapo, leftHanded, example,
 }: Props) {
     // notes of the picked scale that the key doesn't have, like Eb in C Dorian
     const isBorrowed = (pc: PitchClass) => !keyPcs.includes(pc)
@@ -114,93 +111,15 @@ export function Fretboard({
     }
 
     return (
-        <Panel title="Fretboard" area="fretboard" >
-            <div className="fretboard-bar">
-                <div>
-                    Key
-                    <span
-                        className="fretboard-value"
-                        style={{ color: keyInfo.mode === 'major' ? 'var(--major)' : 'var(--minor)' }}
-                    >
-                        {keyInfo.name}
-                    </span>
-                </div>
-
-                <label>
-                    Scale
-                    <select
-                        className="fretboard-value"
-                        value={shownPick(pick, keyInfo.mode)}
-                        onChange={(e) => onPick(e.target.value as ScalePick)}
-                    >
-                        {scaleOptions(keyInfo.mode).map(([value, label]) => (
-                            <option key={value} value={value}>{label}</option>
-                        ))}
-                    </select>
-                </label>
-                <button type="button" className="fretboard-value fretboard-hear" onClick={example.playing ? stop : () => example.play(walk)} disabled={!data}>
-                    <svg viewBox="0 0 12 12" aria-hidden="true">
-                        <path d={example.playing ? 'M1,1h10v10h-10Z' : 'M2,0l10,6 -10,6Z'} />
-                    </svg>
-                    {example.playing ? 'Stop' : 'Hear it'}
-                </button>
-
-                <HighlightPicker
-                    highlights={highlights}
-                    available={intervals.map((i) => i.name)}
-                    onHighlights={onHighlights}
-                />
-
-                <label>
-                    Guitar
-                    <select
-                        className="fretboard-value"
-                        value={guitar}
-                        onChange={(e) => onGuitar(e.target.value as GuitarName)}
-                    >
-                        {Object.entries(GUITARS).map(([name, { label }]) => (
-                            <option key={name} value={name}>{label}</option>
-                        ))}
-                    </select>
-                </label>
-
-                <label>
-                    Capo
-                    <select
-                        className="fretboard-value"
-                        value={capo}
-                        onChange={(e) => onCapo(Number(e.target.value))}
-                    >
-                        <option value={0}>None</option>
-                        {Array.from({ length: GUITARS[guitar].maxCapo }, (_, i) => (
-                            <option key={i + 1} value={i + 1}>Fret {i + 1}</option>
-                        ))}
-                    </select>
-                </label>
-
-                <label className="fretboard-hand">
-                    Left-handed
-                    <input type="checkbox" checked={leftHanded} onChange={(e) => onLeftHanded(e.target.checked)} />
-                </label>
-
-                <ul className="fretboard-legend">
-                    <li><i style={{ background: 'var(--gold)' }} /> Root</li>
-                    <li><i style={{ background: 'var(--text)' }} /> In the key</li>
-                    {data?.pcs.some(isBorrowed) && (
-                        <li>
-                            <label>
-                                <input
-                                    type="checkbox"
-                                    checked={showBorrowed}
-                                    onChange={(e) => onShowBorrowed(e.target.checked)}
-                                />
-                                <i style={{ background: 'var(--coral)' }} /> Borrowed notes
-                            </label>
-                        </li>
-                    )}
-                </ul>
-            </div>
-            <div className="fretboard-view">
+        <>
+            <FretboardBar
+                keyMode={keyMode} pick={pick} onPick={onPick}
+                playing={example.playing} canPlay={data !== null} onHear={example.playing ? stop : () => example.play(walk)}
+                highlights={highlights} available={intervals.map((i) => i.name)} onHighlights={onHighlights}
+                maxCapo={GUITARS[guitar].maxCapo} capo={capo} onCapo={onCapo}
+                hasBorrowed={data?.pcs.some(isBorrowed) ?? false} showBorrowed={showBorrowed} onShowBorrowed={onShowBorrowed}
+            />
+            <div className="panel fretboard-view">
                 <svg viewBox={`0 ${TOP} 600 ${BOTTOM - TOP}`} className={`fretboard${leftHanded ? ' left-handed' : ''}`} style={view}>
                     <defs>
                         <clipPath id="neck-view">
@@ -270,7 +189,6 @@ export function Fretboard({
                     {TUNING.map((_, string) => note(string, capo, capo ? CAPO_X : NUT_X - 12))}
                 </svg>
             </div>
-        </Panel>
+        </>
     )
 }
-       

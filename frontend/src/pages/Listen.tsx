@@ -13,10 +13,11 @@ import { useSession } from '../session/useSession'
 import type { PitchClass, ScaleResponse, Suggestion } from '../types'
 
 import { ChordPanel } from '../components/listen/ChordPanel'
+import { GuitarPicker } from '../components/listen/GuitarPicker'
 import { KeyPanel } from '../components/listen/KeyPanel'
 import { ListenButton } from '../components/listen/ListenButton'
 import { ProgressionPanel } from '../components/listen/ProgressionsPanel'
-import { ScalesPanel } from '../components/listen/ScalesPanel'
+import { ScalesPicker } from '../components/listen/ScalesPicker'
 import { SuggestedPanel } from '../components/listen/SuggestedPanel'
 import { Timeline } from '../components/listen/Timeline'
 import { Tuner } from '../components/listen/Tuner'
@@ -200,14 +201,21 @@ export default function Listen() {
       <section className={`guitar-space ${guitar}`} aria-label="Guitar">
         <img className="torn-edge" src="/listen/torn-edge.webp" alt="" />
         <div className="listen-inner">
-          {committed?.key && (
-            <Fretboard data={scale} keyInfo={committed.key} keyPcs={keyPcs} pick={scalePick} onPick={setScalePick}
+          {committed?.key ? (
+            <Fretboard data={scale} keyMode={committed.key.mode} keyPcs={keyPcs} pick={scalePick} onPick={setScalePick}
               showBorrowed={showBorrowed} onShowBorrowed={setShowBorrowed}
               highlights={highlights} onHighlights={setHighlights}
-              guitar={guitar} onGuitar={pickGuitar} capo={capo} onCapo={setCapo}
-              leftHanded={leftHanded} onLeftHanded={setLeftHanded} example={example} />
+              guitar={guitar} capo={capo} onCapo={setCapo} leftHanded={leftHanded} example={example} />
+          ) : (
+            <div className="caption-box">
+              <h2>Fretboard</h2>
+              <p>Appears once a key is found</p>
+            </div>
           )}
-          <ScalesPanel scales={committed?.scales ?? []} pending={pending.has('fitting_scales')} />
+          <div className="caption-row">
+            {committed?.key && <ScalesPicker keyMode={committed.key.mode} pick={scalePick} onPick={setScalePick} />}
+            <GuitarPicker guitar={guitar} onGuitar={pickGuitar} leftHanded={leftHanded} onLeftHanded={setLeftHanded} />
+          </div>
         </div>
       </section>
     </main>

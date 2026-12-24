@@ -42,7 +42,7 @@ export function HighlightPicker({ highlights, available, onHighlights }: Props) 
       <button
         type="button"
         id="highlight-value"
-        className="fretboard-value"
+        className="ink-select"
         aria-labelledby="highlight-label highlight-value"
         aria-expanded={open}
         onClick={() => setOpen(!open)}
@@ -58,7 +58,7 @@ export function HighlightPicker({ highlights, available, onHighlights }: Props) 
                 checked={highlights.includes(name)}
                 disabled={!available.includes(name)}
                 onChange={() => toggle(name)}
-                style={{ accentColor: color }}
+               
               />
               <i style={{ background: color }} /> {name}
               {!available.includes(name) && <small>not in this scale</small>}
