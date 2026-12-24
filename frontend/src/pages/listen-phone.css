@@ -1,16 +1,51 @@
 /* listen-phone.css - on a phone the Listen page shows one part at a time: the star chart, the fretboard or the tuner */
-.phone-tabs { display: none; }
+.phone-tabs, .phone-settings, .listen-waves { display: none; }
 
 @media (max-width: 700px) {
   .listen { --tabs: 62px; display: flex; flex-direction: column; box-sizing: border-box; min-height: 100svh; padding-bottom: var(--tabs); }
   .listen[data-tab='chart'] :is(.guitar-space, .now-tuner),
-  .listen[data-tab='fretboard'] :is(.board, .simplify-button, .style-panel-anchor),
-  .listen[data-tab='tuner'] :is(.guitar-space, .simplify-button, .style-panel-anchor, .dial, .now-key, .now-chord, .song, .try-next) { display: none; }
+  .listen[data-tab='fretboard'] :is(.board, .style-panel-anchor),
+  .listen[data-tab='tuner'] :is(.guitar-space, .style-panel-anchor, .dial, .now-key, .now-chord, .song, .try-next) { display: none; }
 
   /* the part on show fills the window */
   .listen:not([data-tab='fretboard']) .theory-space, .guitar-space { flex: 1; }
   .listen[data-tab='fretboard'] .theory-space { padding-bottom: 0; }
   .listen[data-tab='tuner'] .now-tuner { border-top: 0; }
+
+  /* one row on top: the logo, the settings and the microphone */
+  .nav.nav-listen { padding-block: 5px; }
+  .nav-listen .nav-logo { font-size: 31px; }
+  .nav-listen .nav-links, .theory-space .simplify-button, .guitar-box .ink-checks { display: none; }
+  .theory-space .listen-inner { padding-top: 54px; }
+  .listen-tools { position: absolute; z-index: 1; top: 5px; right: var(--gutter); display: flex; flex-direction: row-reverse; align-items: center; gap: 8px; }
+  .listen-control { display: block; min-height: 0; margin: 0; padding: 0; }
+  /* still there for a screen reader */
+  .listen-status, .listen-button span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .listen-button, .listen-button.on { width: 42px; height: 42px; padding: 0; border: 0; border-radius: 21px; background: var(--gold); color: var(--ink); }
+  .listen-button.on { width: 74px; }
+  .listen-button svg { width: 23px; height: 23px; }
+  .listen-button.on .listen-icon { display: none; }
+  .listen-button.on .listen-waves { display: block; width: 52px; height: 26px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; }
+  .listen-waves path { transform-origin: 0 12px; transition: transform .12s linear; animation: wave-swell .9s ease-in-out infinite alternate; }
+  .listen-waves.paused path { animation-play-state: paused; }
+
+  .phone-settings { display: block; }
+  .settings-button { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: var(--muted); }
+  .settings-button svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+  .settings-sheet { width: 100%; max-width: none; margin: auto 0 0; padding: 0; border: 0; border-top: 2px solid #8d7fe0; border-radius: 20px 20px 0 0; background: var(--panel); color: var(--cream); }
+  .settings-sheet::backdrop { background: rgb(0 0 0 / .55); }
+  .settings-sheet > div { padding: 16px 22px 24px; }
+  .settings-sheet header { display: flex; align-items: center; justify-content: space-between; min-height: 48px; }
+  .settings-sheet h2 { margin: 0; font: 400 32px/1.2 var(--brush); }
+  .simple .settings-sheet h2 { font: 700 26px/1.2 var(--body); letter-spacing: -.02em; }
+  .settings-sheet header button { height: 44px; padding: 0; border: 0; background: none; color: var(--gold); font: 600 20px/1 var(--button); }
+  .settings-sheet :is(label, a) { display: flex; align-items: center; justify-content: space-between; height: 56px; border-top: 1px solid var(--line); color: var(--cream); font: 600 18px/1 var(--body); text-decoration: none; }
+  .settings-sheet a { color: var(--gold); }
+  .settings-sheet input { appearance: none; flex: none; width: 52px; height: 30px; margin: 0; border-radius: 15px; background: var(--line); }
+  .settings-sheet input::before { content: ''; display: block; width: 24px; height: 24px; margin: 3px; border-radius: 50%; background: var(--cream); transition: transform .15s; }
+  .settings-sheet input:checked { background: var(--gold); }
+  .settings-sheet input:checked::before { transform: translateX(22px); }
+  .settings-sheet :focus-visible { outline: 3px solid var(--cream); outline-offset: 3px; }
 
   .phone-tabs {
     position: fixed; z-index: 10; inset: auto 0 0; display: grid; grid-template-columns: repeat(3, 1fr);
@@ -24,3 +59,6 @@
   .phone-tabs a:focus-visible { outline: 3px solid var(--cream); outline-offset: -4px; }
   .phone-tabs svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 }
+
+@keyframes wave-swell { from { scale: 1 .55; } to { scale: 1 1.1; } }
+@media (prefers-reduced-motion: reduce) { .listen-waves path { animation: none; } }
