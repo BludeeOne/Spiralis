@@ -1,11 +1,7 @@
 /** DialName.tsx — one chord on the dial: a star with its name under it, and a button */
 
 import type { DialChord } from './dial'
-
-const star = (waist: number, turn = 0) => 'M' + Array.from({ length: 8 }, (_, i) => {
-  const a = i * Math.PI / 4 + turn, r = i % 2 ? waist : 1
-  return `${(r * Math.sin(a)).toFixed(3)} ${(-r * Math.cos(a)).toFixed(3)}`
-}).join('L') + 'Z'
+import { star } from './star'
 
 const STAR = star(.16)
 const FLASH = star(.12)
@@ -32,7 +28,7 @@ export function DialName({ chord, role, landing, zoom, seen, onAdd }: Props) {
   const nameSize = now ? size * 1.7 : size
 
   return (
-    <g className={`dial-chord ${lit ? mood ?? 'borrowed' : 'far'} ${role ?? ''}`} transform={`translate(${cx.toFixed(1)} ${cy.toFixed(1)})`}
+    <g className={`dial-chord mood-${lit ? mood ?? 'borrowed' : 'far'} ${role ?? ''}`} transform={`translate(${cx.toFixed(1)} ${cy.toFixed(1)})`}
       role="button" tabIndex={seen ? 0 : -1} aria-label={`Add ${add}`} aria-current={now || undefined} onClick={() => onAdd(add)}
       onKeyDown={(e) => {
         if (e.key !== 'Enter' && e.key !== ' ') return

@@ -1,12 +1,14 @@
 /** ChordPanel.tsx — the chord currently sounding, or the Try next one pointed at, and how to finger it */
-import type { ChordInfo, HistoryItem, Suggestion } from '../../types'
+import type { ChordInfo, HistoryItem, KeyInfo, Suggestion } from '../../types'
 import type { WalkNote } from '../../session/scaleWalk'
-import { Panel, Pending } from '../shared/Panel'
+import { Pending } from '../shared/Panel'
 import { ChordShapes } from './ChordShapes'
+import { chordMood } from './dial'
 
 interface Props {
   live: ChordInfo | null
   notes: string[]
+  keyInfo: KeyInfo | null // the chord's color says what it is to the key
   selected: HistoryItem | null
   preview: Suggestion | null
   listening: boolean
@@ -17,14 +19,19 @@ interface Props {
   onHear: (notes: WalkNote[]) => void
 }
 
-export function ChordPanel({ live, notes, selected, preview, listening, pending, capo, frets, leftHanded, onHear }: Props) {
+export function ChordPanel({ live, notes, keyInfo, selected, preview, listening, pending, capo, frets, leftHanded, onHear }: Props) {
   const chord = preview ?? selected ?? live
+  const title = preview ? 'Try next' : selected ? 'From your song' : 'Playing now'
+  const mood = chord && keyInfo && (chordMood(chord, keyInfo) ?? 'borrowed')
+
   return (
-    <Panel title={preview ? 'Try next' : selected ? 'Chord from history' : 'Note / chord'} area="chord" className="chord-panel">
+    <section className={`now-chord ${mood ? `mood-${mood}` : ''}`} aria-label={title}>
+      <h2>{title}</h2>
       {chord ? (
-        <div className="chord-now">
+        <>
           <ChordShapes key={`${chord.root}${chord.suffix} ${capo}`} name={chord.name} root={chord.root} suffix={chord.suffix} capo={capo} frets={frets} leftHanded={leftHanded} onHear={onHear} />
-        </div>
+          {!selected && !preview && notes.length > 0 && <div className="now-notes"><h3>Notes</h3><p>{notes.join(' ')}</p></div>}
+        </>
       ) : pending && notes.length ? (
         <Pending fn="identify_chord" />
       ) : notes.length ? (
@@ -34,8 +41,6 @@ export function ChordPanel({ live, notes, selected, preview, listening, pending,
       ) : (
         <p className="empty">{listening ? 'Listening…' : 'Start listening and strum, or type a chord'}</p>
       )}
-      {/* hidden, not gone, during a preview: the page below must not move */}
-      {!selected && chord && notes.length > 0 && <p className="notes" style={{ visibility: preview ? 'hidden' : undefined }}>{notes.join('  ')}</p>}
-    </Panel>
+    </section>
   )
 }

@@ -201,13 +201,15 @@ export default function Listen() {
 
           <div className="board">
             <Dial keyInfo={committed?.key ?? null} song={history} selected={selected} suggestions={suggestions} onAdd={addChord} />
-            <KeyPanel keyInfo={committed?.key ?? null} pending={pending.has('estimate_key')} />
-            {/* big name = last committed chord; small line under it = what's being heard right now */}
-            <ChordPanel live={committed?.chord ?? null} notes={heard?.notes ?? []} listening={mic.listening}
-              selected={selected !== null ? history[selected] ?? null : null} pending={pending.has('identify_chord')}
-              preview={preview} capo={capo} frets={GUITARS[guitar].frets} leftHanded={leftHanded} onHear={example.strum} />
+            <div className="now-playing">
+              <KeyPanel keyInfo={committed?.key ?? null} pending={pending.has('estimate_key')} />
+              {/* big name = last committed chord; the notes beside it = what's being heard right now */}
+              <ChordPanel live={committed?.chord ?? null} notes={heard?.notes ?? []} keyInfo={committed?.key ?? null} listening={mic.listening}
+                selected={selected !== null ? history[selected] ?? null : null} pending={pending.has('identify_chord')}
+                preview={preview} capo={capo} frets={GUITARS[guitar].frets} leftHanded={leftHanded} onHear={example.strum} />
+              <Tuner analyser={example.ringing ? null : mic.analyser} />
+            </div>
             <ProgressionPanel progression={committed?.progression ?? []} pending={pending.has('simple_numeral')} />
-            <Tuner analyser={example.ringing ? null : mic.analyser} />
             <SuggestedPanel suggestions={suggestions} pending={pending.has('suggest_next')} style={style} onStyle={changeStyle}
               onAdd={addChord} onPreview={setPointedAt} />
             {/* BPM now comes from strong-strum spacing in the browser; the backend's is always empty for short chunks */}
