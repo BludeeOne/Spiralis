@@ -53,8 +53,8 @@ export function AcousticBody() {
       <g transform={`rotate(-2 ${HOLE.cx} ${HOLE.cy})`}>
         <rect x={13} y={58} width={118} height={44} rx={1.5} fill="#cdbf9f" />
         <rect x={16} y={61} width={112} height={38} fill="none" stroke="#6b5637" strokeWidth={0.7} />
+        <text className="guitar-label" x={HOLE.cx} y={86}>Mom’s Ovation</text>
       </g>
-      <text className="guitar-label" x={HOLE.cx} y={85}>Mom’s Ovation</text>
     </g>
   )
 }
