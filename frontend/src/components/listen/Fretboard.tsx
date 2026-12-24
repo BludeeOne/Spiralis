@@ -7,7 +7,7 @@ import type { ScaleExample } from '../../audio/useScaleExample'
 import { GUITARS, type GuitarName } from '../../session/guitars'
 import { intervalsIn, type Interval } from '../../session/intervals'
 import type { ScalePick } from '../../session/scalePick'
-import { OPEN_STRINGS, scaleWalk } from '../../session/scaleWalk'
+import { OPEN_STRINGS, scaleWalk, type WalkNote } from '../../session/scaleWalk'
 import { usePhone } from '../../session/usePhone'
 import type { PitchClass, ScaleResponse } from "../../types"
 import { Burst } from './Burst'
@@ -46,12 +46,13 @@ interface Props {
     leftHanded: boolean
     simple: boolean // the simplified look: no guitar drawn around the neck
     example: ScaleExample
+    picked: WalkNote | null // the single note the mic hears, on a phone
     children?: ReactNode // more controls for the bar
 }
 
 export function Fretboard({
     data, keyMode, keyPcs, pick, onPick, showBorrowed, onShowBorrowed, highlights, onHighlights,
-    guitar, capo, onCapo, leftHanded, simple, example, children,
+    guitar, capo, onCapo, leftHanded, simple, example, picked, children,
 }: Props) {
     // notes of the picked scale that the key doesn't have, like Eb in C Dorian
     const isBorrowed = (pc: PitchClass) => !keyPcs.includes(pc)
@@ -81,7 +82,7 @@ export function Fretboard({
     )
 
     const latest = example.played.at(-1)
-    const neckSpace = useNeckFollow(latest && walk.includes(latest) ? latest : undefined, capo, leftHanded)
+    const neckSpace = useNeckFollow(latest && walk.includes(latest) ? latest : picked ?? undefined, capo, leftHanded)
 
     const pcAt = (string: number, fret: number) => (TUNING_PCS[string] + fret) % 12
 
@@ -194,6 +195,12 @@ export function Fretboard({
                         )}
                         {/* the open strings, by the nut or on the capo */}
                         {TUNING.map((_, string) => note(string, capo, openX))}
+                        {picked && (
+                            <g transform={`translate(${picked.fret === capo ? openX : cxHelper(picked.fret - capo)} ${y(picked.string)}) scale(${picked.fret === capo ? look.openDots : look.dots})`}>
+                                <circle r={11.4} fill={INK} />
+                                <circle r={9.6} fill="var(--picked)" stroke="#fff6e2" strokeWidth={1.8} />
+                            </g>
+                        )}
                     </g>
                 </svg>
                 {!simple && <Shout guitar={guitar} hidden={capo > 0} leftHanded={leftHanded} />}

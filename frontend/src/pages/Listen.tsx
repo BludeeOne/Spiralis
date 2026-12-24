@@ -7,6 +7,7 @@ import { useLocation } from 'react-router-dom'
 
 import { addTyped, analyze, getScale } from '../api'
 import { useMic, type ChunkInfo } from '../audio/useMic'
+import { usePicked } from '../audio/usePicked'
 import { useScaleExample } from '../audio/useScaleExample'
 import { GUITARS } from '../session/guitars'
 import { scaleName } from '../session/scalePick'
@@ -188,6 +189,7 @@ export default function Listen() {
 
   const phone = usePhone()
   const tab = phoneTab(useLocation().hash)
+  const picked = usePicked(phone && tab === 'fretboard' && !example.ringing ? mic.analyser : null, capo, GUITARS[guitar].frets)
   const guitarSpace = useRef<HTMLElement>(null)
   const guitarSeen = useOnScreen(guitarSpace)
   const [simpleTheory, setSimpleTheory] = useSaved('simple-theory')
@@ -259,7 +261,7 @@ export default function Listen() {
             <Fretboard data={scale} keyMode={committed.key.mode} keyPcs={keyPcs} pick={scalePick} onPick={setScalePick}
               showBorrowed={showBorrowed} onShowBorrowed={setShowBorrowed}
               highlights={highlights} onHighlights={setHighlights}
-              guitar={guitar} capo={capo} onCapo={setCapo} leftHanded={leftHanded} simple={simpleGuitar} example={example}>
+              guitar={guitar} capo={capo} onCapo={setCapo} leftHanded={leftHanded} simple={simpleGuitar} example={example} picked={picked}>
               {phone && guitarPicker}
             </Fretboard>
           ) : (
