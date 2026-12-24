@@ -193,6 +193,12 @@ def progression_name(numerals: list[str]) -> tuple[str, str] | None:
     return None
 
 
+def song_name(song: list[tuple[int, str]], tonic: int, mode: str) -> tuple[str, str] | None:
+    """Return the name and mood of the progression a song's last chords make"""
+    #a chord outside the key has no numeral, so no named progression runs through it
+    return progression_name([simple_numeral(root, suffix, tonic, mode) or "" for root, suffix in song])
+
+
 def detect_key(chord_sets: list[list[int]]) -> tuple[int, str] | None:
     """Find the key that best matches a chord progression"""
     played = [set(chord) for chord in chord_sets if chord]
@@ -239,8 +245,9 @@ def detect_key(chord_sets: list[list[int]]) -> tuple[int, str] | None:
 
         # A V -> I ending is a clue in both major and minor keys. It must stay a
         # small one: C -> F inside C major looks just like V -> I in F. And a
-        # minor chord is no V, so Am -> Dm doesn't count
-        if len(played) >= 2:
+        # minor chord is no V, so Am -> Dm doesn't count. Two chords alone aren't
+        # an ending yet: C -> F at the start is more often I -> IV
+        if len(played) >= 3:
             previous = identify(list(played[-2]))
 
             if previous:

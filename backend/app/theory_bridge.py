@@ -11,7 +11,7 @@ Graceful degradation
   or something straight up failed
 """
 from app.schemas import TheoryResult
-from theory import chords, circle_of_fifths, fingerings, notes, progressions, scales
+from theory import chords, circle_of_fifths, fingerings, notes, progressions, scales, styles
 
 
 def _flats(key):
@@ -117,16 +117,32 @@ def simple_numeral(chord, key):
     return progressions.simple_numeral(root, suffix, key["tonic"], key["mode"])
 
 
-def suggest_next(chord, key):
-    """return likely next chords for the current chord"""
+def progression_name(history, key):
+    """name and mood of the progression the last chords make, or None"""
+    song = [_root_suffix(chord) for chord in history]
+
+    if any(root is None for root, _ in song):
+        return None
+
+    found = progressions.song_name(song, key["tonic"], key["mode"])
+    return {"name": found[0], "mood": found[1]} if found else None
+
+
+def suggest_next(chord, key, history=(), style=None):
+    """return likely next chords for the current chord, from a style's progressions if one is picked"""
     if not chord:
         return []
 
-    suggestions = progressions.suggest_next(
-        chord["root"],
-        key["tonic"],
-        key["mode"],
-    )
+    suggestions = []
+
+    if style:
+        song = [_root_suffix(played) for played in history]
+        song = [played for played in song if played[0] is not None]
+        suggestions = styles.suggest_in_style(song, style, key["tonic"], key["mode"])
+
+    #no style, or nothing in it follows this chord
+    if not suggestions:
+        suggestions = progressions.suggest_next(chord["root"], key["tonic"], key["mode"])
 
     return [
         {

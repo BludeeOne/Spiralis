@@ -66,3 +66,4 @@ class TypedChords(BaseModel):
     #incase theyd rather just write intheir song without having to play it
     text: str = Field(max_length=2000)   # e.g. "C G7 Am F"
     history: list[HistoryItem] = Field(default_factory=list)   # the chords so far
+    style: str | None = None              # "pop", or None for any style

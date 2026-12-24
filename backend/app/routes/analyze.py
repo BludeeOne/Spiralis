@@ -71,6 +71,7 @@ from app import theory_bridge
 from theory import chords, scales
 from app.audio.detection import active_pitch_classes, extract_features
 from app.schemas import TypedChords
+from theory.styles import STYLES
 from theory.typed import read_chords
 
 router = APIRouter(prefix="/api")
@@ -81,6 +82,7 @@ BRIDGE = [
     "estimate_key",
     "roman_numeral",
     "simple_numeral",
+    "progression_name",
     "suggest_next",
     "fitting_scales",
     "spell",
@@ -127,6 +129,11 @@ def _parse_history(raw: str) -> list[dict]:
     return hist[-MAX_HISTORY:]
 
 
+def _check_style(style: str | None) -> None:
+    if style is not None and style not in STYLES:
+        raise HTTPException(422, f"Invalid style: {style}")
+
+
 def _key_response(key):
     """Frontend key format. The bridge already spells name and relative"""
     if not key:
@@ -145,7 +152,8 @@ def _scale_names(scales):
 
 
 @router.post("/analyze")
-def analyze(audio: UploadFile = File(...), history: str = Form("[]")):
+def analyze(audio: UploadFile = File(...), history: str = Form("[]"), style: str | None = Form(None)):
+    _check_style(style)
     hist = _parse_history(history)
 
     data = audio.file.read()
@@ -217,12 +225,14 @@ def analyze(audio: UploadFile = File(...), history: str = Form("[]")):
                     },
                 ][-MAX_HISTORY:]
 
-    return _response(hist, chord, pcs, feats["bpm"] or None, pending)
+    return _response(hist, chord, pcs, feats["bpm"] or None, pending, style)
 
 
 @router.post("/chords")
 def typed_chords(body: TypedChords):
     """add typed chords to the history. Empty text just works the history out again"""
+    _check_style(body.style)
+
     try:
         typed = read_chords(body.text)
     except ValueError as e:
@@ -237,12 +247,12 @@ def typed_chords(body: TypedChords):
     pcs = sorted(chord["pcs"], key=lambda p: (p - chord["root"]) % 12) if chord else []
 
     return {
-        **_response(hist, chord, pcs, None, []),
+        **_response(hist, chord, pcs, None, [], body.style),
         "simplified": [{"typed": c["typed"], "name": c["name"]} for c in typed if c["simplified"]],
     }
 
 
-def _response(hist, chord, pcs, bpm, pending):
+def _response(hist, chord, pcs, bpm, pending, style):
     """The theory side of the response: everything that follows from the chords so far"""
     key = (
         _call(
@@ -283,8 +293,10 @@ def _response(hist, chord, pcs, bpm, pending):
     ]
 
     suggestions = (
-        _call("suggest_next", pending, chord, key) or []
+        _call("suggest_next", pending, chord, key, hist, style) or []
     ) if chord and key else []
+
+    progression_name = _call("progression_name", pending, hist, key) if key else None
 
     scales = (
         _call("fitting_scales", pending, key) or []
@@ -303,6 +315,7 @@ def _response(hist, chord, pcs, bpm, pending):
         "key": _key_response(key),
         "history": hist,
         "progression": progression,
+        "progression_name": progression_name,
         "suggestions": suggestions,
         "scales": _scale_names(scales),
         "bpm": bpm,
