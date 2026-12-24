@@ -26,7 +26,14 @@ interface NeckLook {
   top: number
   height: number
   viewBox: string
+  // how much bigger than usual these are drawn
+  dots: number
+  openDots: number
+  strings: number
 }
-export const FULL: NeckLook = { gap: 24, top: NECK_TOP, height: NECK_H, viewBox: VIEW_BOX }
+export const FULL: NeckLook = { gap: 24, top: NECK_TOP, height: NECK_H, viewBox: VIEW_BOX, dots: 1, openDots: 1, strings: 1 }
 // the simplified look: only the fretboard, with more room between the strings
-export const PLAIN: NeckLook = { gap: 33.8, top: -6, height: 172, viewBox: '-20 -29 790 219' }
+export const PLAIN: NeckLook = { gap: 33.8, top: -6, height: 172, viewBox: '-20 -29 790 219', dots: 1, openDots: 1, strings: 1 }
+// on a phone the neck has a page to itself: strings far enough apart for a finger, and the notes to match
+export const PHONE: NeckLook = { gap: 56, top: -84, height: 328, viewBox: '-26 -222 786 604', dots: 1.95, openDots: 1.55, strings: 1.8 }
+export const PHONE_PLAIN: NeckLook = { ...PHONE, viewBox: '-26 -100 786 370' }

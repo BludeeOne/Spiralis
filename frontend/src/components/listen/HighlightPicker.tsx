@@ -1,17 +1,20 @@
 /** HighlightPicker.tsx — dropdown of checkboxes for the intervals lit up on the fretboard */
-import { useRef, useState } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 
 import { INTERVALS, type Interval } from '../../session/intervals'
 import { useDismiss } from '../../session/useDismiss'
+import { usePhone } from '../../session/usePhone'
 
 interface Props {
   highlights: Interval[]
   available: Interval[] // the ones the shown scale has
   onHighlights: (highlights: Interval[]) => void
+  children?: ReactNode // shown at the end of the menu
 }
 
-export function HighlightPicker({ highlights, available, onHighlights }: Props) {
+export function HighlightPicker({ highlights, available, onHighlights, children }: Props) {
   const [open, setOpen] = useState(false)
+  const phone = usePhone() // no room for a label beside the button, so it says it itself
   const picker = useRef<HTMLDivElement>(null)
 
   useDismiss(open, () => setOpen(false), picker)
@@ -33,7 +36,7 @@ export function HighlightPicker({ highlights, available, onHighlights }: Props) 
         aria-expanded={open}
         onClick={() => setOpen(!open)}
       >
-        {shown.join(', ') || 'None'}
+        {shown.join(', ') || (phone ? 'Highlight' : 'None')}
       </button>
       {open && (
         <div className="highlight-menu" role="group" aria-labelledby="highlight-label">
@@ -50,6 +53,7 @@ export function HighlightPicker({ highlights, available, onHighlights }: Props) 
               {!available.includes(name) && <small>not in this scale</small>}
             </label>
           ))}
+          {children}
         </div>
       )}
     </div>

@@ -34,10 +34,11 @@ const SPEED_LINES: [string, boolean, number, number][] = [
   ['M0 724 L539 722 L0 729Z', false, 2.95, -2.39],
 ]
 
-export function Burst() {
+/** stretch makes it taller, for a taller neck; its dots stay round */
+export function Burst({ stretch = 1 }: { stretch?: number }) {
   return (
     <g transform={DESIGN_TO_NECK} aria-hidden="true">
-      <pattern id="burst-dots" width={12} height={12} patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <pattern id="burst-dots" width={12} height={12} patternUnits="userSpaceOnUse" patternTransform={`scale(1 ${1 / stretch}) rotate(45)`}>
         <circle cx={6} cy={6} r={2.9} fill="#ee7d22" />
       </pattern>
       {SPEED_LINES.map(([d, cream, seconds, delay]) => (
