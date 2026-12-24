@@ -10,6 +10,7 @@ from theory.fingerings import (
     OPEN_SHAPES,
     STANDARD_TUNING,
     STRING_HEIGHTS,
+    THIRD_IN_BASS,
     chord_shapes,
     neck_positions,
     scale_positions,
@@ -77,7 +78,7 @@ def test_f_goes_up_the_neck():
 
 
 def test_every_chord_type_has_shapes():
-    assert set(MOVABLE_SHAPES) == set(OPEN_SHAPES) == set(CHORD_TYPES)
+    assert set(MOVABLE_SHAPES) == set(LIGHT_SHAPES) == set(OPEN_SHAPES) == set(CHORD_TYPES)
 
 
 @pytest.mark.parametrize("root, suffix", EVERY_CHORD)
@@ -102,11 +103,13 @@ def test_shapes_have_the_right_notes():
 
         #the lowest note names the chord, so C with a low E is C/E
         lowest = (STANDARD_TUNING[strings[0]] + frets[strings[0]]) % 12
-        assert lowest == root or suffix in LIGHT_SHAPES, chord
+        if lowest != root and suffix not in ("aug", "dim7"):
+            #and it must not be the usual name of another chord, the way Dm7/F is F6.
+            #In the two evenly spaced chords every note could be the root
+            assert all(notes != build(lowest, other) for other in CHORD_TYPES), chord
 
 
-@pytest.mark.parametrize("suffix", LIGHT_SHAPES)
-@pytest.mark.parametrize("root", range(12))
+@pytest.mark.parametrize("root, suffix", EVERY_CHORD)
 def test_every_shape_has_its_own_sound(root, suffix):
     heights = []
     for frets in frets_of(root, suffix):
@@ -116,8 +119,9 @@ def test_every_shape_has_its_own_sound(root, suffix):
     for (low, high), (other_low, other_high) in combinations(heights, 2):
         assert abs(low - other_low) >= CLEARLY_HIGHER or abs(high - other_high) >= CLEARLY_HIGHER
 
-    #one of them is played with the third in the bass
-    assert (root + CHORD_TYPES[suffix][1] - STANDARD_TUNING[0]) % 12 in {low % 12 for low, _ in heights}
+    if suffix in THIRD_IN_BASS:
+        third = min(i for i in CHORD_TYPES[suffix] if i in (3, 4))
+        assert (root + third - STANDARD_TUNING[0]) % 12 in {low % 12 for low, _ in heights}
 
 
 def test_shapes_can_be_strummed_and_reached():
