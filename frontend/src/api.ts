@@ -2,6 +2,7 @@
  * api.ts — POSTs each WAV chunk to /api/analyze and returns the typed
  * AnalyzeResponse. The Vite dev server proxies /api to FastAPI on :8000.
  */
+import type { Style } from './session/styles'
 import type { AnalyzeResponse, ChordShape, HistoryItem, ScaleResponse, TypedResponse } from './types'
 
 //turns a FastAPI error into a sentence, for login and typed chords
@@ -25,21 +26,22 @@ function getErrorMessage(detail: unknown): string {
 }
 
 
-export async function analyze(wav: Blob, history: HistoryItem[]): Promise<AnalyzeResponse> {
+export async function analyze(wav: Blob, history: HistoryItem[], style: Style | null): Promise<AnalyzeResponse> {
   const body = new FormData()
   body.append('audio', wav, 'chunk.wav')
   body.append('history', JSON.stringify(history.slice(-32)))
+  if (style) body.append('style', style)
   const res = await fetch('/api/analyze', { method: 'POST', body })
   if (!res.ok) throw new Error(`The backend returned ${res.status}. Check the uvicorn terminal for the traceback.`)
   return res.json()
 }
 
 /** Adds typed chords to the history. The error says which chord can't be read. */
-export async function addTyped(text: string, history: HistoryItem[]): Promise<TypedResponse> {
+export async function addTyped(text: string, history: HistoryItem[], style: Style | null): Promise<TypedResponse> {
   const res = await fetch('/api/chords', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ text, history }),
+    body: JSON.stringify({ text, history, style }),
   })
   if (res.status === 422) throw new Error(getErrorMessage((await res.json()).detail))
   if (!res.ok) throw new Error(`The backend returned ${res.status}. Check the uvicorn terminal for the traceback.`)

@@ -1,18 +1,26 @@
-/** SuggestedPanel.tsx — next-chord suggestions from progressions.py. Point at one to see its fingerings, click to add it */
+/** SuggestedPanel.tsx — next-chord suggestions, from the key or a picked style. Point at one to see its fingerings, click to add it */
 
+import { STYLES, type Style } from '../../session/styles'
 import type { Suggestion } from '../../types'
 import { Panel, Pending } from '../shared/Panel'
 
 interface Props {
   suggestions: Suggestion[]
   pending: boolean
+  style: Style | null // null is any style
+  onStyle: (style: Style | null) => void
   onAdd: (name: string) => void
   onPreview: (chord: Suggestion | null) => void
 }
 
-export function SuggestedPanel({ suggestions, pending, onAdd, onPreview }: Props) {
+export function SuggestedPanel({ suggestions, pending, style, onStyle, onAdd, onPreview }: Props) {
   return (
     <Panel title="Try next" area="suggest">
+      <select className="style-picker" aria-label="Style" value={style ?? ''}
+        onChange={(e) => onStyle((e.target.value || null) as Style | null)}>
+        <option value="">Any style</option>
+        {STYLES.map(([name, label]) => <option key={name} value={name}>{label}</option>)}
+      </select>
       {suggestions.length ? (
         <ul className="suggestions">
           {/* keyed by row: after a click the next list lands under a pointer that hasn't moved, which
