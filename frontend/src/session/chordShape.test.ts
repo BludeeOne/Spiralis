@@ -1,0 +1,27 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+
+import type { ChordShape } from '../types'
+import { barres, fitsNeck, topFret } from './chordShape.ts'
+
+const openC: ChordShape = { frets: [null, 3, 2, 0, 1, 0], fingers: [0, 3, 2, 0, 1, 0] }
+const barreF: ChordShape = { frets: [1, 3, 3, 2, 1, 1], fingers: [1, 3, 4, 2, 1, 1] }
+const highF: ChordShape = { frets: [null, 8, 10, 10, 10, 8], fingers: [0, 1, 2, 3, 4, 1] }
+const sixth: ChordShape = { frets: [null, 1, 3, 3, 3, 3], fingers: [0, 1, 3, 3, 3, 3] }
+
+test('a low shape starts at the nut, a high one at its lowest fret', () => {
+  assert.equal(topFret(openC), 1)
+  assert.equal(topFret(barreF), 1)
+  assert.equal(topFret(highF), 8)
+})
+
+test('finds the strings under one finger', () => {
+  assert.deepEqual(barres(openC), [])
+  assert.deepEqual(barres(barreF), [{ fret: 1, from: 0, to: 5 }])
+  assert.deepEqual(barres(sixth), [{ fret: 3, from: 2, to: 5 }])
+})
+
+test('a shape needs enough neck above the capo', () => {
+  assert.equal(fitsNeck(highF, 10), true)
+  assert.equal(fitsNeck(highF, 9), false)
+})

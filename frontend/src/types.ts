@@ -14,7 +14,14 @@ export interface HistoryItem {
 export interface ChordInfo {
   name: string
   root: PitchClass
+  suffix: string
   pcs: PitchClass[]
+}
+
+// one way to finger a chord, low E string first
+export interface ChordShape {
+  frets: (number | null)[] // null is a string that isn't played
+  fingers: number[] // 1 index to 4 pinky, 0 for none
 }
 
 export interface StringPositions {
