@@ -200,7 +200,7 @@ export default function Listen() {
           {(mic.error || backendError) && <p className="alert" role="alert">{mic.error ?? backendError}</p>}
 
           <div className="board">
-            <Dial keyInfo={committed?.key ?? null} onAdd={addChord} />
+            <Dial keyInfo={committed?.key ?? null} song={history} selected={selected} suggestions={suggestions} onAdd={addChord} />
             <KeyPanel keyInfo={committed?.key ?? null} pending={pending.has('estimate_key')} />
             {/* big name = last committed chord; small line under it = what's being heard right now */}
             <ChordPanel live={committed?.chord ?? null} notes={heard?.notes ?? []} listening={mic.listening}

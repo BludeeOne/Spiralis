@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { dialChords, dialView, keyStep } from './dial.ts'
+import { chordId, dialChords, dialView, keyStep, stepAngle, turnBetween } from './dial.ts'
 
 const key = (tonic: number, mode: string) => ({ name: '', relative: null, tonic, mode })
-const inKey = (tonic: number, mode: string) => dialChords(key(tonic, mode), 1).filter((c) => c.mood)
+const at = (tonic: number, mode: string) => ({ angle: stepAngle(keyStep(key(tonic, mode))), lift: 0 })
+const inKey = (tonic: number, mode: string) => dialChords(key(tonic, mode), at(tonic, mode), 1).filter((c) => c.mood)
 const names = (tonic: number, mode: string) => inKey(tonic, mode).map((c) => c.add).sort()
 
 test('a key lights its own seven chords', () => {
@@ -27,10 +28,22 @@ test('F# major and Db major each spell the chords they share their own way', () 
 
 test('every chord of the key is in view, in every key', () => {
   for (let tonic = 0; tonic < 12; tonic++) {
-    const { zoom, shows } = dialView(keyStep(key(tonic, 'major')))
-    for (const c of dialChords(key(tonic, 'major'), zoom).filter((c) => c.mood)) {
+    const { zoom, shows } = dialView(at(tonic, 'major'))
+    for (const c of dialChords(key(tonic, 'major'), at(tonic, 'major'), zoom).filter((c) => c.mood)) {
       const whole = [-c.size, c.size].every((d) => shows({ x: c.x + d, y: c.y + d }))
       assert.ok(whole, `${c.add} with the key on ${tonic}`)
     }
   }
+})
+
+test('a played chord is found by its triad', () => {
+  const c = key(0, 'major')
+  const found = (root: number, suffix: string) => dialChords(c, at(0, 'major'), 1).find((d) => d.id === chordId({ root, suffix }, c))?.add
+  assert.deepEqual([found(7, '7'), found(0, 'maj7'), found(2, 'm7'), found(11, 'dim'), found(11, 'm7b5')], ['G', 'C', 'Dm', 'Bdim', 'Bdim'])
+  assert.equal(found(2, 'dim'), undefined)
+})
+
+test('the dial turns the short way', () => {
+  assert.equal(turnBetween(stepAngle(0), stepAngle(11)), -30)
+  assert.equal(turnBetween(stepAngle(11), stepAngle(1)), 60)
 })

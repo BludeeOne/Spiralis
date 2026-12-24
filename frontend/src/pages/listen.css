@@ -61,7 +61,7 @@ body:has(.listen) { background: #0b090c; }
   --beside: max(0px, (100vw - 1470px) / 2); /* what a wide window leaves beside the page */
   position: absolute; inset: -88px -20px -40px calc(-1 * var(--gutter) - var(--beside)); overflow: hidden;
   --fade-right: linear-gradient(90deg, #000 calc(100% - 130px), transparent);
-  --fade-ends: linear-gradient(rgb(0 0 0 / .1) 50px, #000 120px, #000 calc(100% - 130px), transparent); /* clear of the header, too */
+  --fade-ends: linear-gradient(rgb(0 0 0 / .1) 50px, #000 120px, #000 calc(100% - 90px), transparent); /* clear of the header, too */
   -webkit-mask: var(--fade-right), var(--fade-ends); -webkit-mask-composite: source-in;
   mask: var(--fade-right), var(--fade-ends); mask-composite: intersect;
 }
@@ -79,15 +79,36 @@ body:has(.listen) { background: #0b090c; }
 .dial-chord.home { color: #ffc94d; }
 .dial-chord.bright { color: #ffa18c; }
 .dial-chord.moody { color: #c9beff; }
+.dial-chord.borrowed { color: var(--cream); }
+.dial-chord.next.home { color: #ffd45e; }
+.dial-chord.next.bright { color: #ffb59c; }
+.dial-chord.next.moody { color: #d6ccff; }
+.dial-chord.now { color: #fff; }
 .dial-reach { fill: transparent; }
 .dial-star { fill: currentColor; }
 .dial-chord text {
   font-family: var(--display); font-weight: 600; text-anchor: middle; fill: #fff3dc;
   stroke: #3a0308; stroke-width: .093em; stroke-linejoin: round; paint-order: stroke;
 }
-.dial-chord.far text { fill: #a79dc4; stroke: none; }
+.dial-chord.far text { fill: #a79dc4; }
+.dial-chord.far:not(.now) text { stroke: none; }
+.dial-chord.now text, .dial-chord.now:hover text { fill: #5cf0a5; }
+.dial-chord.now text { animation: name-land .3s cubic-bezier(.2, .8, .3, 1); }
 .dial-chord:hover text, .dial-chord:focus-visible text { fill: var(--gold); }
 .dial-chord:focus-visible .dial-reach { stroke: var(--gold); stroke-width: 2; vector-effect: non-scaling-stroke; }
+
+.dial-glows { opacity: .91; pointer-events: none; }
+.dial-glows .next { animation: glow-breathe 1.5s ease-in-out infinite alternate; }
+.dial.still .dial-glows .next { animation-play-state: paused; }
+.dial-path { fill: none; stroke: var(--gold); stroke-width: 3; stroke-linecap: round; vector-effect: non-scaling-stroke; pointer-events: none; }
+.dial-flash { opacity: .91; fill: #ffe7ae; }
+.dial-flash path { animation: flash-land .26s cubic-bezier(.2, .8, .3, 1); }
+@keyframes glow-breathe { from { opacity: .84; } }
+@keyframes name-land { from { transform: scale(1.7); } }
+@keyframes flash-land { from { transform: scale(2.6) rotate(45deg); opacity: .2; } }
+@media (prefers-reduced-motion: reduce) {
+  .dial-glows .next, .dial-flash path, .dial-chord.now text, .dial-chord.now:hover text { animation: none; }
+}
 
 .dial-mini { position: absolute; left: calc(28px - var(--gutter)); bottom: 8px; width: 80px; }
 .dial-mini circle { fill: var(--black); stroke: #7d70d8; stroke-width: 2; }
