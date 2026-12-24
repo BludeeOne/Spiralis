@@ -1,10 +1,10 @@
 /** ChordShapes.tsx — a chord's name and the ways to finger it, one at a time, with arrows to the others. Click one to hear it */
-import { useEffect, useState, type CSSProperties } from 'react'
+import { useState, type CSSProperties } from 'react'
 
-import { getShapes } from '../../api'
-import { fitsNeck, slashBass } from '../../session/chordShape'
+import { slashBass } from '../../session/chordShape'
 import { strumNotes, type WalkNote } from '../../session/scaleWalk'
-import type { ChordShape, PitchClass } from '../../types'
+import { useShapes } from '../../session/useShapes'
+import type { PitchClass } from '../../types'
 import { ChordDiagram } from './ChordDiagram'
 
 interface Props {
@@ -19,19 +19,9 @@ interface Props {
 
 /** Give it a key made of the chord and the capo, so that a new chord starts at its first shape. */
 export function ChordShapes({ name, root, suffix, capo, frets, leftHanded, onHear }: Props) {
-  const [shapes, setShapes] = useState<ChordShape[]>([])
+  const fitting = useShapes(root, suffix, capo, frets)
   const [at, setAt] = useState(0)
 
-  useEffect(() => {
-    let stale = false
-    // the hand plays the chord that sounds this much lower without the capo
-    getShapes((root - capo + 24) % 12, suffix)
-      .then((found) => { if (!stale) setShapes(found) })
-      .catch(() => {}) // no diagram; the page says so itself when the backend is gone
-    return () => { stale = true }
-  }, [root, suffix, capo])
-
-  const fitting = shapes.filter((shape) => fitsNeck(shape, frets - capo))
   const several = fitting.length > 1
   const i = Math.min(at, fitting.length - 1) // a shorter neck can leave out the one on screen
   const shape = fitting[i]

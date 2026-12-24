@@ -1,7 +1,7 @@
 /** KeyPanel.tsx — detected key and its relative major/minor */
 
 import type { KeyInfo } from '../../types'
-import { Pending } from '../shared/Panel'
+import { Pending } from '../shared/Pending'
 
 export function KeyPanel({ keyInfo, pending }: { keyInfo: KeyInfo | null; pending: boolean }) {
   return (
