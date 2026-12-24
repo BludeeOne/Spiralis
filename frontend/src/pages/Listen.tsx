@@ -10,9 +10,10 @@ import { useScaleExample } from '../audio/useScaleExample'
 import { GUITARS } from '../session/guitars'
 import { scaleName } from '../session/scalePick'
 import { useOnScreen } from '../session/useOnScreen'
+import type { Style } from '../session/styles'
 import { useSaved } from '../session/useSaved'
 import { useSession } from '../session/useSession'
-import type { PitchClass, ScaleResponse, Suggestion } from '../types'
+import type { HistoryItem, PitchClass, ScaleResponse, Suggestion } from '../types'
 
 import { ChordPanel } from '../components/listen/ChordPanel'
 import { Dial } from '../components/listen/Dial'
@@ -38,8 +39,8 @@ const describe = (err: unknown) =>
 
 export default function Listen() {
   const {
-    committed, heard, history, historyRef, selected, scalePick, showBorrowed, highlights, guitar, capo, leftHanded,
-    setHeard, setSelected, setScalePick, setShowBorrowed, setHighlights, pickGuitar, setCapo, setLeftHanded, commit, reset,
+    committed, heard, history, historyRef, selected, scalePick, showBorrowed, highlights, guitar, capo, leftHanded, style, styleRef,
+    setHeard, setSelected, setScalePick, setShowBorrowed, setHighlights, pickGuitar, setCapo, setLeftHanded, pickStyle, commit, reset,
   } = useSession()
   const [backendError, setBackendError] = useState<string | null>(null)
   const [scale, setScale] = useState<ScaleResponse | null>(null)
@@ -95,14 +96,14 @@ export default function Listen() {
     listenBusy.current = true
 
     try {
-      setHeard(await analyze(wav, historyRef.current))
+      setHeard(await analyze(wav, historyRef.current, styleRef.current))
       setBackendError(null)
     } catch (err) {
       report(err)
     } finally {
       listenBusy.current = false
     }
-  }, [historyRef, setHeard])
+  }, [historyRef, setHeard, styleRef])
 
   // strum chunks: never dropped. If one
   // is queued and sent right after, so quick changes all make it in order
@@ -118,7 +119,7 @@ export default function Listen() {
       const strum = next
       try {
         await takeTurn(async () => {
-          const res = await analyze(strum, historyRef.current)
+          const res = await analyze(strum, historyRef.current, styleRef.current)
           setHeard(res)
 
           // a strum that didn't resolve to a chord leaves the last one on screen
@@ -134,12 +135,12 @@ export default function Listen() {
     }
 
     strumBusy.current = false
-  }, [commit, historyRef, setHeard, takeTurn])
+  }, [commit, historyRef, setHeard, styleRef, takeTurn])
 
   // typed chords join the same history; the input shows its own errors
   const addChords = (text: string) => takeTurn(async () => {
     try {
-      const res = await addTyped(text, historyRef.current)
+      const res = await addTyped(text, historyRef.current, styleRef.current)
       setSelected(null)
       setHeard(res)
       commit(res)
@@ -153,15 +154,22 @@ export default function Listen() {
   // from the dial or Try next, which have nowhere of their own to show an error
   const addChord = (name: string) => { addChords(name).catch(report) }
 
+  // no new text: the key and Try next are worked out again from the chords that are left
+  const rework = (edit: (chords: HistoryItem[]) => HistoryItem[]) => takeTurn(async () => {
+    const res = await addTyped('', edit(historyRef.current), styleRef.current)
+    setHeard(res)
+    commit(res)
+    setBackendError(null)
+  }).catch(report)
+
   const removeChord = (i: number) => {
     setSelected(null)
-    takeTurn(async () => {
-      // no new text: the key is worked out again from the chords that are left
-      const res = await addTyped('', historyRef.current.filter((_, j) => j !== i))
-      setHeard(res)
-      commit(res)
-      setBackendError(null)
-    }).catch(report)
+    rework((chords) => chords.filter((_, j) => j !== i))
+  }
+
+  const changeStyle = (next: Style | null) => {
+    pickStyle(next)
+    if (history.length) rework((chords) => chords)
   }
 
   const onChunk = useCallback((wav: Blob, info: ChunkInfo) => {
@@ -200,7 +208,7 @@ export default function Listen() {
               preview={preview} capo={capo} frets={GUITARS[guitar].frets} leftHanded={leftHanded} onHear={example.strum} />
             <ProgressionPanel progression={committed?.progression ?? []} pending={pending.has('simple_numeral')} />
             <Tuner analyser={example.ringing ? null : mic.analyser} />
-            <SuggestedPanel suggestions={suggestions} pending={pending.has('suggest_next')}
+            <SuggestedPanel suggestions={suggestions} pending={pending.has('suggest_next')} style={style} onStyle={changeStyle}
               onAdd={addChord} onPreview={setPointedAt} />
             {/* BPM now comes from strong-strum spacing in the browser; the backend's is always empty for short chunks */}
             <Timeline history={history} selected={selected} onSelect={setSelected}
