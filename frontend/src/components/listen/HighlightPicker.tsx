@@ -1,7 +1,8 @@
 /** HighlightPicker.tsx — dropdown of checkboxes for the intervals lit up on the fretboard */
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 
 import { INTERVALS, type Interval } from '../../session/intervals'
+import { useDismiss } from '../../session/useDismiss'
 
 interface Props {
   highlights: Interval[]
@@ -13,22 +14,7 @@ export function HighlightPicker({ highlights, available, onHighlights }: Props) 
   const [open, setOpen] = useState(false)
   const picker = useRef<HTMLDivElement>(null)
 
-  // close on Escape or a click anywhere else
-  useEffect(() => {
-    if (!open) return
-    const onPointer = (e: PointerEvent) => {
-      if (!picker.current?.contains(e.target as Node)) setOpen(false)
-    }
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false)
-    }
-    document.addEventListener('pointerdown', onPointer)
-    document.addEventListener('keydown', onKey)
-    return () => {
-      document.removeEventListener('pointerdown', onPointer)
-      document.removeEventListener('keydown', onKey)
-    }
-  }, [open])
+  useDismiss(open, () => setOpen(false), picker)
 
   // filtering INTERVALS keeps the ticks in 3rd, 5th, 7th, 9th order
   const toggle = (name: Interval) =>

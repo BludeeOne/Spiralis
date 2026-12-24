@@ -55,7 +55,7 @@ export interface ProgressionName {
   mood: string // "uplifting and familiar"
 }
 
-// a Try next chord
+// a Try next chord, or one in a style's progression
 export interface Suggestion extends Numbered {
   root: PitchClass
   suffix: string

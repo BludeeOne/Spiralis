@@ -341,3 +341,14 @@ def chord_fingerings(root: int, suffix: str = ""):
         raise HTTPException(422, f"Invalid chord type: {suffix}")
 
     return {"root": root % 12, "suffix": suffix, "shapes": theory_bridge.chord_shapes(root, suffix)}
+
+
+@router.get("/progressions")
+def style_progressions(style: str, tonic: int, mode: str):
+    """return the progressions of a style, as chords in a key"""
+    _check_style(style)
+
+    if mode not in ("major", "minor"):
+        raise HTTPException(422, f"Invalid mode: {mode}")
+
+    return {"progressions": theory_bridge.style_progressions(style, tonic, mode)}

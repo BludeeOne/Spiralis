@@ -3,7 +3,7 @@
  * AnalyzeResponse. The Vite dev server proxies /api to FastAPI on :8000.
  */
 import type { Style } from './session/styles'
-import type { AnalyzeResponse, ChordShape, HistoryItem, ScaleResponse, TypedResponse } from './types'
+import type { AnalyzeResponse, ChordShape, HistoryItem, ScaleResponse, Suggestion, TypedResponse } from './types'
 
 //turns a FastAPI error into a sentence, for login and typed chords
 function getErrorMessage(detail: unknown): string {
@@ -52,6 +52,13 @@ export async function getScale(root: number, mode: string): Promise<ScaleRespons
   const res = await fetch(`/api/scale?root=${root}&mode=${mode}`)
   if (!res.ok) throw new Error(`The backend returned ${res.status}. Check the uvicorn terminal for the traceback.`)
   return res.json()
+}
+
+/** The progressions of a style, as chords in a key. */
+export async function getProgressions(style: Style, tonic: number, mode: string): Promise<Suggestion[][]> {
+  const res = await fetch(`/api/progressions?style=${style}&tonic=${tonic}&mode=${mode}`)
+  if (!res.ok) throw new Error(`The backend returned ${res.status}. Check the uvicorn terminal for the traceback.`)
+  return (await res.json()).progressions
 }
 
 /** The ways to finger a chord, the best one first. */
