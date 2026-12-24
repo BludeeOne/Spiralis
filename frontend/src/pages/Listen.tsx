@@ -183,6 +183,7 @@ export default function Listen() {
 
   const guitarSpace = useRef<HTMLElement>(null)
   const guitarSeen = useOnScreen(guitarSpace)
+  const [simpleTheory, setSimpleTheory] = useSaved('simple-theory')
   const [simpleGuitar, setSimpleGuitar] = useSaved('simple-guitar')
 
   const suggestions = committed?.suggestions ?? []
@@ -195,11 +196,13 @@ export default function Listen() {
     setStylesOpen(false)
   }, stylePanel, styleButton)
 
-
   return (
     <main className="listen">
-      <section className="theory-space" aria-label="Theory">
+      <section className={simpleTheory ? 'theory-space simple' : 'theory-space'} aria-label="Theory">
         <div className="listen-inner">
+          <button type="button" className="simplify-button" onClick={() => setSimpleTheory(!simpleTheory)}>
+            {simpleTheory ? 'Full theory look' : 'Simplify theory'}
+          </button>
           {/* BPM comes from strong-strum spacing in the browser; the backend's is always empty for short chunks */}
           <ListenButton listening={mic.listening} paused={example.ringing} level={mic.level} bpm={mic.bpm}
             onToggle={mic.listening ? mic.stop : mic.start} />
@@ -207,7 +210,7 @@ export default function Listen() {
           {(mic.error || backendError) && <p className="alert" role="alert">{mic.error ?? backendError}</p>}
 
           <div className="board">
-            <Dial keyInfo={committed?.key ?? null} song={history} selected={selected} suggestions={suggestions} onAdd={addChord} />
+            <Dial keyInfo={committed?.key ?? null} song={history} selected={selected} suggestions={suggestions} simple={simpleTheory} onAdd={addChord} />
             <div className="now-playing">
               <KeyPanel keyInfo={committed?.key ?? null} pending={pending.has('estimate_key')} />
               {/* big name = last committed chord; the notes beside it = what's being heard right now */}
@@ -227,7 +230,7 @@ export default function Listen() {
 
       {/* out here, because the theory space would cut it off where the guitar begins */}
       {stylesOpen && (
-        <div className="listen-inner style-panel-anchor">
+        <div className={simpleTheory ? 'listen-inner style-panel-anchor simple' : 'listen-inner style-panel-anchor'}>
           <StylePanel panel={stylePanel} style={style} onStyle={changeStyle} keyInfo={committed?.key ?? null}
             capo={capo} frets={GUITARS[guitar].frets} example={example} />
         </div>

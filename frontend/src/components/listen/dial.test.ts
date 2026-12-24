@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { chordId, chordMood, dialChords, dialView, keyStep, stepAngle, turnBetween } from './dial.ts'
+import { chordId, chordMood, dialChords, dialView, keyStep, simplePlace, stepAngle, turnBetween } from './dial.ts'
 
 const key = (tonic: number, mode: string) => ({ name: '', relative: null, tonic, mode })
 const at = (tonic: number, mode: string) => ({ angle: stepAngle(keyStep(key(tonic, mode))), lift: 0 })
@@ -53,4 +53,18 @@ test('a chord takes its mood from the key', () => {
   assert.deepEqual([mood(0, 'maj7'), mood(7, '7'), mood(2, 'm7'), mood(11, 'dim')], ['home', 'bright', 'moody', 'moody'])
   assert.deepEqual([mood(9, 'm', 'minor'), mood(0, '', 'minor')], ['home', 'bright'])
   assert.deepEqual([mood(2, ''), mood(5, 'm'), mood(2, 'dim')], [null, null, null])
+})
+
+test('the simplified dial turns every key’s home to the right', () => {
+  for (let tonic = 0; tonic < 12; tonic++) {
+    const major = key(tonic, 'major')
+    const place = simplePlace(keyStep(major))
+    const { zoom, shows } = dialView(place)
+    const chords = dialChords(major, place, zoom)
+    const home = chords.find((c) => c.mood === 'home')!
+
+    assert.ok(home.x > 0 && Math.abs(home.y) < 1e-6)
+    assert.deepEqual(chords.filter((c) => c.lit).map((c) => c.add).sort(), names(tonic, 'major'))
+    assert.ok(chords.every(shows))
+  }
 })

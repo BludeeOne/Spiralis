@@ -42,7 +42,7 @@ body:has(.listen) { background: #0b090c; }
 .listen-button.on { background: var(--black); color: var(--cream); }
 .listen-button svg { width: 19px; height: 19px; fill: currentColor; }
 .listen-button.on svg { width: 15px; height: 15px; }
-.listen-status { display: flex; align-items: center; gap: 10px; margin: 0; font-weight: 500; }
+.listen-status { justify-self: start; display: flex; align-items: center; gap: 10px; margin: 0; font-weight: 500; }
 .listen-meter { width: 84px; height: 6px; overflow: hidden; background: #4a4350; }
 .listen-meter i { display: block; height: 100%; background: var(--muted); transform-origin: 0 0; transition: transform .12s linear; }
 .listen-meter.open i { background: var(--gold); }
@@ -412,6 +412,11 @@ body:has(.listen) { background: #0b090c; }
 .simplify-button:hover { border-color: var(--gold); color: var(--gold); }
 .simple .simplify-button { border-color: var(--cream); background: var(--cream); color: var(--ink); }
 .simple .simplify-button:hover { border-color: #fff; background: #fff; }
+.theory-space .simplify-button { z-index: 2; top: 17px; right: calc(var(--gutter) + 74px); } /* beside the sign in link */
+/* no room for what the mic hears between the two buttons */
+@media (min-width: 901px) and (max-width: 1420px) {
+  .listen-status { position: absolute; top: 66px; left: 50%; translate: -50%; white-space: nowrap; }
+}
 .guitar-space .caption-box:nth-child(2) { max-width: calc(100% - 172px); }
 @media (max-width: 900px) {
   .guitar-space .simplify-button { position: static; align-self: flex-end; }
@@ -434,3 +439,26 @@ body:has(.listen) { background: #0b090c; }
 .simple .fretboard-neck { transition: none; }
 .simple .fretboard-string { stroke-width: 1.4; }
 .simple .fretboard-letter { font: 700 12px var(--body); }
+
+/* The simplified theory: plain type and a plain dial on the same sky, and nothing moves */
+:is(.theory-space, .style-panel-anchor).simple { --display: var(--body); --brush: var(--body); }
+body:has(.theory-space.simple) .nav-listen .nav-logo { font: 700 28px/44px var(--body); letter-spacing: -.02em; }
+.simple :is(.key-name, .chord-name, .now-notes p, .song-tile strong, .song-name, .song h2, .try-title h2, .try-add, .try-shape span, .loop-chord, .dial-chord text) { font-weight: 700; letter-spacing: -.02em; }
+.simple .now-chord .chord-name:not(.notes-only) { font-size: min(7rem, 14rem / var(--letters)); }
+.simple .song h2, .simple .try-title h2 { font-size: 30px; }
+.simple .song-path .song-name { font-size: 21px; }
+.simple .try-add { border-color: var(--cream); outline-color: transparent; background: none; color: var(--cream); }
+.simple .try-add:hover { transform: none; border-color: var(--gold); color: var(--gold); }
+.simple .dial-lines, .simple .dial-lines path { stroke: #5a5468; }
+.simple .dial-lines .dial-rim { stroke-width: 5; }
+.simple .dial-section .dial-section-edge { fill: #2a2533; }
+.simple .dial-section .dial-section-lines { stroke: #5a5468; }
+.simple .dial-sky { --fade-right: linear-gradient(#000 0 0); }
+.simple .dial-chord text { stroke: #2a2533; stroke-width: .3em; } /* keeps the dots and lines behind it clear of the name */
+.simple .dial-chord:not(:hover, :focus-visible, .now) text { fill: var(--cream); }
+.simple .dial-chord.mood-far text { stroke: var(--black); }
+.simple .dial-chord.mood-far:not(:hover, :focus-visible, .now) text { fill: #a79dc4; }
+.simple .dial-chord.now { color: #5cf0a5; }
+.simple .dial-chord.now text { stroke-width: .06em; }
+.simple .dial-ring { fill: none; stroke: var(--cream); stroke-width: 3; stroke-linecap: round; stroke-dasharray: .1 7.5; vector-effect: non-scaling-stroke; }
+.simple :is(.chord-name, .chord-diagram, .song-tile, .dial-chord.now text) { animation: none; }
