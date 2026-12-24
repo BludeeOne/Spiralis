@@ -49,6 +49,12 @@ export interface Numbered {
   simple: string | null // plain "V", null when the root is outside the key
 }
 
+// what the last chords are known as
+export interface ProgressionName {
+  name: string // "Pop"
+  mood: string // "uplifting and familiar"
+}
+
 // a Try next chord
 export interface Suggestion extends Numbered {
   root: PitchClass
@@ -63,6 +69,7 @@ export interface AnalyzeResponse {
   key: KeyInfo | null
   history: HistoryItem[] // server-normalized history incl. current chord
   progression: Numbered[] // aligned 1:1 with history
+  progression_name: ProgressionName | null
   suggestions: Suggestion[]
   scales: string[]
   bpm: number | null

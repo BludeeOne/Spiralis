@@ -1,7 +1,7 @@
 import pytest
 
 from theory.chords import build
-from theory.progressions import detect_key, diatonic_chord, progression_name, roman_numeral, simple_numeral, suggest_next
+from theory.progressions import detect_key, diatonic_chord, progression_name, roman_numeral, simple_numeral, song_name, suggest_next
 
 
 def test_diatonic_triads_in_c_major():
@@ -101,6 +101,11 @@ def test_detect_key_stays_put_inside_the_key(ending):
     assert detect_key(chords(*song, *ending)) == (0, "major")
 
 
+def test_detect_key_two_chords_stay_in_the_key_of_the_first():
+    # C F is I IV in C before it is V I in F
+    assert detect_key(chords((0, ""), (5, ""))) == (0, "major")
+
+
 def test_detect_key_follows_the_suggestions():
     # the first suggestion, over and over, never leaves the key it came from
     song = [(0, ""), (7, ""), (9, "m"), (5, "")]
@@ -120,3 +125,12 @@ def test_detect_key_still_hears_a_key_change():
 
 def test_detect_key_empty():
     assert detect_key([]) is None
+
+
+def test_song_name_reads_the_last_chords():
+    song = [(2, "m"), (0, ""), (7, "7"), (9, "m7"), (5, "")]
+    assert song_name(song, 0, "major") == ("Pop", "uplifting and familiar")
+
+
+def test_song_name_with_a_chord_outside_the_key():
+    assert song_name([(0, ""), (7, ""), (10, ""), (5, "")], 0, "major") is None  # C G Bb F
