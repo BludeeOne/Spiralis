@@ -7,6 +7,8 @@ interface Props {
   onToggle: () => void
 }
 
+const WAVES = [8, 14, 20, 12, 18, 10, 15, 7]
+
 export function ListenButton({ listening, paused, level, bpm, onToggle }: Props) {
   // -80 to -20 dBFS fills the meter
   const loudness = Math.max(0, Math.min(1, (level.db + 80) / 60))
@@ -14,7 +16,7 @@ export function ListenButton({ listening, paused, level, bpm, onToggle }: Props)
   return (
     <div className="listen-control">
       <button type="button" className={listening ? 'listen-button on' : 'listen-button'} onClick={onToggle}>
-        <svg viewBox="0 0 20 20" aria-hidden="true">
+        <svg className="listen-icon" viewBox="0 0 20 20" aria-hidden="true">
           {listening ? <rect x="3" y="3" width="14" height="14" rx="2" /> : (
             <>
               <rect x="7" y="1.5" width="6" height="10.5" rx="3" />
@@ -22,7 +24,15 @@ export function ListenButton({ listening, paused, level, bpm, onToggle }: Props)
             </>
           )}
         </svg>
-        {listening ? 'Stop listening' : 'Start listening'}
+        {/* a phone shows these sound waves while it listens, in place of the words */}
+        {listening && (
+          <svg className={paused ? 'listen-waves paused' : 'listen-waves'} viewBox="0 0 48 24" aria-hidden="true">
+            {WAVES.map((height, i) => (
+              <path key={i} d={`M${3 + i * 6} ${12 - height / 2}v${height}`} style={{ transform: `scaleY(${.35 + loudness * .65})`, animationDelay: `${i * -.23}s` }} />
+            ))}
+          </svg>
+        )}
+        <span>{listening ? 'Stop listening' : 'Start listening'}</span>
       </button>
       <p className="listen-status" aria-live="polite">
         {listening && (paused ? 'Mic paused for the example' : level.open ? 'Hearing sound' : 'Listening')}

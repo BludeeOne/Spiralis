@@ -22,6 +22,7 @@ import { Dial } from '../components/listen/Dial'
 import { GuitarPicker } from '../components/listen/GuitarPicker'
 import { KeyPanel } from '../components/listen/KeyPanel'
 import { ListenButton } from '../components/listen/ListenButton'
+import { PhoneSettings } from '../components/listen/PhoneSettings'
 import { PhoneTabs } from '../components/listen/PhoneTabs'
 import { phoneTab } from '../components/listen/phoneTab'
 import { Song } from '../components/listen/Song'
@@ -208,8 +209,12 @@ export default function Listen() {
             {simpleTheory ? 'Full theory look' : 'Simplify theory'}
           </button>
           {/* BPM comes from strong-strum spacing in the browser; the backend's is always empty for short chunks */}
-          <ListenButton listening={mic.listening} paused={example.ringing} level={mic.level} bpm={mic.bpm}
-            onToggle={mic.listening ? mic.stop : mic.start} />
+          <div className="listen-tools">
+            <ListenButton listening={mic.listening} paused={example.ringing} level={mic.level} bpm={mic.bpm}
+              onToggle={mic.listening ? mic.stop : mic.start} />
+            <PhoneSettings simpleTheory={simpleTheory} onSimpleTheory={setSimpleTheory} simpleGuitar={simpleGuitar} onSimpleGuitar={setSimpleGuitar}
+              leftHanded={leftHanded} onLeftHanded={setLeftHanded} />
+          </div>
 
           {(mic.error || backendError) && <p className="alert" role="alert">{mic.error ?? backendError}</p>}
 
