@@ -6,9 +6,13 @@ import { Haze } from '../components/home/Haze'
 import { Score } from '../components/home/Score'
 import { StarField } from '../components/home/StarField'
 import { Waves } from '../components/home/Waves'
+import { Welcome } from '../components/home/Welcome'
+import { usePhone } from '../session/usePhone'
 import './home.css'
 
 export function Home() {
+    if (usePhone()) return <div className="home"><Welcome /></div>
+
     return (
         <div className="home">
             <header className="home-section home-hero">
