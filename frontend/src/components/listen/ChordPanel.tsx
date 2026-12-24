@@ -25,7 +25,7 @@ export function ChordPanel({ live, notes, keyInfo, selected, preview, listening,
   const mood = chord && keyInfo && (chordMood(chord, keyInfo) ?? 'borrowed')
 
   return (
-    <section className={`now-chord ${mood ?? ''}`} aria-label={title}>
+    <section className={`now-chord ${mood ? `mood-${mood}` : ''}`} aria-label={title}>
       <h2>{title}</h2>
       {chord ? (
         <>

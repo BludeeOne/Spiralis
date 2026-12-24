@@ -76,13 +76,13 @@ body:has(.listen) { background: #0b090c; }
 .dial-section .dial-section-lines { stroke: #ff9a86; stroke-width: 1; opacity: .55; }
 
 .dial-chord { cursor: pointer; outline: none; color: #cfc4ff; }
-.dial-chord.home { color: #ffc94d; }
-.dial-chord.bright { color: #ffa18c; }
-.dial-chord.moody { color: #c9beff; }
-.dial-chord.borrowed { color: var(--cream); }
-.dial-chord.next.home { color: #ffd45e; }
-.dial-chord.next.bright { color: #ffb59c; }
-.dial-chord.next.moody { color: #d6ccff; }
+.dial-chord.mood-home { color: #ffc94d; }
+.dial-chord.mood-bright { color: #ffa18c; }
+.dial-chord.mood-moody { color: #c9beff; }
+.dial-chord.mood-borrowed { color: var(--cream); }
+.dial-chord.next.mood-home { color: #ffd45e; }
+.dial-chord.next.mood-bright { color: #ffb59c; }
+.dial-chord.next.mood-moody { color: #d6ccff; }
 .dial-chord.now { color: #fff; }
 .dial-reach { fill: transparent; }
 .dial-star { fill: currentColor; }
@@ -90,8 +90,8 @@ body:has(.listen) { background: #0b090c; }
   font-family: var(--display); font-weight: 600; text-anchor: middle; fill: #fff3dc;
   stroke: #3a0308; stroke-width: .093em; stroke-linejoin: round; paint-order: stroke;
 }
-.dial-chord.far text { fill: #a79dc4; }
-.dial-chord.far:not(.now) text { stroke: none; }
+.dial-chord.mood-far text { fill: #a79dc4; }
+.dial-chord.mood-far:not(.now) text { stroke: none; }
 .dial-chord.now text, .dial-chord.now:hover text { fill: #5cf0a5; }
 .dial-chord.now text { animation: name-land .3s cubic-bezier(.2, .8, .3, 1); }
 .dial-chord:hover text, .dial-chord:focus-visible text { fill: var(--gold); }
@@ -129,9 +129,9 @@ body:has(.listen) { background: #0b090c; }
 .now-playing .key-name { margin: 0; font: 600 52px/1.15 var(--display); }
 
 .now-chord { --mood: var(--cream); display: flex; flex-wrap: wrap; align-items: center; gap: 0 24px; min-height: 206px; }
-.now-chord.home { --mood: var(--gold); }
-.now-chord.bright { --mood: #ff7458; }
-.now-chord.moody { --mood: #b3a5f5; }
+.now-chord.mood-home { --mood: var(--gold); }
+.now-chord.mood-bright { --mood: #ff7458; }
+.now-chord.mood-moody { --mood: #b3a5f5; }
 .now-chord > h2 { position: absolute; top: 12px; }
 .chord-name {
   margin: 14px 0 0; font: 400 8rem/1 var(--display); font-variation-settings: 'opsz' 144;
