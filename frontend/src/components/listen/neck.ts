@@ -2,7 +2,7 @@
 export const TUNING = ['E', 'A', 'D', 'G', 'B', 'E']
 
 // flipped, since the high E is drawn on top
-export const rowY = (stringNum: number) => 20 + (5 - stringNum) * 24
+export const rowY = (stringNum: number, gap = 24) => 80 + (2.5 - stringNum) * gap
 export const NECK_TOP = 4
 export const NECK_H = 152
 
@@ -20,3 +20,13 @@ export const BRIDGE_X = 184 // where the electric's strings end, measured from i
 
 // parts copied from the approved design keep its numbers: nut at x = 222, strings from y = 316 to 526
 export const DESIGN_TO_NECK = 'translate(-81.86 -160.57) scale(.5714)'
+
+interface NeckLook {
+  gap: number // between two strings
+  top: number
+  height: number
+  viewBox: string
+}
+export const FULL: NeckLook = { gap: 24, top: NECK_TOP, height: NECK_H, viewBox: VIEW_BOX }
+// the simplified look: only the fretboard, with more room between the strings
+export const PLAIN: NeckLook = { gap: 33.8, top: -6, height: 172, viewBox: '-20 -29 790 219' }
