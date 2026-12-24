@@ -1,4 +1,4 @@
-/** ChordDiagram.tsx — one way to finger a chord, drawn like a chord book: low E on the left, nut on top */
+/** ChordDiagram.tsx — one way to finger a chord, drawn like a chord book: low E on the left, nut on top. Flipped for a left-handed guitar */
 import { barres, FRETS_SHOWN, topFret } from '../../session/chordShape'
 import { OPEN_STRINGS } from '../../session/scaleWalk'
 import type { ChordShape, PitchClass } from '../../types'
@@ -13,9 +13,10 @@ interface Props {
   shape: ChordShape
   root: PitchClass // of the sounding chord
   capo: number // 0 is no capo
+  leftHanded: boolean
 }
 
-export function ChordDiagram({ shape, root, capo }: Props) {
+export function ChordDiagram({ shape, root, capo, leftHanded }: Props) {
   const { frets, fingers } = shape
   const first = topFret(shape)
   // a shape further up the neck doesn't touch the capo
@@ -27,7 +28,7 @@ export function ChordDiagram({ shape, root, capo }: Props) {
   const label = frets.map((fret) => fret ?? 'x').join(' ')
 
   return (
-    <svg className="chord-diagram" viewBox="0 0 160 142" role="img"
+    <svg className={`chord-diagram${leftHanded ? ' left-handed' : ''}`} viewBox="0 0 160 142" role="img"
       aria-label={`Frets from the low E string: ${label}${capo ? `, counted from the capo on fret ${capo}` : ''}`}>
       {Array.from({ length: FRETS_SHOWN + 1 }, (_, i) => (
         <line key={i} x1={LEFT} x2={RIGHT} y1={lineY(i)} y2={lineY(i)} stroke="var(--muted)" />

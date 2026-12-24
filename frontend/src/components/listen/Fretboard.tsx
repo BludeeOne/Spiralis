@@ -41,12 +41,14 @@ interface Props {
     onGuitar: (guitar: GuitarName) => void
     capo: number // 0 is no capo
     onCapo: (capo: number) => void
+    leftHanded: boolean
+    onLeftHanded: (leftHanded: boolean) => void
     example: ScaleExample
 }
 
 export function Fretboard({
     data, keyInfo, keyPcs, pick, onPick, showBorrowed, onShowBorrowed, highlights, onHighlights,
-    guitar, onGuitar, capo, onCapo, example,
+    guitar, onGuitar, capo, onCapo, leftHanded, onLeftHanded, example,
 }: Props) {
     // notes of the picked scale that the key doesn't have, like Eb in C Dorian
     const isBorrowed = (pc: PitchClass) => !keyPcs.includes(pc)
@@ -176,6 +178,11 @@ export function Fretboard({
                     </select>
                 </label>
 
+                <label className="fretboard-hand">
+                    Left-handed
+                    <input type="checkbox" checked={leftHanded} onChange={(e) => onLeftHanded(e.target.checked)} />
+                </label>
+
                 <ul className="fretboard-legend">
                     <li><i style={{ background: 'var(--gold)' }} /> Root</li>
                     <li><i style={{ background: 'var(--text)' }} /> In the key</li>
@@ -194,7 +201,7 @@ export function Fretboard({
                 </ul>
             </div>
             <div className="fretboard-view">
-                <svg viewBox={`0 ${TOP} 600 ${BOTTOM - TOP}`} className="fretboard" style={view}>
+                <svg viewBox={`0 ${TOP} 600 ${BOTTOM - TOP}`} className={`fretboard${leftHanded ? ' left-handed' : ''}`} style={view}>
                     <defs>
                         <clipPath id="neck-view">
                             <rect x={NUT_X - 2} y={TOP} width={SHOWN * FRET_W + 4} height={BOTTOM - TOP} rx={5} />
