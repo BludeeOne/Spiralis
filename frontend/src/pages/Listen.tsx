@@ -10,7 +10,7 @@ import { useScaleExample } from '../audio/useScaleExample'
 import { GUITARS } from '../session/guitars'
 import { scaleName } from '../session/scalePick'
 import { useSession } from '../session/useSession'
-import type { PitchClass, ScaleResponse } from '../types'
+import type { PitchClass, ScaleResponse, Suggestion } from '../types'
 
 import { ChordPanel } from '../components/listen/ChordPanel'
 import { KeyPanel } from '../components/listen/KeyPanel'
@@ -38,6 +38,7 @@ export default function Listen() {
   const [backendError, setBackendError] = useState<string | null>(null)
   const [scale, setScale] = useState<ScaleResponse | null>(null)
   const [keyPcs, setKeyPcs] = useState<PitchClass[]>([])
+  const [pointedAt, setPointedAt] = useState<Suggestion | null>(null)
 
   const listenBusy = useRef(false)
   const strumBusy = useRef(false)
@@ -163,6 +164,10 @@ export default function Listen() {
   const mic = useMic(onChunk, example.ringing) // or it would hear the example as your playing
   const pending = new Set((committed ?? heard)?.pending ?? [])
 
+  // a new chord brings new suggestions, which ends the preview of an old one
+  const suggestions = committed?.suggestions ?? []
+  const preview = pointedAt && suggestions.includes(pointedAt) ? pointedAt : null
+
 
   return (
     <div className="app">
@@ -189,11 +194,11 @@ export default function Listen() {
         {/* big name = last committed chord; small line under it = what's being heard right now */}
         <ChordPanel live={committed?.chord ?? null} notes={heard?.notes ?? []} listening={mic.listening}
           selected={selected !== null ? history[selected] ?? null : null} pending={pending.has('identify_chord')}
-          capo={capo} frets={GUITARS[guitar].frets} />
+          preview={preview} capo={capo} frets={GUITARS[guitar].frets} />
         <ProgressionPanel progression={committed?.progression ?? []} pending={pending.has('simple_numeral')} />
         <Tuner analyser={example.ringing ? null : mic.analyser} />
-        <SuggestedPanel suggestions={committed?.suggestions ?? []} pending={pending.has('suggest_next')}
-          onAdd={(name) => addChords(name).catch(report)} />
+        <SuggestedPanel suggestions={suggestions} pending={pending.has('suggest_next')}
+          onAdd={(name) => addChords(name).catch(report)} onPreview={setPointedAt} />
         {/* BPM now comes from strong-strum spacing in the browser; the backend's is always empty for short chunks */}
         <Timeline history={history} selected={selected} onSelect={setSelected}
           listening={mic.listening} onToggle={mic.listening ? mic.stop : mic.start} bpm={mic.bpm} onAdd={addChords} onRemove={removeChord} />

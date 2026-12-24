@@ -1,7 +1,7 @@
-/** ChordPanel.tsx — the chord currently sounding, and how to finger it */
+/** ChordPanel.tsx — the chord currently sounding, or the Try next one pointed at, and how to finger it */
 import type { CSSProperties } from 'react'
 
-import type { ChordInfo, HistoryItem } from '../../types'
+import type { ChordInfo, HistoryItem, Suggestion } from '../../types'
 import { Panel, Pending } from '../shared/Panel'
 import { ChordShapes } from './ChordShapes'
 
@@ -9,16 +9,17 @@ interface Props {
   live: ChordInfo | null
   notes: string[]
   selected: HistoryItem | null
+  preview: Suggestion | null
   listening: boolean
   pending: boolean
   capo: number
   frets: number
 }
 
-export function ChordPanel({ live, notes, selected, listening, pending, capo, frets }: Props) {
-  const chord = selected ?? live
+export function ChordPanel({ live, notes, selected, preview, listening, pending, capo, frets }: Props) {
+  const chord = preview ?? selected ?? live
   return (
-    <Panel title={selected ? 'Chord from history' : 'Note / chord'} area="chord" className="chord-panel">
+    <Panel title={preview ? 'Try next' : selected ? 'Chord from history' : 'Note / chord'} area="chord" className="chord-panel">
       {chord ? (
         <div className="chord-now">
           <p className="chord-name" key={chord.name} style={{ '--letters': chord.name.length } as CSSProperties}>{chord.name}</p>
@@ -33,7 +34,8 @@ export function ChordPanel({ live, notes, selected, listening, pending, capo, fr
       ) : (
         <p className="empty">{listening ? 'Listening…' : 'Press play and strum, or type a chord'}</p>
       )}
-      {!selected && chord && notes.length > 0 && <p className="notes">{notes.join('  ')}</p>}
+      {/* hidden, not gone, during a preview: the page below must not move */}
+      {!selected && chord && notes.length > 0 && <p className="notes" style={{ visibility: preview ? 'hidden' : undefined }}>{notes.join('  ')}</p>}
     </Panel>
   )
 }

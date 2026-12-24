@@ -104,7 +104,7 @@ code { font-size: .9em; color: var(--text); }
 .suggestions li:last-child { border-bottom: 0; }
 .s-name { font: 600 1.35rem/1.2 var(--display); }
 .suggestions button { display: flex; align-items: baseline; gap: 12px; width: 100%; padding: 0; border: 0; background: none; text-align: left; }
-.suggestions button:hover .s-name { color: var(--gold); }
+.suggestions button:is(:hover, :focus-visible) .s-name { color: var(--gold); }
 .suggestions .s-num { margin-left: auto; }
 .s-add { color: var(--gold); font-weight: 600; }
 .s-num { color: var(--muted); font-variant-numeric: tabular-nums; }
