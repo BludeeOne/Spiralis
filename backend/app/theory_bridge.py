@@ -128,6 +128,17 @@ def progression_name(history, key):
     return {"name": found[0], "mood": found[1]} if found else None
 
 
+def _numbered(root, suffix, key):
+    """a chord with its name and numerals in a key"""
+    return {
+        "root": root,
+        "suffix": suffix,
+        "name": _chord_names(root, suffix, key)[root] + suffix,
+        "numeral": progressions.roman_numeral(root, suffix, key["tonic"], key["mode"]),
+        "simple": progressions.simple_numeral(root, suffix, key["tonic"], key["mode"]),
+    }
+
+
 def suggest_next(chord, key, history=(), style=None):
     """return likely next chords for the current chord, from a style's progressions if one is picked"""
     if not chord:
@@ -144,15 +155,16 @@ def suggest_next(chord, key, history=(), style=None):
     if not suggestions:
         suggestions = progressions.suggest_next(chord["root"], key["tonic"], key["mode"])
 
+    return [_numbered(root, suffix, key) for root, suffix, _numeral in suggestions]
+
+
+def style_progressions(style, tonic, mode):
+    """return a style's progressions as chords in a key"""
+    key = _key(tonic, mode)
+
     return [
-        {
-            "root": root,
-            "suffix": suffix,
-            "name": _chord_names(root, suffix, key)[root] + suffix,
-            "numeral": numeral,
-            "simple": progressions.simple_numeral(root, suffix, key["tonic"], key["mode"]),
-        }
-        for root, suffix, numeral in suggestions
+        [_numbered(root, suffix, key) for root, suffix in loop]
+        for loop in styles.style_loops(style, key["tonic"], mode)
     ]
 
 

@@ -9,6 +9,7 @@ import { useMic, type ChunkInfo } from '../audio/useMic'
 import { useScaleExample } from '../audio/useScaleExample'
 import { GUITARS } from '../session/guitars'
 import { scaleName } from '../session/scalePick'
+import { useDismiss } from '../session/useDismiss'
 import { useOnScreen } from '../session/useOnScreen'
 import type { Style } from '../session/styles'
 import { useSaved } from '../session/useSaved'
@@ -21,6 +22,7 @@ import { GuitarPicker } from '../components/listen/GuitarPicker'
 import { KeyPanel } from '../components/listen/KeyPanel'
 import { ListenButton } from '../components/listen/ListenButton'
 import { Song } from '../components/listen/Song'
+import { StylePanel } from '../components/listen/StylePanel'
 import { TryNext } from '../components/listen/TryNext'
 import { Tuner } from '../components/listen/Tuner'
 import {Fretboard} from '../components/listen/Fretboard'
@@ -185,6 +187,14 @@ export default function Listen() {
 
   const suggestions = committed?.suggestions ?? []
 
+  const styleButton = useRef<HTMLButtonElement>(null)
+  const stylePanel = useRef<HTMLDivElement>(null)
+  const [stylesOpen, setStylesOpen] = useState(false)
+  useDismiss(stylesOpen, () => {
+    if (stylePanel.current?.contains(document.activeElement)) styleButton.current?.focus()
+    setStylesOpen(false)
+  }, stylePanel, styleButton)
+
   return (
     <main className="listen">
       <section className={simpleTheory ? 'theory-space simple' : 'theory-space'} aria-label="Theory">
@@ -210,11 +220,20 @@ export default function Listen() {
               <Song history={history} keyInfo={committed?.key ?? null} progression={committed?.progression ?? []} name={committed?.progression_name ?? null}
                 selected={selected} onSelect={setSelected} onAdd={addChords} onRemove={removeChord} onClear={reset} />
             </div>
-            <TryNext suggestions={suggestions} keyInfo={committed?.key ?? null} style={style} onStyle={changeStyle} onAdd={addChord}
+            <TryNext suggestions={suggestions} keyInfo={committed?.key ?? null} style={style}
+              styleButton={styleButton} stylesOpen={stylesOpen} onStyles={() => setStylesOpen(!stylesOpen)} onAdd={addChord}
               capo={capo} frets={GUITARS[guitar].frets} leftHanded={leftHanded} onHear={example.strum} />
           </div>
         </div>
       </section>
+
+      {/* out here, because the theory space would cut it off where the guitar begins */}
+      {stylesOpen && (
+        <div className={simpleTheory ? 'listen-inner style-panel-anchor simple' : 'listen-inner style-panel-anchor'}>
+          <StylePanel panel={stylePanel} style={style} onStyle={changeStyle} keyInfo={committed?.key ?? null}
+            capo={capo} frets={GUITARS[guitar].frets} example={example} />
+        </div>
+      )}
 
       <section ref={guitarSpace} className={`guitar-space ${guitar}${simpleGuitar ? ' simple' : ''}${guitarSeen ? '' : ' still'}`} aria-label="Guitar">
         <img className="torn-edge" src="/listen/torn-edge.webp" alt="" />

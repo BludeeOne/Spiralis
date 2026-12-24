@@ -2,7 +2,7 @@ import pytest
 
 from theory.chords import build, is_minorish
 from theory.progressions import detect_key
-from theory.styles import STYLES, loop_chords, suggest_in_style
+from theory.styles import STYLES, loop_chords, style_loops, suggest_in_style
 
 C, DM, EM, F, G, AM = (0, ""), (2, "m"), (4, "m"), (5, ""), (7, ""), (9, "m")
 LOOPS = [(style, mode, loop) for style, modes in STYLES.items() for mode, loops in modes.items() for loop in loops]
@@ -66,6 +66,16 @@ def test_a_key_and_its_relative_suggest_the_same(style):
 def test_minor_loops_use_the_major_v():
     # Am Dm F, then E
     assert next_chords([AM, DM, F], "emotional")[0] == (4, "")
+
+
+def test_a_styles_loops_in_a_key():
+    # D major: I IV V, I V IV, I V vi IV, then the minor loop from B minor, i VI VII
+    assert style_loops("punk", 2, "major") == [
+        [(2, ""), (7, ""), (9, "")],
+        [(2, ""), (9, ""), (7, "")],
+        [(2, ""), (9, ""), (11, "m"), (7, "")],
+        [(11, "m"), (7, ""), (9, "")],
+    ]
 
 
 def test_no_suggestions_when_the_chord_is_not_in_the_style():

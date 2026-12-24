@@ -17,7 +17,7 @@ MAJOR AND MINOR
 
 In this file
   - the loops of each style: add or change one here
-  - the chords of a loop in a key
+  - the chords of a loop, or of all of a style's loops, in a key
   - suggested next chords in a style
 """
 from .chords import is_minorish
@@ -52,6 +52,20 @@ def loop_chords(loop: str, tonic: int, mode: str) -> list[tuple[int, str]]:
     return [diatonic_chord(ROMAN.index(numeral.upper()), tonic, mode) for numeral in loop.split()]
 
 
+def style_loops(style: str, tonic: int, mode: str) -> list[list[tuple[int, str]]]:
+    """Every loop of a style as chords, in a key and its relative"""
+    homes = {
+        "major": tonic if mode == "major" else relative_major(tonic),
+        "minor": tonic if mode == "minor" else relative_minor(tonic),
+    }
+
+    return [
+        loop_chords(loop, homes[loop_mode], loop_mode)
+        for loop_mode, loops in STYLES[style].items()
+        for loop in loops
+    ]
+
+
 def _plain(chords: list[tuple[int, str]]) -> list[tuple[int, bool]]:
     """Root and minor or not, so a G7 counts as the V it is."""
     return [(root % 12, is_minorish(suffix)) for root, suffix in chords]
@@ -71,23 +85,16 @@ def suggest_in_style(
     song: list[tuple[int, str]], style: str, tonic: int, mode: str
 ) -> list[tuple[int, str, str]]:
     """Return the next chords for a song in a style, or none if its last chord isn't in the style"""
-    homes = {
-        "major": tonic if mode == "major" else relative_major(tonic),
-        "minor": tonic if mode == "minor" else relative_minor(tonic),
-    }
     played = _plain(song)
     played = [chord for i, chord in enumerate(played) if i == 0 or chord != played[i - 1]]
     found = []
 
-    for loop_mode, loops in STYLES[style].items():
-        for loop in loops:
-            chords = loop_chords(loop, homes[loop_mode], loop_mode)
+    for chords in style_loops(style, tonic, mode):
+        for i in range(len(chords)):
+            length = _matching(played, _plain(chords), i)
 
-            for i in range(len(chords)):
-                length = _matching(played, _plain(chords), i)
-
-                if length:
-                    found.append((length, chords[(i + 1) % len(chords)]))
+            if length:
+                found.append((length, chords[(i + 1) % len(chords)]))
 
     #a stable sort: equal matches keep the order of the list above
     found.sort(key=lambda match: match[0], reverse=True)

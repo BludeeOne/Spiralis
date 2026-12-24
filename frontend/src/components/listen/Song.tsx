@@ -40,7 +40,7 @@ export function Song({ history, keyInfo, progression, name, selected, onSelect, 
               <button type="button" className={`song-tile mood-${mood}`} aria-pressed={i === selected} onClick={() => onSelect(i === selected ? null : i)}>
                 <span>{progression[i]?.simple}</span>
                 <span>{MOODS[mood]}</span>
-                <strong style={{ fontSize: `min(44px, ${140 / chord.name.length}px)` }}>{chord.name}</strong>
+                <strong style={{ fontSize: `min(44px, ${122 / chord.name.length}px)` }}>{chord.name}</strong>
               </button>
               {i === selected && <button type="button" className="song-remove" aria-label={`Remove ${chord.name}`} onClick={() => onRemove(i)}>×</button>}
             </li>
