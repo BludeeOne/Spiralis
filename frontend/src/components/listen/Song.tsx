@@ -1,6 +1,7 @@
 /** Song.tsx — the chords so far as tiles in their mood's color, the progression they make, and a box to type more */
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 
+import { usePhone } from '../../session/usePhone'
 import type { HistoryItem, KeyInfo, Numbered, ProgressionName, Simplified } from '../../types'
 import { ChordInput } from './ChordInput'
 import { chordMood } from './dial'
@@ -20,6 +21,8 @@ interface Props {
 }
 
 export function Song({ history, keyInfo, progression, name, selected, onSelect, onAdd, onRemove, onClear }: Props) {
+  const phone = usePhone()
+  const [typing, setTyping] = useState(false) // on a phone the box to type in waits behind a button
   const tiles = useRef<HTMLOListElement>(null)
 
   // a long song scrolls sideways, and a new chord lands at its end
@@ -30,6 +33,7 @@ export function Song({ history, keyInfo, progression, name, selected, onSelect, 
   return (
     <section className="song" aria-label="Your song">
       <h2>Your song</h2>
+      {phone && <button type="button" className="song-type" aria-expanded={typing} onClick={() => setTyping(!typing)}>Type chords</button>}
       <button type="button" className="song-clear" onClick={onClear} disabled={!history.length}>Clear</button>
       <ol className="song-tiles" ref={tiles}>
         {history.length === 0 && <li className="empty">Chords you play, type or pick on the chart land here</li>}
@@ -40,7 +44,7 @@ export function Song({ history, keyInfo, progression, name, selected, onSelect, 
               <button type="button" className={`song-tile mood-${mood}`} aria-pressed={i === selected} onClick={() => onSelect(i === selected ? null : i)}>
                 <span>{progression[i]?.simple}</span>
                 <span>{MOODS[mood]}</span>
-                <strong style={{ fontSize: `min(44px, ${122 / chord.name.length}px)` }}>{chord.name}</strong>
+                <strong style={{ '--letters': chord.name.length } as CSSProperties}>{chord.name}</strong>
               </button>
               {i === selected && <button type="button" className="song-remove" aria-label={`Remove ${chord.name}`} onClick={() => onRemove(i)}>×</button>}
             </li>
@@ -51,7 +55,7 @@ export function Song({ history, keyInfo, progression, name, selected, onSelect, 
         {name && <p className="song-name">{name.name}</p>}
         <p>{progression.slice(-4).map((chord) => chord.simple ?? chord.name).join(', ')}</p>
       </div>
-      <ChordInput onAdd={onAdd} />
+      {(!phone || typing) && <ChordInput onAdd={onAdd} autoFocus={phone} />}
     </section>
   )
 }
