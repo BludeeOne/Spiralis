@@ -195,3 +195,35 @@ body:has(.listen) { background: #0b090c; }
   .highlight-picker { position: static; }
   .highlight-menu { top: auto; left: 12px; right: 12px; margin-top: 6px; }
 }
+
+/* Simplify buttons: dark for the way to the simplified look, light for the way back */
+.simplify-button {
+  position: absolute; z-index: 1; top: 18px; right: var(--gutter); height: 42px; padding: 0 18px;
+  border: 3px solid var(--cream); border-radius: 10px; background: var(--ink); color: var(--cream);
+  font: 600 19px/1 var(--button); letter-spacing: .02em; white-space: nowrap;
+}
+.simplify-button:hover { border-color: var(--gold); color: var(--gold); }
+.simple .simplify-button { border-color: var(--cream); background: var(--cream); color: var(--ink); }
+.simple .simplify-button:hover { border-color: #fff; background: #fff; }
+.guitar-space .caption-box:nth-child(2) { max-width: calc(100% - 172px); }
+@media (max-width: 900px) {
+  .guitar-space .simplify-button { position: static; align-self: flex-end; }
+  .guitar-space .caption-box:nth-child(2) { max-width: 100%; }
+}
+
+/* The simplified guitar: plain type, dark boxes and only the fretboard. The backgrounds stay, but nothing moves behind it. */
+.guitar-space.simple::before, .guitar-space.simple::after { animation: none; }
+.guitar-space.simple.acoustic::after { display: none; }
+.simple .caption-box { padding: 12px 18px; border: 0; border-radius: 14px; background: var(--black); color: var(--cream); box-shadow: none; }
+.simple .caption-box :focus-visible { outline-color: var(--gold); }
+.simple .caption-box h2, .simple .caption-box h3 { font: 700 22px/38px var(--body); letter-spacing: -.02em; }
+.simple .caption-box h2 { font-size: 36px; }
+.simple .neck-space { width: auto; margin: 0; }
+.simple .caption-row { max-width: none; }
+.simple .fretboard {
+  --ink: var(--black); --fret: #5a5166; --inlay: #2c2634; --string: #fff3dc;
+  overflow: hidden; border-radius: 14px; background: var(--black);
+}
+.simple .fretboard-neck { transition: none; }
+.simple .fretboard-string { stroke-width: 1.4; }
+.simple .fretboard-letter { font: 700 12px var(--body); }

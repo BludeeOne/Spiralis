@@ -10,6 +10,7 @@ import { useScaleExample } from '../audio/useScaleExample'
 import { GUITARS } from '../session/guitars'
 import { scaleName } from '../session/scalePick'
 import { useOnScreen } from '../session/useOnScreen'
+import { useSaved } from '../session/useSaved'
 import { useSession } from '../session/useSession'
 import type { PitchClass, ScaleResponse, Suggestion } from '../types'
 
@@ -170,6 +171,7 @@ export default function Listen() {
 
   const guitarSpace = useRef<HTMLElement>(null)
   const guitarSeen = useOnScreen(guitarSpace)
+  const [simpleGuitar, setSimpleGuitar] = useSaved('simple-guitar')
 
   // a new chord brings new suggestions, which ends the preview of an old one
   const suggestions = committed?.suggestions ?? []
@@ -202,14 +204,17 @@ export default function Listen() {
         </div>
       </section>
 
-      <section ref={guitarSpace} className={`guitar-space ${guitar}${guitarSeen ? '' : ' still'}`} aria-label="Guitar">
+      <section ref={guitarSpace} className={`guitar-space ${guitar}${simpleGuitar ? ' simple' : ''}${guitarSeen ? '' : ' still'}`} aria-label="Guitar">
         <img className="torn-edge" src="/listen/torn-edge.webp" alt="" />
         <div className="listen-inner">
+          <button type="button" className="simplify-button" onClick={() => setSimpleGuitar(!simpleGuitar)}>
+            {simpleGuitar ? 'Full guitar look' : 'Simplify guitar'}
+          </button>
           {committed?.key ? (
             <Fretboard data={scale} keyMode={committed.key.mode} keyPcs={keyPcs} pick={scalePick} onPick={setScalePick}
               showBorrowed={showBorrowed} onShowBorrowed={setShowBorrowed}
               highlights={highlights} onHighlights={setHighlights}
-              guitar={guitar} capo={capo} onCapo={setCapo} leftHanded={leftHanded} example={example} />
+              guitar={guitar} capo={capo} onCapo={setCapo} leftHanded={leftHanded} simple={simpleGuitar} example={example} />
           ) : (
             <div className="caption-box">
               <h2>Fretboard</h2>
