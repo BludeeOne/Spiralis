@@ -1,6 +1,8 @@
 /** TryNext.tsx — chords that could come next, from the key or a picked style, with ways to finger each.
     Click a chord to add it, or a fingering to hear it */
 
+import type { RefObject } from 'react'
+
 import { slashBass } from '../../session/chordShape'
 import { strumNotes, type WalkNote } from '../../session/scaleWalk'
 import { STYLES, type Style } from '../../session/styles'
@@ -22,20 +24,20 @@ interface Props extends Neck {
   suggestions: Suggestion[]
   keyInfo: KeyInfo | null
   style: Style | null // null is any style
-  onStyle: (style: Style | null) => void
+  styleButton: RefObject<HTMLButtonElement>
+  stylesOpen: boolean
+  onStyles: () => void // opens or closes the style panel
   onAdd: (name: string) => void
 }
 
-export function TryNext({ suggestions, keyInfo, style, onStyle, onAdd, ...neck }: Props) {
+export function TryNext({ suggestions, keyInfo, style, styleButton, stylesOpen, onStyles, onAdd, ...neck }: Props) {
   return (
     <section className="try-next" aria-label="Try next">
       <div className="try-title">
         <h2>Try next</h2>
-        <select className="style-picker" aria-label="Style" value={style ?? ''}
-          onChange={(e) => onStyle((e.target.value || null) as Style | null)}>
-          <option value="">Any style</option>
-          {STYLES.map(([name, label]) => <option key={name} value={name}>{label}</option>)}
-        </select>
+        <button type="button" className="style-picker" ref={styleButton} aria-expanded={stylesOpen} aria-controls="style-panel" onClick={onStyles}>
+          {STYLES.find(([name]) => name === style)?.[1] ?? 'Any style'}
+        </button>
       </div>
       {suggestions.length ? (
         <ul className="try-chords">

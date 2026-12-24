@@ -1,16 +1,18 @@
 /**
- * useScaleExample.ts — plays a walk up a scale, or strums a chord, on a made-up guitar
+ * useScaleExample.ts — plays a walk up a scale, or strums chords, on a made-up guitar
  * and says which notes it has played, so the fretboard can follow along
  */
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 import type { WalkNote } from '../session/scaleWalk'
 import { pluck } from './pluck'
+import { strumTimes, walkTimes, type Timing } from './timing'
 
 const BPM = 100
 const NOTE_SEC = 60 / BPM / 2 // eighth notes
 const STRUM_LEVEL = 0.65 // six strings at once would be too loud for the speakers and crackle
 const STRUM_SEC = 0.035 // from one string to the next in a strum
+const CHORD_SEC = 0.9 // from one chord to the next in a progression
 const RING_SEC = 2.6 // how long the last notes ring before they fade
 const FADE_SEC = 0.9
 const STOP_SEC = 0.35 // the softer end when it is stopped halfway
@@ -25,6 +27,7 @@ export interface ScaleExample {
   played: WalkNote[] // the notes so far, in order; kept until the next play
   play: (walk: WalkNote[]) => void
   strum: (chord: WalkNote[]) => void
+  strumAll: (chords: WalkNote[][]) => void
   stop: () => void
 }
 
@@ -85,7 +88,7 @@ export function useScaleExample(): ScaleExample {
     timers.current = [window.setTimeout(() => setPhase(null), (STOP_SEC + TAIL_SEC) * 1000)]
   }, [hush])
 
-  const start = useCallback((walk: WalkNote[], noteSec: number, level: number) => {
+  const start = useCallback(({ notes, length }: Timing, level: number) => {
     hush()
     sound.current ??= makeSound()
     const { ctx, body } = sound.current
@@ -95,19 +98,17 @@ export function useScaleExample(): ScaleExample {
     volume.connect(body)
     current.current = volume
 
-    const buffers = walk.map((note) => noteBuffer(sound.current!, note))
+    const buffers = notes.map(({ note }) => noteBuffer(sound.current!, note))
     const first = ctx.currentTime + LEAD_SEC
-    const end = first + walk.length * noteSec
+    const end = first + length
     // timers run on the page's clock, and the speakers are a little behind the audio one
     const at = (time: number, job: () => void) =>
       timers.current.push(window.setTimeout(job, (time - ctx.currentTime + (ctx.outputLatency || 0)) * 1000))
 
-    walk.forEach((note, i) => {
-      const time = first + i * noteSec
-      // a string rings until it is played again
-      const again = walk.findIndex((n, j) => j > i && n.string === note.string)
-      const quiet = again < 0 ? end + RING_SEC : first + again * noteSec
-      const fade = again < 0 ? FADE_SEC : DAMP_SEC
+    notes.forEach(({ at: offset, until }, i) => {
+      const time = first + offset
+      const quiet = until === null ? end + RING_SEC : first + until
+      const fade = until === null ? FADE_SEC : DAMP_SEC
 
       const string = new GainNode(ctx)
       string.gain.setValueAtTime(level, time)
@@ -117,7 +118,7 @@ export function useScaleExample(): ScaleExample {
       source.connect(string).connect(volume)
       source.start(time)
       source.stop(quiet + fade)
-      at(time, () => setPlayed(walk.slice(0, i + 1)))
+      at(time, () => setPlayed(notes.slice(0, i + 1).map(({ note }) => note)))
     })
 
     setPlayed([])
@@ -129,15 +130,16 @@ export function useScaleExample(): ScaleExample {
   }, [hush])
 
   const play = useCallback((walk: WalkNote[]) => {
-    start(walk, NOTE_SEC, 1)
+    start(walkTimes(walk, NOTE_SEC), 1)
     setPhase('playing')
   }, [start])
 
-  // over in a moment, so there is nothing to stop halfway
-  const strum = useCallback((chord: WalkNote[]) => {
-    start(chord, STRUM_SEC, STRUM_LEVEL)
+  // 'playing' is only for the scale, whose button turns into Stop
+  const strumAll = useCallback((chords: WalkNote[][]) => {
+    start(strumTimes(chords, CHORD_SEC, STRUM_SEC), STRUM_LEVEL)
     setPhase('ringing out')
   }, [start])
+  const strum = useCallback((chord: WalkNote[]) => strumAll([chord]), [strumAll])
 
   // leaving the page ends it
   useEffect(() => () => {
@@ -151,6 +153,6 @@ export function useScaleExample(): ScaleExample {
     playing: phase === 'playing',
     ringing: phase !== null,
     hushed: phase === 'hushed',
-    played, play, strum, stop,
+    played, play, strum, strumAll, stop,
   }
 }
