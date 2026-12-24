@@ -15,8 +15,11 @@ CHORD SHAPES
   The usual shapes guitarists play, picked by hand. There are two kinds:
     - open shapes, which only work for one root
     - movable shapes, which slide up the neck to reach any root
-  Every shape has the root as its lowest note, needs four fingers or fewer
-  and never skips a string in the middle, so it can be strummed.
+  Every shape needs four fingers or fewer and never skips a string in the
+  middle, so it can be strummed.
+  The ways to play a chord should sound different from each other. Major and
+  minor chords get a full shape further up the neck, a light one on the top
+  strings and one with the third as its lowest note, such as C/E.
   tests/theory/test_fingerings.py checks all of them.
 
 In this file
@@ -24,9 +27,11 @@ In this file
   - chord shapes with their fingers
   - scale positions on the neck
 """
+from .chords import CHORD_TYPES
 from .notes import pitch_of
 
 STANDARD_TUNING = [4, 9, 2, 7, 11, 4]
+STRING_HEIGHTS = [0, 5, 10, 15, 19, 24]  #semitones above the low E string
 
 #Shapes are written low E string to high E: the frets, then the finger on each string.
 #x is a string that isn't played, 0 is open. Fingers go from 1 (index) to 4 (pinky),
@@ -113,8 +118,31 @@ MOVABLE_SHAPES = {
     "add9": ["x43141 x32141", "xx3213 xx3214", "4313xx 4213xx"],
 }
 
+#Major and minor chords also get shapes with a sound of their own. In both, the first
+#two movable shapes are the full barre chords.
+
+#only the top three strings, with the root, the third and the fifth as the lowest note
+LIGHT_SHAPES = {
+    "": ["xxx331 xxx231", "xxx211 xxx211", "xxx121 xxx132"],
+    "m": ["xxx321 xxx321", "xxx111 xxx111", "xxx231 xxx231"],
+}
+
+#the third is the lowest note, so C is played as C/E. Open shapes first, as above
+THIRD_IN_BASS_OPEN = {
+    "": {
+        "C": "032010 032010", "D": "200232 100243", "E": "422100 423100",
+        "F": "x03211 x03211", "G": "x20033 x10034", "A": "x42220 x41230",
+    },
+    "m": {"E": "322000 312000", "A": "x32210 x42310"},
+}
+THIRD_IN_BASS = {
+    "": ["x3111x x3111x", "xx3121 xx3121"],
+    "m": ["x3221x x4231x", "xx3231 xx3241"],
+}
+
 HIGHEST_FRET = 12
 MOST_SHAPES = 4
+CLEARLY_HIGHER = 3  #semitones between the top notes of two shapes before they sound different
 
 
 def _read_shape(text):
@@ -132,37 +160,71 @@ def _lowest(shape):
     return min(f for f in shape["frets"] if f is not None)
 
 
-def _slide_to(shape, root):
-    """move a shape up the neck until its lowest note is the root"""
+def _highest(shape):
+    """the last fret that the shape uses"""
+    return max(f for f in shape["frets"] if f is not None)
+
+
+def _slide_to(shape, lowest):
+    """move a shape up the neck until its lowest note is the one asked for"""
     frets = shape["frets"]
     string = next(i for i, f in enumerate(frets) if f is not None)
-    up = (root - STANDARD_TUNING[string] - frets[string]) % 12
+    up = (lowest - STANDARD_TUNING[string] - frets[string]) % 12
 
     return {**shape, "frets": [None if f is None else f + up for f in frets]}
+
+
+def _up_the_neck(shapes):
+    """the shapes that fit on the neck, the one closest to the nut first"""
+    return sorted((shape for shape in shapes if _highest(shape) <= HIGHEST_FRET), key=_lowest)
+
+
+def _open_shape(shapes, root):
+    """a chord's own shape as a list, empty when it has none"""
+    return [_read_shape(text) for name, text in shapes.items() if pitch_of(name) == root]
+
+
+def _top_note(shape):
+    """how high the highest string of a shape sounds, in semitones above the low E"""
+    return max(height + f for height, f in zip(STRING_HEIGHTS, shape["frets"]) if f is not None)
+
+
+def _different_sounds(best, root, suffix):
+    """a full, a light and a third in the bass shape to go with the best one"""
+    third = root + CHORD_TYPES[suffix][1]
+    full = [_slide_to(_read_shape(text), root) for text in MOVABLE_SHAPES[suffix][:2]]
+    light = [
+        _slide_to(_read_shape(text), root + interval)
+        for text, interval in zip(LIGHT_SHAPES[suffix], CHORD_TYPES[suffix])
+    ]
+    picked = [best]
+
+    #the top note is the one that stands out, so each of these needs its own
+    for shapes in (full, light):
+        picked += [
+            shape for shape in _up_the_neck(shapes)
+            if all(abs(_top_note(shape) - _top_note(p)) >= CLEARLY_HIGHER for p in picked)
+        ][:1]
+
+    in_bass = _open_shape(THIRD_IN_BASS_OPEN[suffix], root) or _up_the_neck(
+        _slide_to(_read_shape(text), third) for text in THIRD_IN_BASS[suffix]
+    )
+
+    return _up_the_neck([*picked[1:], in_bass[0]])
 
 
 def chord_shapes(root, suffix):
     """the best shape for a chord first, then other ways to play it going up the neck"""
     root = root % 12
-    shapes = sorted(
-        (_slide_to(_read_shape(text), root) for text in MOVABLE_SHAPES[suffix]),
-        key=_lowest,
-    )
-    own = [
-        _read_shape(text)
-        for name, text in OPEN_SHAPES[suffix].items()
-        if pitch_of(name) == root
-    ]
+    shapes = _up_the_neck(_slide_to(_read_shape(text), root) for text in MOVABLE_SHAPES[suffix])
 
     #a chord without an open shape starts with the movable one lowest on the neck
-    best = own[0] if own else shapes[0]
-    others = [
-        shape for shape in shapes
-        if shape["frets"] != best["frets"]
-        and max(f for f in shape["frets"] if f is not None) <= HIGHEST_FRET
-    ]
+    best = (_open_shape(OPEN_SHAPES[suffix], root) or shapes)[0]
 
-    return [best, *others][:MOST_SHAPES]
+    if suffix in LIGHT_SHAPES:
+        return [best, *_different_sounds(best, root, suffix)]
+
+    return [best, *(shape for shape in shapes if shape["frets"] != best["frets"])][:MOST_SHAPES]
 
 
 def neck_positions(pcs, frets=12, tuning=STANDARD_TUNING):

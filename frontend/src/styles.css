@@ -80,6 +80,8 @@ code { font-size: .9em; color: var(--text); }
 .chord-now { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px clamp(12px, 2vw, 28px); margin: auto; }
 /* a longer name gets smaller to leave room for the diagram */
 .chord-panel .chord-now .chord-name { margin: 0; font-size: min(clamp(4rem, 10vw, 8.5rem), 13rem / var(--letters)); }
+.chord-bass { display: inline-grid; font-size: .45em; }
+.chord-bass > * { grid-area: 1 / 1; }
 .chord-shapes { display: grid; grid-template-columns: 32px 158px 32px; align-items: center; min-height: 166px; }
 /* all in one row whatever order they come in, so the diagram stays first for screen readers */
 .chord-shapes > :not(p) { grid-row: 1; }

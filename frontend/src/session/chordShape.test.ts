@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
 import type { ChordShape } from '../types'
-import { barres, fitsNeck, topFret } from './chordShape.ts'
+import { barres, fitsNeck, slashBass, topFret } from './chordShape.ts'
 
 const openC: ChordShape = { frets: [null, 3, 2, 0, 1, 0], fingers: [0, 3, 2, 0, 1, 0] }
 const barreF: ChordShape = { frets: [1, 3, 3, 2, 1, 1], fingers: [1, 3, 4, 2, 1, 1] }
@@ -24,4 +24,16 @@ test('finds the strings under one finger', () => {
 test('a shape needs enough neck above the capo', () => {
   assert.equal(fitsNeck(highF, 10), true)
   assert.equal(fitsNeck(highF, 9), false)
+})
+
+test('names the lowest note when it is not the root', () => {
+  assert.equal(slashBass('C', 0, 0), '')
+  assert.equal(slashBass('C', 0, 4), '/E')
+  assert.equal(slashBass('Bbm', 10, 1), '/Db')
+  assert.equal(slashBass('Bbm', 10, 5), '/F')
+  // spelled from the chord's own name
+  assert.equal(slashBass('F#', 6, 10), '/A#')
+  assert.equal(slashBass('Gb', 6, 10), '/Bb')
+  assert.equal(slashBass('Abm', 8, 11), '/Cb')
+  assert.equal(slashBass('C#', 1, 5), '/E#')
 })
