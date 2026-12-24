@@ -1,0 +1,26 @@
+/* listen-phone.css - on a phone the Listen page shows one part at a time: the star chart, the fretboard or the tuner */
+.phone-tabs { display: none; }
+
+@media (max-width: 700px) {
+  .listen { --tabs: 62px; display: flex; flex-direction: column; box-sizing: border-box; min-height: 100svh; padding-bottom: var(--tabs); }
+  .listen[data-tab='chart'] :is(.guitar-space, .now-tuner),
+  .listen[data-tab='fretboard'] :is(.board, .simplify-button, .style-panel-anchor),
+  .listen[data-tab='tuner'] :is(.guitar-space, .simplify-button, .style-panel-anchor, .dial, .now-key, .now-chord, .song, .try-next) { display: none; }
+
+  /* the part on show fills the window */
+  .listen:not([data-tab='fretboard']) .theory-space, .guitar-space { flex: 1; }
+  .listen[data-tab='fretboard'] .theory-space { padding-bottom: 0; }
+  .listen[data-tab='tuner'] .now-tuner { border-top: 0; }
+
+  .phone-tabs {
+    position: fixed; z-index: 10; inset: auto 0 0; display: grid; grid-template-columns: repeat(3, 1fr);
+    box-sizing: border-box; height: var(--tabs); border-top: 1.5px solid #6a5fb8; background: var(--black);
+  }
+  .phone-tabs a {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+    color: var(--muted); font: 600 15px/1 var(--button); letter-spacing: .02em; text-decoration: none;
+  }
+  .phone-tabs a[aria-current] { color: var(--gold); }
+  .phone-tabs a:focus-visible { outline: 3px solid var(--cream); outline-offset: -4px; }
+  .phone-tabs svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+}

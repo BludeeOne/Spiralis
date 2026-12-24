@@ -3,6 +3,7 @@
 **/
 
 import { useCallback, useRef, useState, useEffect } from 'react'
+import { useLocation } from 'react-router-dom'
 
 import { addTyped, analyze, getScale } from '../api'
 import { useMic, type ChunkInfo } from '../audio/useMic'
@@ -21,12 +22,15 @@ import { Dial } from '../components/listen/Dial'
 import { GuitarPicker } from '../components/listen/GuitarPicker'
 import { KeyPanel } from '../components/listen/KeyPanel'
 import { ListenButton } from '../components/listen/ListenButton'
+import { PhoneTabs } from '../components/listen/PhoneTabs'
+import { phoneTab } from '../components/listen/phoneTab'
 import { Song } from '../components/listen/Song'
 import { StylePanel } from '../components/listen/StylePanel'
 import { TryNext } from '../components/listen/TryNext'
 import { Tuner } from '../components/listen/Tuner'
 import {Fretboard} from '../components/listen/Fretboard'
 import './listen.css'
+import './listen-phone.css'
 
 
 // this commit weak is for upstrokes, currently trying to focus on down strokes, will see if turning off upstrokes fucks anything
@@ -180,6 +184,7 @@ export default function Listen() {
   const mic = useMic(onChunk, example.ringing) // or it would hear the example as your playing
   const pending = new Set((committed ?? heard)?.pending ?? [])
 
+  const tab = phoneTab(useLocation().hash)
   const guitarSpace = useRef<HTMLElement>(null)
   const guitarSeen = useOnScreen(guitarSpace)
   const [simpleTheory, setSimpleTheory] = useSaved('simple-theory')
@@ -196,7 +201,7 @@ export default function Listen() {
   }, stylePanel, styleButton)
 
   return (
-    <main className="listen">
+    <main className="listen" data-tab={tab}>
       <section className={simpleTheory ? 'theory-space simple' : 'theory-space'} aria-label="Theory">
         <div className="listen-inner">
           <button type="button" className="simplify-button" onClick={() => setSimpleTheory(!simpleTheory)}>
@@ -253,6 +258,8 @@ export default function Listen() {
             leftHanded={leftHanded} onLeftHanded={setLeftHanded} />
         </div>
       </section>
+
+      <PhoneTabs current={tab} />
     </main>
   )
 }
