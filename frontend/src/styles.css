@@ -83,10 +83,13 @@ code { font-size: .9em; color: var(--text); }
 .chord-shapes { display: grid; grid-template-columns: 32px 158px 32px; align-items: center; min-height: 166px; }
 /* all in one row whatever order they come in, so the diagram stays first for screen readers */
 .chord-shapes > :not(p) { grid-row: 1; }
-.chord-shapes button { width: 32px; height: 32px; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: var(--panel); }
-.chord-shapes button:hover:enabled { border-color: var(--gold); }
+.chord-shapes > button:not(.chord-hear) { width: 32px; height: 32px; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: var(--panel); }
+.chord-shapes > button:not(.chord-hear):hover:enabled { border-color: var(--gold); }
 .chord-shapes p { grid-column: 2; margin: 0; text-align: center; color: var(--muted); font-size: .88rem; }
-.chord-diagram { grid-column: 2; display: block; width: 100%; animation: land .28s ease-out; }
+.chord-hear { grid-column: 2; position: relative; padding: 0; border: 0; background: none; }
+.chord-hear-icon { position: absolute; left: 3px; bottom: 8px; width: 11px; height: 11px; fill: var(--gold); }
+.chord-hear:hover .chord-hear-icon { transform: scale(1.35); }
+.chord-diagram { display: block; width: 100%; animation: land .28s ease-out; }
 .chord-diagram text { font: 600 11px var(--body); fill: var(--muted); text-anchor: middle; dominant-baseline: central; }
 .chord-diagram .chord-diagram-capo { fill: var(--text); }
 .chord-diagram .chord-diagram-finger { font-weight: 700; fill: var(--night); }

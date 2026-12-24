@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
 import type { ScaleResponse } from '../types'
-import { scaleWalk } from './scaleWalk.ts'
+import { scaleWalk, strumNotes } from './scaleWalk.ts'
 
 const STEPS = {
   'major pentatonic': [0, 2, 4, 7, 9],
@@ -63,4 +63,10 @@ test('climbs every scale from its root, skipping nothing, wherever the capo is',
       }
     }
   }
+})
+
+test('strums the played strings from low to high, counting the capo', () => {
+  const openC = { frets: [null, 3, 2, 0, 1, 0], fingers: [0, 3, 2, 0, 1, 0] }
+  assert.deepEqual(strumNotes(openC, 0).map((n) => n.midi), [48, 52, 55, 60, 64]) // C E G C E
+  assert.deepEqual(strumNotes(openC, 3)[0], { string: 1, fret: 6, midi: 51 })
 })
