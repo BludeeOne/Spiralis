@@ -46,6 +46,7 @@ body:has(.listen) { background: #0b090c; }
 .listen-meter { width: 84px; height: 6px; overflow: hidden; background: #4a4350; }
 .listen-meter i { display: block; height: 100%; background: var(--muted); transform-origin: 0 0; transition: transform .12s linear; }
 .listen-meter.open i { background: var(--gold); }
+.listen-bpm { color: var(--cream); font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 /* The sky keeps its shape and fades out, however tall the theory space gets */
 .theory-space { position: relative; padding-bottom: 32px; }
@@ -114,10 +115,10 @@ body:has(.listen) { background: #0b090c; }
 .dial-mini circle { fill: var(--black); stroke: #7d70d8; stroke-width: 2; }
 .dial-mini path { fill: #b01521; stroke: var(--cream); stroke-width: 2; stroke-linejoin: round; }
 
-/* The key, the chord playing now and the tuner, beside the dial or under it in a narrower window. Dark behind the words. */
+/* The key, the chord playing now, the tuner and the song, beside the dial or under it in a narrower window. Dark behind the words. */
 .board {
-  display: grid; gap: 16px; grid-template-columns: minmax(0, 700fr) repeat(2, minmax(0, 297fr));
-  grid-template-areas: "dial now now" "dial prog suggest" "timeline timeline timeline";
+  display: grid; gap: 16px; grid-template-columns: minmax(0, 700fr) minmax(0, 610fr);
+  grid-template-areas: "dial now" "suggest suggest";
 }
 .now-playing { grid-area: now; position: relative; min-width: 0; margin-bottom: 8px; background: rgb(11 9 12 / .8); box-shadow: 0 0 30px 16px rgb(11 9 12 / .8); }
 .now-playing > section { position: relative; padding: 12px 0 14px; }
@@ -173,19 +174,54 @@ body:has(.listen) { background: #0b090c; }
 .tuner-star { position: absolute; bottom: -2px; width: 48px; translate: -50%; fill: var(--cream); transition: left .08s linear; }
 .tuner-ruler.in-tune .tuner-star { fill: #5cf0a5; }
 .tuner-ruler.held { opacity: .65; }
-@media (prefers-reduced-motion: reduce) { .chord-name, .chord-diagram { animation: none; } }
+
+.song { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 10px 20px; }
+.now-playing .song h2 { font: 400 40px/44px var(--brush); color: var(--cream); }
+.song-clear { height: 44px; padding: 0 20px; border: 2px solid var(--cream); border-radius: 10px; background: none; color: var(--cream); font: 600 20px/1 var(--button); letter-spacing: .02em; }
+.song-clear:hover:enabled { border-color: var(--gold); color: var(--gold); }
+.song-tiles { display: flex; gap: 8px; width: calc(100% + 10px); min-height: 110px; margin: -2px -5px; padding: 5px; overflow-x: auto; list-style: none; }
+.song-tiles li { position: relative; flex: none; }
+.song-tile {
+  display: grid; grid-template: auto 1fr / auto 1fr; width: 114px; height: 96px; padding: 10px 10px 6px;
+  border: 0; border-radius: 10px; color: var(--ink); text-align: left; font: 600 18px/1 var(--button); animation: tile-land .2s ease-out;
+}
+.song-tile.mood-home { background: var(--gold); }
+.song-tile.mood-bright { background: #ff7458; }
+.song-tile.mood-moody { background: #b3a5f5; }
+.song-tile.mood-borrowed { background: #e9dfcf; }
+.song-tile span + span { justify-self: end; }
+.song-tile strong { grid-column: 1 / -1; align-self: end; font-family: var(--display); font-weight: 600; line-height: 1.1; }
+.song-tile[aria-pressed=true] { box-shadow: 0 0 0 2px var(--black), 0 0 0 5px var(--cream); }
+.song-remove { position: absolute; right: -4px; bottom: -4px; width: 30px; height: 30px; padding: 0; border: 2px solid var(--cream); border-radius: 50%; background: var(--ink); color: var(--cream); font: 700 18px/1 var(--body); }
+.song-path { flex: 1; min-width: 180px; color: var(--muted); font-weight: 500; }
+.song-path p { margin: 0; }
+.song-path .song-name { font: 400 30px/1.2 var(--brush); color: var(--cream); }
+@keyframes tile-land { from { transform: scale(1.1) rotate(-1.5deg); } }
+
+.chord-input { flex: 0 1 300px; display: flex; flex-wrap: wrap; gap: 8px; }
+.chord-input input { flex: 1; min-width: 0; height: 44px; padding: 0 16px; background: var(--black); color: var(--text); border: 2px solid #7d70d8; border-radius: 10px; font: 500 17px/1.2 var(--body); }
+.chord-input input::placeholder { color: var(--muted); }
+.chord-input input[aria-invalid=true] { border-color: var(--coral); }
+.chord-input p { flex: 1 0 100%; min-width: 0; margin: 0; color: var(--muted); font-size: .92rem; overflow-wrap: anywhere; }
+.chord-input p.bad { color: var(--coral); }
+@media (prefers-reduced-motion: reduce) { .chord-name, .chord-diagram, .song-tile { animation: none; } }
+
+/* until Try next gets its row of fingerings it lies flat under the rest */
+.suggestions { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0 32px; }
+.suggestions li:last-child { border-bottom: 1px solid var(--line); }
+.listen .panel { min-height: 104px; }
 
 @media (max-width: 1280px) {
-  .board { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: "dial dial" "now now" "prog suggest" "timeline timeline"; }
+  .board { grid-template-columns: minmax(0, 1fr); grid-template-areas: "dial" "now" "suggest"; }
   .dial { min-height: 0; aspect-ratio: 780 / 700; }
   .dial-sky { right: calc(-1 * var(--gutter)); --fade-right: linear-gradient(#000 0 0); }
   .dial-sky svg { width: 100%; }
 }
 @media (max-width: 540px) {
-  .board { grid-template-columns: minmax(0, 1fr); grid-template-areas: "dial" "now" "prog" "suggest" "timeline"; }
   .dial-mini { width: 52px; left: 0; }
   .now-playing .key-name { font-size: 40px; }
   .chord-shapes { margin: 0 auto; }
+  .chord-input { flex: 1 0 100%; }
 }
 
 .guitar-space { position: relative; overflow: hidden; min-height: 520px; padding: calc(var(--torn) * .8) 0 64px; --torn: max(10.25vw, 92px); }
