@@ -3,10 +3,11 @@ interface Props {
   listening: boolean
   paused: boolean // the scale example is playing, so the mic doesn't listen
   level: { db: number; open: boolean }
+  bpm: number | null
   onToggle: () => void
 }
 
-export function ListenButton({ listening, paused, level, onToggle }: Props) {
+export function ListenButton({ listening, paused, level, bpm, onToggle }: Props) {
   // -80 to -20 dBFS fills the meter
   const loudness = Math.max(0, Math.min(1, (level.db + 80) / 60))
 
@@ -32,6 +33,7 @@ export function ListenButton({ listening, paused, level, onToggle }: Props) {
             <i style={{ transform: `scaleX(${loudness})` }} />
           </span>
         )}
+        {listening && bpm && <span className="listen-bpm">{Math.round(bpm)} BPM</span>}
       </p>
     </div>
   )

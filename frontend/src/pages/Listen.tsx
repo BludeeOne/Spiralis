@@ -20,10 +20,9 @@ import { Dial } from '../components/listen/Dial'
 import { GuitarPicker } from '../components/listen/GuitarPicker'
 import { KeyPanel } from '../components/listen/KeyPanel'
 import { ListenButton } from '../components/listen/ListenButton'
-import { ProgressionPanel } from '../components/listen/ProgressionsPanel'
 import { ScalesPicker } from '../components/listen/ScalesPicker'
+import { Song } from '../components/listen/Song'
 import { SuggestedPanel } from '../components/listen/SuggestedPanel'
-import { Timeline } from '../components/listen/Timeline'
 import { Tuner } from '../components/listen/Tuner'
 import {Fretboard} from '../components/listen/Fretboard'
 import './listen.css'
@@ -194,7 +193,8 @@ export default function Listen() {
     <main className="listen">
       <section className="theory-space" aria-label="Theory">
         <div className="listen-inner">
-          <ListenButton listening={mic.listening} paused={example.ringing} level={mic.level}
+          {/* BPM comes from strong-strum spacing in the browser; the backend's is always empty for short chunks */}
+          <ListenButton listening={mic.listening} paused={example.ringing} level={mic.level} bpm={mic.bpm}
             onToggle={mic.listening ? mic.stop : mic.start} />
 
           {(mic.error || backendError) && <p className="alert" role="alert">{mic.error ?? backendError}</p>}
@@ -208,13 +208,11 @@ export default function Listen() {
                 selected={selected !== null ? history[selected] ?? null : null} pending={pending.has('identify_chord')}
                 preview={preview} capo={capo} frets={GUITARS[guitar].frets} leftHanded={leftHanded} onHear={example.strum} />
               <Tuner analyser={example.ringing ? null : mic.analyser} />
+              <Song history={history} keyInfo={committed?.key ?? null} progression={committed?.progression ?? []} name={committed?.progression_name ?? null}
+                selected={selected} onSelect={setSelected} onAdd={addChords} onRemove={removeChord} onClear={reset} />
             </div>
-            <ProgressionPanel progression={committed?.progression ?? []} pending={pending.has('simple_numeral')} />
             <SuggestedPanel suggestions={suggestions} pending={pending.has('suggest_next')} style={style} onStyle={changeStyle}
               onAdd={addChord} onPreview={setPointedAt} />
-            {/* BPM now comes from strong-strum spacing in the browser; the backend's is always empty for short chunks */}
-            <Timeline history={history} selected={selected} onSelect={setSelected}
-              bpm={mic.bpm} onAdd={addChords} onRemove={removeChord} onClear={reset} />
           </div>
         </div>
       </section>
