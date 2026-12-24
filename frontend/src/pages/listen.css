@@ -169,7 +169,9 @@ body:has(.listen) { background: #0b090c; }
 .neck-space .shout { position: absolute; inset: 0; pointer-events: none; transition: opacity .3s; }
 .shout.hidden { opacity: 0; }
 .shout text { font-family: 'Bangers', cursive; stroke: var(--ink); stroke-linejoin: round; paint-order: stroke; }
-@media (max-width: 700px) { .neck-space .shout { display: none; } }
+@media (max-width: 800px) { .neck-space .shout { display: none; } }
+/* the boxes under the neck stop short of the word, and go on two rows if they have to */
+@media (min-width: 801px) { .caption-row { max-width: calc(63vw - 12px - max(var(--gutter), 50vw - 671px)); } }
 .fretboard-wood { fill: var(--wood); stroke: var(--ink); stroke-width: 3.4; }
 .fretboard-string { fill: none; stroke: var(--string); }
 .fretboard-letter, .fretboard-capo {
