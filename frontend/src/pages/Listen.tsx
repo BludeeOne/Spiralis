@@ -14,12 +14,14 @@ import type { PitchClass, ScaleResponse, Suggestion } from '../types'
 
 import { ChordPanel } from '../components/listen/ChordPanel'
 import { KeyPanel } from '../components/listen/KeyPanel'
+import { ListenButton } from '../components/listen/ListenButton'
 import { ProgressionPanel } from '../components/listen/ProgressionsPanel'
 import { ScalesPanel } from '../components/listen/ScalesPanel'
 import { SuggestedPanel } from '../components/listen/SuggestedPanel'
 import { Timeline } from '../components/listen/Timeline'
 import { Tuner } from '../components/listen/Tuner'
 import {Fretboard} from '../components/listen/Fretboard'
+import './listen.css'
 
 
 // this commit weak is for upstrokes, currently trying to focus on down strokes, will see if turning off upstrokes fucks anything
@@ -170,47 +172,44 @@ export default function Listen() {
 
 
   return (
-    <div className="app">
-      <header className="top">
-        <p className="status" aria-live="polite">
-          {!mic.listening ? <><i className="dot" /> Not listening</>
-            : example.ringing ? <><i className="dot" /> Mic paused for the example</>
-            : <><i className="dot live" /> {mic.level.open ? 'Hearing sound' : 'Listening'}</>}
-          {mic.listening && !example.ringing && (
-            //input meter: -80…-20 dBFS. Gold once the noise gate opens, so you can tell
-            //"mic hears nothing" apart from "mic hears it but no chord matched"
-            <span className={`meter ${mic.level.open ? 'open' : ''}`} aria-hidden="true">
-              <i style={{ width: `${Math.max(0, Math.min(100, ((mic.level.db + 80) / 60) * 100))}%` }} />
-            </span>
+    <main className="listen">
+      <section className="theory-space" aria-label="Theory">
+        <div className="listen-inner">
+          <ListenButton listening={mic.listening} paused={example.ringing} level={mic.level}
+            onToggle={mic.listening ? mic.stop : mic.start} />
+
+          {(mic.error || backendError) && <p className="alert" role="alert">{mic.error ?? backendError}</p>}
+
+          <div className="board">
+            <KeyPanel keyInfo={committed?.key ?? null} pending={pending.has('estimate_key')} />
+            {/* big name = last committed chord; small line under it = what's being heard right now */}
+            <ChordPanel live={committed?.chord ?? null} notes={heard?.notes ?? []} listening={mic.listening}
+              selected={selected !== null ? history[selected] ?? null : null} pending={pending.has('identify_chord')}
+              preview={preview} capo={capo} frets={GUITARS[guitar].frets} leftHanded={leftHanded} onHear={example.strum} />
+            <ProgressionPanel progression={committed?.progression ?? []} pending={pending.has('simple_numeral')} />
+            <Tuner analyser={example.ringing ? null : mic.analyser} />
+            <SuggestedPanel suggestions={suggestions} pending={pending.has('suggest_next')}
+              onAdd={(name) => addChords(name).catch(report)} onPreview={setPointedAt} />
+            {/* BPM now comes from strong-strum spacing in the browser; the backend's is always empty for short chunks */}
+            <Timeline history={history} selected={selected} onSelect={setSelected}
+              bpm={mic.bpm} onAdd={addChords} onRemove={removeChord} onClear={reset} />
+          </div>
+        </div>
+      </section>
+
+      <section className={`guitar-space ${guitar}`} aria-label="Guitar">
+        <img className="torn-edge" src="/listen/torn-edge.webp" alt="" />
+        <div className="listen-inner">
+          {committed?.key && (
+            <Fretboard data={scale} keyInfo={committed.key} keyPcs={keyPcs} pick={scalePick} onPick={setScalePick}
+              showBorrowed={showBorrowed} onShowBorrowed={setShowBorrowed}
+              highlights={highlights} onHighlights={setHighlights}
+              guitar={guitar} onGuitar={pickGuitar} capo={capo} onCapo={setCapo}
+              leftHanded={leftHanded} onLeftHanded={setLeftHanded} example={example} />
           )}
-        </p>
-        <button className="ghost" onClick={reset} disabled={!history.length}>Clear session</button>
-      </header>
-
-      {(mic.error || backendError) && <p className="alert" role="alert">{mic.error ?? backendError}</p>}
-
-      <main className="board">
-        <KeyPanel keyInfo={committed?.key ?? null} pending={pending.has('estimate_key')} />
-        {/* big name = last committed chord; small line under it = what's being heard right now */}
-        <ChordPanel live={committed?.chord ?? null} notes={heard?.notes ?? []} listening={mic.listening}
-          selected={selected !== null ? history[selected] ?? null : null} pending={pending.has('identify_chord')}
-          preview={preview} capo={capo} frets={GUITARS[guitar].frets} leftHanded={leftHanded} onHear={example.strum} />
-        <ProgressionPanel progression={committed?.progression ?? []} pending={pending.has('simple_numeral')} />
-        <Tuner analyser={example.ringing ? null : mic.analyser} />
-        <SuggestedPanel suggestions={suggestions} pending={pending.has('suggest_next')}
-          onAdd={(name) => addChords(name).catch(report)} onPreview={setPointedAt} />
-        {/* BPM now comes from strong-strum spacing in the browser; the backend's is always empty for short chunks */}
-        <Timeline history={history} selected={selected} onSelect={setSelected}
-          listening={mic.listening} onToggle={mic.listening ? mic.stop : mic.start} bpm={mic.bpm} onAdd={addChords} onRemove={removeChord} />
-        <ScalesPanel scales={committed?.scales ?? []} pending={pending.has('fitting_scales')} />
-        {committed?.key && (
-          <Fretboard data={scale} keyInfo={committed.key} keyPcs={keyPcs} pick={scalePick} onPick={setScalePick}
-            showBorrowed={showBorrowed} onShowBorrowed={setShowBorrowed}
-            highlights={highlights} onHighlights={setHighlights}
-            guitar={guitar} onGuitar={pickGuitar} capo={capo} onCapo={setCapo}
-            leftHanded={leftHanded} onLeftHanded={setLeftHanded} example={example} />
-        )}
-      </main>
-    </div>
+          <ScalesPanel scales={committed?.scales ?? []} pending={pending.has('fitting_scales')} />
+        </div>
+      </section>
+    </main>
   )
 }

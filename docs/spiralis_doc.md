@@ -193,7 +193,7 @@ npm run dev
 
 The frontend runs on port `5173`.
 
-Open [http://localhost:5173](http://localhost:5173) and press Play to grant microphone access.
+Open [http://localhost:5173](http://localhost:5173) and press **Start listening** to grant microphone access.
 
 Essentia provides prebuilt packages for macOS and Linux. If you're on Windows, using WSL is probably the easiest option.
 

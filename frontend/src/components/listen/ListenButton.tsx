@@ -1,0 +1,38 @@
+/** ListenButton.tsx — starts and stops the mic, and shows what it hears */
+interface Props {
+  listening: boolean
+  paused: boolean // the scale example is playing, so the mic doesn't listen
+  level: { db: number; open: boolean }
+  onToggle: () => void
+}
+
+export function ListenButton({ listening, paused, level, onToggle }: Props) {
+  // -80 to -20 dBFS fills the meter
+  const loudness = Math.max(0, Math.min(1, (level.db + 80) / 60))
+
+  return (
+    <div className="listen-control">
+      <button type="button" className={listening ? 'listen-button on' : 'listen-button'} onClick={onToggle}>
+        <svg viewBox="0 0 20 20" aria-hidden="true">
+          {listening ? <rect x="3" y="3" width="14" height="14" rx="2" /> : (
+            <>
+              <rect x="7" y="1.5" width="6" height="10.5" rx="3" />
+              <path d="M3.5 9.5a6.5 6.5 0 0 0 13 0M10 16v3" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+            </>
+          )}
+        </svg>
+        {listening ? 'Stop listening' : 'Start listening'}
+      </button>
+      <p className="listen-status" aria-live="polite">
+        {listening && (paused ? 'Mic paused for the example' : level.open ? 'Hearing sound' : 'Listening')}
+        {listening && !paused && (
+          // gold once the noise gate opens, so you can tell "mic hears nothing"
+          // apart from "mic hears it but no chord matched"
+          <span className={level.open ? 'listen-meter open' : 'listen-meter'} aria-hidden="true">
+            <i style={{ transform: `scaleX(${loudness})` }} />
+          </span>
+        )}
+      </p>
+    </div>
+  )
+}

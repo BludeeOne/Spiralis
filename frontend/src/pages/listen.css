@@ -1,0 +1,72 @@
+/* listen.css - the Listen page's frame: a night sky for the theory, a torn edge, and the guitar's space below it.
+   The panels standing on it still get their look from styles.css. */
+.listen, .nav-listen {
+  --black: #0b090c;
+  --ink: #140f1c;        /* text on gold */
+  --cream: #f6ead6;      /* text on black */
+  --gold: #f7b733;
+  --brush: 'Sedgwick Ave Display', cursive;
+  --button: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --gutter: clamp(16px, 4.4vw, 64px);
+}
+
+/* Shows when a Mac or phone bounces past the end of the page. */
+body:has(.listen) { background: #0b090c; }
+
+/* the panels, darkened to sit on the new backgrounds */
+.listen {
+  --night: var(--black);
+  --panel: #15111e;
+  --line: #453d6b;
+  --text: var(--cream);
+  --muted: #b9aec8;
+  background: var(--black);
+  color: var(--text);
+}
+.listen-inner { position: relative; max-width: 1470px; margin: 0 auto; padding: 0 var(--gutter); }
+
+/* Nav bar: the listen button stands between its two ends */
+/* (two classes, to win over .nav in styles.css whatever order the files load in) */
+.nav.nav-listen { max-width: 1470px; padding: 16px var(--gutter); pointer-events: none; }
+.nav-listen a { pointer-events: auto; }
+.nav-listen .nav-logo { font: 400 38px/44px var(--brush); color: var(--cream); }
+.nav-listen .nav-links .cta { padding: 0; border: 0; border-radius: 0; font: 600 20px/44px var(--button); letter-spacing: .02em; color: var(--cream); text-decoration: underline; text-underline-offset: 4px; }
+.nav-listen .nav-logo:hover, .nav-listen .nav-links .cta:hover { color: var(--gold); }
+
+.listen-control { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 20px; min-height: 76px; margin-bottom: 12px; }
+.listen-button {
+  grid-column: 2; display: flex; justify-content: center; align-items: center; gap: 10px; width: 200px; height: 44px;
+  border: 2px solid var(--gold); border-radius: 10px; background: var(--gold); color: var(--ink);
+  font: 600 21px/1 var(--button); letter-spacing: .02em; white-space: nowrap;
+}
+.listen-button.on { background: var(--black); color: var(--cream); }
+.listen-button svg { width: 19px; height: 19px; fill: currentColor; }
+.listen-button.on svg { width: 15px; height: 15px; }
+.listen-status { display: flex; align-items: center; gap: 10px; margin: 0; font-weight: 500; }
+.listen-meter { width: 84px; height: 6px; overflow: hidden; background: #4a4350; }
+.listen-meter i { display: block; height: 100%; background: var(--muted); transform-origin: 0 0; transition: transform .12s linear; }
+.listen-meter.open i { background: var(--gold); }
+
+/* The sky keeps its shape and fades out, however tall the theory space gets */
+.theory-space { position: relative; padding-bottom: 32px; }
+.theory-space::before {
+  content: ''; position: absolute; inset: 0; height: min(100%, max(998px, 60vw));
+  background: linear-gradient(transparent 70%, var(--black)), url('/listen/night.webp') center top / cover;
+}
+
+.guitar-space { position: relative; overflow: hidden; min-height: 520px; padding: calc(var(--torn) * .8) 0 64px; --torn: max(10.25vw, 92px); }
+/* rays from behind the headstock, under a screen of dots */
+.guitar-space.electric {
+  background:
+    radial-gradient(circle, rgb(92 6 14 / .55) 27%, transparent 30%) 0 0 / 13px 13px,
+    repeating-conic-gradient(at 120px 470px, #b3131f 0deg 5deg, #8c0d18 5deg 10deg);
+}
+.guitar-space.acoustic { background: #8a4a1c url('/listen/wood.webp') center / cover; }
+.torn-edge { position: absolute; top: -1px; left: 50%; height: var(--torn); aspect-ratio: 2940 / 300; transform: translateX(-50%); pointer-events: none; }
+.guitar-space .listen-inner { display: flex; flex-direction: column; gap: 16px; }
+
+/* no room beside the button: it goes under the logo and the sign in link */
+@media (max-width: 900px) {
+  .listen-control { display: flex; flex-direction: column; gap: 10px; padding-top: 76px; }
+  .listen-status { min-height: 24px; }
+}
