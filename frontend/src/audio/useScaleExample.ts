@@ -9,6 +9,7 @@ import { pluck } from './pluck'
 
 const BPM = 100
 const NOTE_SEC = 60 / BPM / 2 // eighth notes
+const STRUM_LEVEL = 0.65 // six strings at once would be too loud for the speakers and crackle
 const STRUM_SEC = 0.035 // from one string to the next in a strum
 const RING_SEC = 2.6 // how long the last notes ring before they fade
 const FADE_SEC = 0.9
@@ -30,7 +31,7 @@ export interface ScaleExample {
 interface Sound {
   ctx: AudioContext
   body: AudioNode
-  notes: Map<number, AudioBuffer> // by MIDI note, made the first time each is played
+  notes: Map<string, AudioBuffer> // by MIDI note and fret, made the first time each is played
 }
 
 // a little wood: two resonances of a guitar's body and a softer top end
@@ -45,13 +46,14 @@ function makeSound(): Sound {
   return { ctx, body, notes: new Map() }
 }
 
-function noteBuffer({ ctx, notes }: Sound, midi: number): AudioBuffer {
-  let buffer = notes.get(midi)
+function noteBuffer({ ctx, notes }: Sound, { midi, fret }: WalkNote): AudioBuffer {
+  const key = `${midi} ${fret}`
+  let buffer = notes.get(key)
   if (!buffer) {
-    const samples = pluck(ctx.sampleRate, midi)
+    const samples = pluck(ctx.sampleRate, midi, fret)
     buffer = new AudioBuffer({ length: samples.length, sampleRate: ctx.sampleRate })
     buffer.copyToChannel(samples, 0)
-    notes.set(midi, buffer)
+    notes.set(key, buffer)
   }
   return buffer
 }
@@ -83,7 +85,7 @@ export function useScaleExample(): ScaleExample {
     timers.current = [window.setTimeout(() => setPhase(null), (STOP_SEC + TAIL_SEC) * 1000)]
   }, [hush])
 
-  const start = useCallback((walk: WalkNote[], noteSec: number) => {
+  const start = useCallback((walk: WalkNote[], noteSec: number, level: number) => {
     hush()
     sound.current ??= makeSound()
     const { ctx, body } = sound.current
@@ -93,7 +95,7 @@ export function useScaleExample(): ScaleExample {
     volume.connect(body)
     current.current = volume
 
-    const buffers = walk.map(({ midi }) => noteBuffer(sound.current!, midi))
+    const buffers = walk.map((note) => noteBuffer(sound.current!, note))
     const first = ctx.currentTime + LEAD_SEC
     const end = first + walk.length * noteSec
     // timers run on the page's clock, and the speakers are a little behind the audio one
@@ -108,7 +110,8 @@ export function useScaleExample(): ScaleExample {
       const fade = again < 0 ? FADE_SEC : DAMP_SEC
 
       const string = new GainNode(ctx)
-      string.gain.setValueAtTime(1, quiet)
+      string.gain.setValueAtTime(level, time)
+      string.gain.setValueAtTime(level, quiet)
       string.gain.linearRampToValueAtTime(0, quiet + fade)
       const source = new AudioBufferSourceNode(ctx, { buffer: buffers[i] })
       source.connect(string).connect(volume)
@@ -126,13 +129,13 @@ export function useScaleExample(): ScaleExample {
   }, [hush])
 
   const play = useCallback((walk: WalkNote[]) => {
-    start(walk, NOTE_SEC)
+    start(walk, NOTE_SEC, 1)
     setPhase('playing')
   }, [start])
 
   // over in a moment, so there is nothing to stop halfway
   const strum = useCallback((chord: WalkNote[]) => {
-    start(chord, STRUM_SEC)
+    start(chord, STRUM_SEC, STRUM_LEVEL)
     setPhase('ringing out')
   }, [start])
 
