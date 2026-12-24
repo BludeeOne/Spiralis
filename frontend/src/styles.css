@@ -96,6 +96,9 @@ code { font-size: .9em; color: var(--text); }
 .suggestions { list-style: none; margin: 0; padding: 0; }
 .suggestions li { display: flex; justify-content: space-between; align-items: baseline; padding: 6px 0; border-bottom: 1px solid var(--line); }
 .suggestions li:last-child { border-bottom: 0; }
+/* on the title's line, so the panel stays as tall as it was; sized to the picked style where the browser can */
+.style-picker { float: right; margin: -35px -4px 0 0; padding: 4px 0; border: 0; border-radius: 6px; background: none; color: var(--gold); font: 600 1rem/1.2 var(--body); cursor: pointer; field-sizing: content; }
+.style-picker option { background: var(--panel); color: var(--text); }
 .s-name { font: 600 1.35rem/1.2 var(--display); }
 .suggestions button { display: flex; align-items: baseline; gap: 12px; width: 100%; padding: 0; border: 0; background: none; text-align: left; }
 .suggestions button:is(:hover, :focus-visible) .s-name { color: var(--gold); }
