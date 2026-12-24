@@ -57,12 +57,16 @@ body:has(.listen) { background: #0b090c; }
 .guitar-space { position: relative; overflow: hidden; min-height: 520px; padding: calc(var(--torn) * .8) 0 64px; --torn: max(10.25vw, 92px); }
 /* rays from behind the headstock, under a screen of dots */
 .guitar-space.electric {
+  --wood: #1d1626; --neck-edge: #54436a; --fret: #b7adc6; --inlay: #473a5c; --string: #fff3dc;
   background:
     radial-gradient(circle, rgb(92 6 14 / .55) 27%, transparent 30%) 0 0 / 13px 13px,
     repeating-conic-gradient(at 120px 470px, #b3131f 0deg 5deg, #8c0d18 5deg 10deg);
 }
-.guitar-space.acoustic { background: #8a4a1c url('/listen/wood.webp') center / cover; }
-.torn-edge { position: absolute; top: -1px; left: 50%; height: var(--torn); aspect-ratio: 2940 / 300; transform: translateX(-50%); pointer-events: none; }
+.guitar-space.acoustic {
+  --wood: #38190f; --neck-edge: #e9b45c; --fret: #d9a55a; --inlay: #6b3a20; --string: #ffdf9e;
+  background: #8a4a1c url('/listen/wood.webp') center / cover;
+}
+.torn-edge { position: absolute; top: -1px; left: 50%; height: var(--torn); aspect-ratio: 2940 / 300; transform: translateX(-50%); z-index: 1; pointer-events: none; }
 .guitar-space .listen-inner { display: flex; flex-direction: column; gap: 24px; }
 
 /* no room beside the button: it goes under the logo and the sign in link */
@@ -118,6 +122,17 @@ body:has(.listen) { background: #0b090c; }
 .fretboard-legend li { display: flex; align-items: center; gap: 8px; min-height: 38px; font: 600 15px/1 var(--body); }
 .fretboard-legend .ink-check { margin: 0; font: inherit; }
 .fretboard-legend i { width: 15px; height: 15px; border: 3px solid var(--ink); border-radius: 50%; }
+
+/* The neck runs from one side of the window to the other. The guitar's body reaches past
+   the drawing, under the boxes, until the space's own edges cut it off. */
+.fretboard { display: block; width: 100vw; margin: -12px calc(50% - 50vw); overflow: visible; }
+.fretboard-wood { fill: var(--wood); stroke: var(--ink); stroke-width: 3.4; }
+.fretboard-string { fill: none; stroke: var(--string); }
+.fretboard-letter, .fretboard-capo {
+  fill: #fff6e2; stroke: var(--ink); stroke-width: 3.4; stroke-linejoin: round; paint-order: stroke;
+  font: 400 17px var(--brush); text-anchor: middle; dominant-baseline: central;
+}
+.fretboard-capo { font: 700 13px var(--button); }
 
 .highlight-picker { position: relative; }
 .highlight-menu {
