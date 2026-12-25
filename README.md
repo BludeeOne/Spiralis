@@ -259,11 +259,11 @@ python -m tests.chord_report
 
 ### Current results
 
-**90% exact chord accuracy** across 133 strong strums. 3 are named wrong, and 10 get no name because they don't sound enough like a chord.
+**89% exact chord accuracy** across 133 strong strums. 4 are named wrong, and 10 get no name because they don't sound enough like a chord.
 
 | Chord | Accuracy |
 |---|---:|
-| C | 100% |
+| C | 95% |
 | G | 94% |
 | A | 90% |
 | E | 85% |

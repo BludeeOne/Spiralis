@@ -31,6 +31,12 @@ test('the quiet strings of a chord still count', () => {
   assert.deepEqual(hearNotes(loud.map((x, i) => x + quiet[i]), 48000)?.pcs, [4, 8, 11])
 })
 
+test('a low string under much louder ones is still the bass', () => {
+  const loud = strum([246.94, 329.63, 392], 48000)
+  const low = strum([110], 48000, .45, .015)
+  assert.equal(hearNotes(loud.map((x, i) => x + low[i]), 48000)?.bass, 9)
+})
+
 test('silence is skipped, and a recording of only silence is nothing', () => {
   assert.equal(hearNotes(new Float32Array(24000), 48000), null)
   assert.equal(hearNotes(new Float32Array(0), 48000), null)
