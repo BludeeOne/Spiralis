@@ -100,6 +100,9 @@ def test_shapes_have_the_right_notes():
         assert notes <= build(root, suffix), chord
         #only the fifth can be left out, the other notes give the chord its name
         assert build(root, suffix) - notes <= {fifth}, chord
+        #and what is left must not be all of another chord: C6 without its G is Am
+        if notes != build(root, suffix):
+            assert all(notes != build(*other) for other in EVERY_CHORD), chord
 
         #the lowest note names the chord, so C with a low E is C/E
         lowest = (STANDARD_TUNING[strings[0]] + frets[strings[0]]) % 12
