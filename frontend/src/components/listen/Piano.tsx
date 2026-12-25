@@ -7,8 +7,9 @@ import { intervalsIn, keyFace, type Highlight } from '../../session/intervals'
 import { keyNote, keyWalk } from '../../session/keyNotes'
 import { noteName } from '../../session/noteName'
 import { scaleOptions, type ScalePick } from '../../session/scalePick'
-import type { KeyInfo, PitchClass, ScaleResponse } from '../../types'
+import type { PitchClass, ScaleResponse } from '../../types'
 import { FretboardBar } from './FretboardBar'
+import { KeySelects, type KeyChoice } from './KeySelects'
 import { backOf, blacks, BLACK_H, BLACK_W, KEY_H, KEY_W, SHOWN, whites } from './keyboard'
 import { Boogie, PianoInside } from './PianoArt'
 import { PianoScroll } from './PianoScroll'
@@ -20,7 +21,7 @@ const PRESS = 8 // how far a key goes down
 
 interface Props {
   scale: ScaleResponse | null // null before there is a key, or when the scale could not be loaded
-  keyInfo: KeyInfo | null
+  keyChoice: KeyChoice
   keyPcs: PitchClass[]
   pick: ScalePick
   onPick: (pick: ScalePick) => void
@@ -32,7 +33,8 @@ interface Props {
   simple: boolean // the simplified look: only the keys, no grand piano around them
 }
 
-export function Piano({ scale, keyInfo, keyPcs, pick, onPick, showBorrowed, onShowBorrowed, highlights, onHighlights, example, simple }: Props) {
+export function Piano({ scale, keyChoice, keyPcs, pick, onPick, showBorrowed, onShowBorrowed, highlights, onHighlights, example, simple }: Props) {
+  const keyInfo = keyChoice.found
   const rise = simple ? RISE.simple : RISE.full
   const open = pick === 'none'
   const { down, hold, letGo, stop } = example
@@ -77,7 +79,7 @@ export function Piano({ scale, keyInfo, keyPcs, pick, onPick, showBorrowed, onSh
     <>
       {keyInfo ? (
         <FretboardBar
-          title="Piano" scales={[['none', 'None'], ...scaleOptions(keyInfo.mode)]} keyMode={keyInfo.mode} pick={pick} onPick={onPick}
+          title="Piano" keyChoice={keyChoice} scales={[['none', 'None'], ...scaleOptions(keyInfo.mode)]} keyMode={keyInfo.mode} pick={pick} onPick={onPick}
           hear={open ? undefined : { playing: example.playing, canPlay: scale !== null, onHear: example.playing ? stop : () => example.play(walk) }}
           highlights={highlights} available={scale ? intervalsIn(scale).map((i) => i.name) : []} onHighlights={onHighlights}
           hasBorrowed={scale?.pcs.some((pc) => !keyPcs.includes(pc)) ?? false} showBorrowed={showBorrowed} onShowBorrowed={onShowBorrowed}
@@ -85,7 +87,8 @@ export function Piano({ scale, keyInfo, keyPcs, pick, onPick, showBorrowed, onSh
       ) : (
         <div className="caption-box">
           <h2>Piano</h2>
-          <p>Scales appear once a key is found</p>
+          <KeySelects {...keyChoice} />
+          <p>or play a few chords, to see its scales</p>
         </div>
       )}
       <div className="piano-stage">

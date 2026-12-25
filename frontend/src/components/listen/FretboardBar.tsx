@@ -5,9 +5,11 @@ import type { Highlight, Interval } from '../../session/intervals'
 import { shownPick, type ScalePick } from '../../session/scalePick'
 import { usePhone } from '../../session/usePhone'
 import { HighlightPicker } from './HighlightPicker'
+import { KeySelects, type KeyChoice } from './KeySelects'
 
 interface Props {
   title: string
+  keyChoice: KeyChoice
   scales: [ScalePick, string][]
   keyMode: string
   pick: ScalePick
@@ -32,7 +34,7 @@ interface Props {
 }
 
 export function FretboardBar({
-  title, scales, keyMode, pick, onPick, hear, highlights, available, onHighlights, capo, hasBorrowed, showBorrowed, onShowBorrowed, children,
+  title, keyChoice, scales, keyMode, pick, onPick, hear, highlights, available, onHighlights, capo, hasBorrowed, showBorrowed, onShowBorrowed, children,
 }: Props) {
   const phone = usePhone()
   const legend = pick !== 'none' && (
@@ -53,6 +55,7 @@ export function FretboardBar({
   return (
     <div className="caption-box fretboard-bar">
       <h2>{title}</h2>
+      <KeySelects {...keyChoice} />
 
       <label>
         Scale

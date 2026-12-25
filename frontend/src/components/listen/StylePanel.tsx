@@ -45,7 +45,7 @@ export function StylePanel({ panel, style, onStyle, keyInfo, piano, capo, frets,
         ))}
       </div>
       {!style ? <p>Try next follows the key.</p>
-        : !keyInfo ? <p>Play or type a chord to see this style’s progressions in your key.</p>
+        : !keyInfo ? <p>Pick a key or play a chord to see this style’s progressions.</p>
         : loops?.map((loop, l) => {
           const sounding = loop === picked ? soundingChord(loop, example) : -1
           const going = sounding >= 0 && sounding < loop.length - 1

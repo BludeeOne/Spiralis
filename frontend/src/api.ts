@@ -2,6 +2,7 @@
  * api.ts — every request to the backend. The Vite dev server proxies /api to FastAPI on :8000.
  */
 import type { Heard } from './audio/chroma'
+import type { PickedKey } from './session/keyPick'
 import type { SongContent } from './session/songDraft'
 import type { Style } from './session/styles'
 import type { AnalyzeResponse, ChordShape, HistoryItem, KeyShape, SavedSong, ScaleResponse, Settings, Suggestion, TypedResponse, User } from './types'
@@ -28,11 +29,11 @@ function getErrorMessage(detail: unknown): string {
 
 
 /** Names the chord from the notes heard in a piece of sound, or null for silence. */
-export async function nameHeard(heard: Heard | null, history: HistoryItem[], style: Style | null): Promise<AnalyzeResponse> {
+export async function nameHeard(heard: Heard | null, history: HistoryItem[], style: Style | null, key: PickedKey | null): Promise<AnalyzeResponse> {
   const res = await fetch('/api/heard', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ ...(heard ?? { chroma: null, pcs: [], bass: null }), history, style }),
+    body: JSON.stringify({ ...(heard ?? { chroma: null, pcs: [], bass: null }), history, style, key }),
   })
   if (res.status === 422) throw new Error(getErrorMessage((await res.json()).detail))
   if (!res.ok) throw new Error(`The backend returned ${res.status}. Check the uvicorn terminal for the traceback.`)
@@ -40,11 +41,11 @@ export async function nameHeard(heard: Heard | null, history: HistoryItem[], sty
 }
 
 /** Adds typed chords to the history. The error says which chord can't be read. */
-export async function addTyped(text: string, history: HistoryItem[], style: Style | null): Promise<TypedResponse> {
+export async function addTyped(text: string, history: HistoryItem[], style: Style | null, key: PickedKey | null): Promise<TypedResponse> {
   const res = await fetch('/api/chords', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ text, history, style }),
+    body: JSON.stringify({ text, history, style, key }),
   })
   if (res.status === 422) throw new Error(getErrorMessage((await res.json()).detail))
   if (!res.ok) throw new Error(`The backend returned ${res.status}. Check the uvicorn terminal for the traceback.`)

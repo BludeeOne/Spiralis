@@ -13,6 +13,7 @@ import type { PitchClass, ScaleResponse } from "../../types"
 import { Burst } from './Burst'
 import { FretboardBar } from './FretboardBar'
 import { GuitarArt } from './GuitarArt'
+import type { KeyChoice } from './KeySelects'
 import { BRIDGE_X, EDGE_X, FRET_W, fretX, FULL, NUT_X, PHONE, PHONE_PLAIN, PLAIN, rowY, SHOWN, TUNING } from './neck'
 import { LetterStrip, PhoneBoard } from './PhoneNeck'
 import { useNeckFollow } from './useNeckFollow'
@@ -32,6 +33,7 @@ const INK = 'var(--ink)'
 
 interface Props {
     data: ScaleResponse | null // null when the scale could not be loaded
+    keyChoice: KeyChoice
     keyMode: string
     keyPcs: PitchClass[]
     pick: ScalePick
@@ -51,7 +53,7 @@ interface Props {
 }
 
 export function Fretboard({
-    data, keyMode, keyPcs, pick, onPick, showBorrowed, onShowBorrowed, highlights, onHighlights,
+    data, keyChoice, keyMode, keyPcs, pick, onPick, showBorrowed, onShowBorrowed, highlights, onHighlights,
     guitar, capo, onCapo, leftHanded, simple, example, picked, children,
 }: Props) {
     // notes of the picked scale that the key doesn't have, like Eb in C Dorian
@@ -125,7 +127,7 @@ export function Fretboard({
     return (
         <>
             <FretboardBar
-                title="Fretboard" scales={scaleOptions(keyMode)} keyMode={keyMode} pick={pick} onPick={onPick}
+                title="Fretboard" keyChoice={keyChoice} scales={scaleOptions(keyMode)} keyMode={keyMode} pick={pick} onPick={onPick}
                 hear={{ playing: example.playing, canPlay: data !== null, onHear: example.playing ? stop : () => example.play(walk) }}
                 highlights={highlights} available={intervals.map((i) => i.name)} onHighlights={onHighlights}
                 capo={{ fret: capo, max: GUITARS[guitar].maxCapo, onCapo }}

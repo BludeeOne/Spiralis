@@ -15,6 +15,7 @@ import { scaleName } from '../session/scalePick'
 import { useDismiss } from '../session/useDismiss'
 import { useOnScreen } from '../session/useOnScreen'
 import { MAX_SONG_CHORDS } from '../session/songDraft'
+import type { PickedKey } from '../session/keyPick'
 import type { Style } from '../session/styles'
 import { usePhone } from '../session/usePhone'
 import { useSession, type ScaleView } from '../session/useSession'
@@ -26,6 +27,7 @@ import { ChordPanel } from '../components/listen/ChordPanel'
 import { Constellation } from '../components/listen/Constellation'
 import { GuitarPicker } from '../components/listen/GuitarPicker'
 import { KeyPanel } from '../components/listen/KeyPanel'
+import { KeySelects, type KeyChoice } from '../components/listen/KeySelects'
 import { ListenButton } from '../components/listen/ListenButton'
 import { Piano } from '../components/listen/Piano'
 import { PhoneTabs } from '../components/listen/PhoneTabs'
@@ -51,8 +53,8 @@ const describe = (err: unknown) =>
 
 export default function Listen() {
   const {
-    draft, committed, heard, history, historyRef, selected, views, instrument, capo: keptCapo, style, styleRef,
-    setHeard, setSelected, changeView, pickInstrument, setCapo, pickStyle, commit, reset,
+    draft, committed, heard, history, historyRef, selected, views, instrument, capo: keptCapo, style, styleRef, pickedKey, pickedKeyRef,
+    setHeard, setSelected, changeView, pickInstrument, setCapo, pickStyle, pickKey, commit, reset,
   } = useSession()
   const [backendError, setBackendError] = useState<string | null>(null)
   const [scale, setScale] = useState<ScaleResponse | null>(null)
@@ -118,14 +120,14 @@ export default function Listen() {
 
     try {
       // only named, never added to the song, so the latest chords are enough
-      setHeard(await nameHeard(notes, historyRef.current.slice(-32), styleRef.current))
+      setHeard(await nameHeard(notes, historyRef.current.slice(-32), styleRef.current, pickedKeyRef.current))
       setBackendError(null)
     } catch (err) {
       report(err)
     } finally {
       listenBusy.current = false
     }
-  }, [historyRef, report, setHeard, styleRef])
+  }, [historyRef, pickedKeyRef, report, setHeard, styleRef])
 
   // strum chunks: never dropped. If one
   // is queued and sent right after, so quick changes all make it in order
@@ -141,7 +143,7 @@ export default function Listen() {
       const strum = next
       try {
         await takeTurn(async () => {
-          const res = await nameHeard(strum, historyRef.current, styleRef.current)
+          const res = await nameHeard(strum, historyRef.current, styleRef.current, pickedKeyRef.current)
           setHeard(res)
 
           // a strum that didn't resolve to a chord leaves the last one on screen
@@ -157,12 +159,12 @@ export default function Listen() {
     }
 
     strumBusy.current = false
-  }, [commit, historyRef, report, setHeard, styleRef, takeTurn])
+  }, [commit, historyRef, pickedKeyRef, report, setHeard, styleRef, takeTurn])
 
   // typed chords join the same history; the input shows its own errors
   const addChords = (text: string) => takeTurn(async () => {
     try {
-      const res = await addTyped(text, historyRef.current, styleRef.current)
+      const res = await addTyped(text, historyRef.current, styleRef.current, pickedKeyRef.current)
       setSelected(null)
       setHeard(res)
       commit(res)
@@ -178,7 +180,7 @@ export default function Listen() {
 
   // no new text: the key and Try next are worked out again from the chords that are left
   const rework = (edit: (chords: HistoryItem[]) => HistoryItem[]) => takeTurn(async () => {
-    const res = await addTyped('', edit(historyRef.current), styleRef.current)
+    const res = await addTyped('', edit(historyRef.current), styleRef.current, pickedKeyRef.current)
     setHeard(res)
     commit(res)
     setBackendError(null)
@@ -207,6 +209,13 @@ export default function Listen() {
     pickStyle(next)
     if (history.length) rework((chords) => chords)
   }
+
+  // works without chords, too: the fretboard only needs a key
+  const changeKey = (next: PickedKey | null) => {
+    pickKey(next)
+    rework((chords) => chords)
+  }
+  const keyChoice: KeyChoice = { found: committed?.key ?? null, picked: pickedKey, onPick: changeKey }
 
   const onChunk = useCallback((notes: Heard | null, info: ChunkInfo) => {
     if (notes && info.kind === 'strum' && (info.strong || COMMIT_WEAK)) sendStrum(notes)
@@ -261,7 +270,7 @@ export default function Listen() {
           <div className="board">
             <Constellation keyInfo={committed?.key ?? null} song={history} selected={selected} suggestions={suggestions} simple={simpleTheory} onAdd={addChord} />
             <div className="now-playing">
-              <KeyPanel keyInfo={committed?.key ?? null} pending={pending.has('estimate_key')} />
+              <KeyPanel {...keyChoice} />
               {/* big name = last committed chord; the notes beside it = what's being heard right now */}
               <ChordPanel live={committed?.chord ?? null} notes={heard?.notes ?? []} keyInfo={committed?.key ?? null} listening={mic.listening}
                 selected={selected !== null ? history[selected] ?? null : null} pending={pending.has('identify_chord')}
@@ -288,11 +297,11 @@ export default function Listen() {
         <img className="torn-edge" src="/listen/torn-edge.webp" alt="" />
         <div className="listen-inner">
           {piano ? (
-            <Piano scale={scale} keyInfo={committed?.key ?? null} keyPcs={keyPcs} pick={scalePick} onPick={(pick) => change({ scalePick: pick })}
+            <Piano scale={scale} keyChoice={keyChoice} keyPcs={keyPcs} pick={scalePick} onPick={(pick) => change({ scalePick: pick })}
               showBorrowed={showBorrowed} onShowBorrowed={(show) => change({ showBorrowed: show })}
               highlights={highlights} onHighlights={(names) => change({ highlights: names })} example={example} simple={simpleGuitar} />
           ) : committed?.key ? (
-            <Fretboard data={scale} keyMode={committed.key.mode} keyPcs={keyPcs} pick={scalePick} onPick={(pick) => change({ scalePick: pick })}
+            <Fretboard data={scale} keyChoice={keyChoice} keyMode={committed.key.mode} keyPcs={keyPcs} pick={scalePick} onPick={(pick) => change({ scalePick: pick })}
               showBorrowed={showBorrowed} onShowBorrowed={(show) => change({ showBorrowed: show })}
               highlights={highlights} onHighlights={(names) => change({ highlights: names })}
               guitar={guitar} capo={capo} onCapo={setCapo} leftHanded={leftHanded} simple={simpleGuitar} example={example} picked={picked}>
@@ -301,7 +310,8 @@ export default function Listen() {
           ) : (
             <div className="caption-box">
               <h2>Fretboard</h2>
-              <p>Appears once a key is found</p>
+              <KeySelects {...keyChoice} />
+              <p>or play a few chords</p>
             </div>
           )}
           {/* on a phone it moves into the fretboard's own controls, once those are there */}
