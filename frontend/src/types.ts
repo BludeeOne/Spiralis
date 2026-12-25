@@ -112,7 +112,6 @@ export interface AnalyzeResponse {
   progression_name: ProgressionName | null
   suggestions: Suggestion[]
   scales: string[]
-  bpm: number | null
   pending: string[] // theory_bridge functions not implemented yet
 }
 

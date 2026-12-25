@@ -1,76 +1,44 @@
 """
-analyze.py — takes the detection results and runs them through the pipeline
+analyze.py — takes the notes the browser heard and runs them through the pipeline
 
-This file is basically the middle step of the whole process. It takes one
-~2 second WAV chunk, sends it through the audio detection code, and then
-passes those results to the music theory side of the program.
+This file is basically the middle step of the whole process. It takes the
+notes found in a short piece of sound and passes them to the music theory
+side of the program.
 
 The basic flow is:
 
-    WAV bytes
+    sound (in the browser)
       
-    audio.detection
+    frontend/src/audio/chroma.ts
       
-    pitch classes, chroma, BPM, peak_hz
+    pitch classes, chroma, bass
       
     theory_bridge
       
     chord, key, scales, suggestions
-      
-    AnalyzeResponse (schemas.py)
 
 
-1. AUDIO DETECTION
+1. HEARD NOTES
 
-The WAV chunk is first sent to `audio.detection`, which handles all of the
-actual audio processing.
-
-This gives us things like the detected pitch classes, the chroma vector,
-the BPM, and the strongest frequency (`peak_hz`).
+`/api/heard` gets how strong each of the 12 notes is (the chroma), which of
+them count, and the lowest one. The sound itself never leaves the browser.
 
 
 2. THEORY BRIDGE
 
-Once we have the raw detection results, they are passed to `theory_bridge`.
+The notes are passed to `theory_bridge`.
 
 This is where the program starts interpreting the notes as music. It uses
-the detected pitch classes to figure out the most likely chord, key, scales,
-and other suggestions.
-
-
-3. RESPONSE
-
-The final results are put into an `AnalyzeResponse`, which follows the
-schemas defined in `schemas.py`.
-
-The important thing about this file is that it connects the audio detection
-side to the music theory side without doing all of that work itself.
-
-
-HEARD NOTES
-
-`/api/heard` takes the notes the browser found (frontend/src/audio/chroma.ts)
-instead of audio, so it skips step 1. The Listen page uses this one.
+them to figure out the most likely chord, key, scales, and other suggestions.
 
 
 TYPED CHORDS
 
-`/api/chords` takes chords as text instead of audio. They skip step 1 and go
-through the same step 2 and 3, so typed and heard chords always agree.
-
-
-ERROR HANDLING
-
-If Essentia can't decode or process the audio, the error is caught and
-returned as a 400 response with a readable `detail` message.
-
-This keeps one bad audio chunk from crashing the entire server
+`/api/chords` takes chords as text instead. They skip step 1 and go through
+the same step 2, so typed and heard chords always agree.
 
 """
-import json
-import tempfile
-
-from fastapi import APIRouter, File, Form, HTTPException, UploadFile
+from fastapi import APIRouter, HTTPException
 
 from app import theory_bridge
 from theory import chords, scales
@@ -116,23 +84,6 @@ def _call(name: str, pending: list[str], *args):
         return None
 
 
-def _parse_history(raw: str) -> list[dict]:
-    try:
-        hist = json.loads(raw)
-    except json.JSONDecodeError as e:
-        raise HTTPException(400, "history must be JSON") from e
-
-    if not isinstance(hist, list) or not all(
-        isinstance(h, dict)
-        and isinstance(h.get("name"), str)
-        and isinstance(h.get("pcs"), list)
-        for h in hist
-    ):
-        raise HTTPException(400, "history must be a list of {name, pcs}")
-
-    return hist[-MAX_HISTORY:]
-
-
 def _check_style(style: str | None) -> None:
     if style is not None and style not in STYLES:
         raise HTTPException(422, f"Invalid style: {style}")
@@ -155,86 +106,13 @@ def _scale_names(scales):
     ]
 
 
-@router.post("/analyze")
-def analyze(audio: UploadFile = File(...), history: str = Form("[]"), style: str | None = Form(None)):
-    # here and not at the top, so everything else in this file works without the audio packages
-    import numpy as np
-    from app.audio.detection import active_pitch_classes, extract_features
-
-    _check_style(style)
-    hist = _parse_history(history)
-
-    data = audio.file.read()
-
-    if not data:
-        raise HTTPException(400, "Empty audio")
-
-    with tempfile.NamedTemporaryFile(suffix=".wav") as tmp:
-        #monoLoader needs a real path
-        tmp.write(data)
-        tmp.flush()
-
-        try:
-            feats = extract_features(tmp.name)
-        except RuntimeError as e:
-            raise HTTPException(400, f"Could not decode audio: {e}") from e
-
-    # one pitch-class set for the whole chunk
-    # average the chroma of frames where the detector found active pitch classes
-    sounding = [
-    frame for frame in feats["frames"]
-    if frame["pitch_classes"]
-    ]
-
-    chroma = (
-    np.mean([frame["chroma"] for frame in sounding], axis=0)
-    if sounding
-    else None
-    )
-
-    pcs = active_pitch_classes(chroma) if chroma is not None else []
-
-    basses = [frame["bass"] for frame in sounding if frame.get("bass") is not None]
-    bass = max(set(basses), key=basses.count) if basses else None
-
-    return _name_heard(chroma, pcs, bass, hist, feats["bpm"] or None, style)
-
-
 @router.post("/heard")
 def heard(body: HeardNotes):
     """name the chord from notes the browser already found in the sound"""
     _check_style(body.style)
 
     hist = [h.model_dump() for h in body.history][-MAX_HISTORY:]
-    return _name_heard(body.chroma, body.pcs, body.bass, hist, None, body.style)
 
-
-@router.post("/chords")
-def typed_chords(body: TypedChords):
-    """add typed chords to the history. Empty text just works the history out again"""
-    _check_style(body.style)
-
-    try:
-        typed = read_chords(body.text)
-    except ValueError as e:
-        raise HTTPException(422, str(e)) from e
-
-    hist = [h.model_dump() for h in body.history]
-    hist += [{k: c[k] for k in ("name", "pcs", "root", "suffix")} for c in typed]
-    hist = hist[-MAX_HISTORY:]
-
-    # the last chord counts as the one sounding, with its notes from the root up
-    chord = dict(hist[-1]) if hist else None
-    pcs = sorted(chord["pcs"], key=lambda p: (p - chord["root"]) % 12) if chord else []
-
-    return {
-        **_response(hist, chord, pcs, None, [], body.style),
-        "simplified": [{"typed": c["typed"], "name": c["name"]} for c in typed if c["simplified"]],
-    }
-
-
-def _name_heard(chroma, pcs, bass, hist, bpm, style):
-    """Name the chord, add it to the history if it is a new one, and answer"""
     pending = [
         name for name in BRIDGE
         if not hasattr(theory_bridge, name)
@@ -242,8 +120,8 @@ def _name_heard(chroma, pcs, bass, hist, bpm, style):
 
     chord = None
 
-    if chroma is not None:
-        found = _call("identify_chord_chroma", pending, chroma, bass)
+    if body.chroma is not None:
+        found = _call("identify_chord_chroma", pending, body.chroma, body.bass)
 
         if found:
             chord = {
@@ -271,10 +149,34 @@ def _name_heard(chroma, pcs, bass, hist, bpm, style):
                     },
                 ][-MAX_HISTORY:]
 
-    return _response(hist, chord, pcs, bpm, pending, style)
+    return _response(hist, chord, body.pcs, pending, body.style)
 
 
-def _response(hist, chord, pcs, bpm, pending, style):
+@router.post("/chords")
+def typed_chords(body: TypedChords):
+    """add typed chords to the history. Empty text just works the history out again"""
+    _check_style(body.style)
+
+    try:
+        typed = read_chords(body.text)
+    except ValueError as e:
+        raise HTTPException(422, str(e)) from e
+
+    hist = [h.model_dump() for h in body.history]
+    hist += [{k: c[k] for k in ("name", "pcs", "root", "suffix")} for c in typed]
+    hist = hist[-MAX_HISTORY:]
+
+    # the last chord counts as the one sounding, with its notes from the root up
+    chord = dict(hist[-1]) if hist else None
+    pcs = sorted(chord["pcs"], key=lambda p: (p - chord["root"]) % 12) if chord else []
+
+    return {
+        **_response(hist, chord, pcs, [], body.style),
+        "simplified": [{"typed": c["typed"], "name": c["name"]} for c in typed if c["simplified"]],
+    }
+
+
+def _response(hist, chord, pcs, pending, style):
     """The theory side of the response: everything that follows from the chords so far"""
     key = (
         _call(
@@ -340,7 +242,6 @@ def _response(hist, chord, pcs, bpm, pending, style):
         "progression_name": progression_name,
         "suggestions": suggestions,
         "scales": _scale_names(scales),
-        "bpm": bpm,
         "pending": pending,
     }
 

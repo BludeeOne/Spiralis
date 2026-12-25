@@ -5,8 +5,6 @@
  *   semitones from A4 = 12 · log2(f / 440)
  *   note  = round(that)            (mod 12 for the pitch class)
  *   cents = 100 · (that − note)    (−50 … +50, 0 = in tune)
- *
- * Fed by peak_hz from the backend; no detection runs in the browser
  */
 //
 // quieter than `gate` (an RMS level) counts as silence

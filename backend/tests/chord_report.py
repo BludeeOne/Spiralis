@@ -10,8 +10,11 @@ be is the start of the file name, up to the first underscore:
 For every file this script:
   1. splits the recording into strums using the same detector as useMic.ts
      (same constants, same math), so a test strum = what the app would send
-  2. sends each strum through the real /api/analyze route function
+  2. finds the notes of each strum with the browser's own chroma.ts (through hear.ts)
+     and names the chord with the real /api/heard route function
   3. compares the chord that comes back with the chord in the file name
+
+Needs Node, and ffmpeg unless you are on a Mac, which can read the files by itself.
 
 Run from backend/:
     python -m tests.chord_report               # every file
@@ -27,20 +30,23 @@ Grades:
 Only STRONG strums are graded, because those are the only ones App.tsx commits
 to the chord panel. Weak strums (upstrokes) are counted but not graded.
 """
-import io
+import json
+import shutil
+import subprocess
 import sys
+import tempfile
 import wave
 from collections import Counter
 from pathlib import Path
 
 import numpy as np
-import essentia.standard as es
-from fastapi import HTTPException, UploadFile
 
-from app.routes.analyze import analyze as analyze_route
+from app.routes.analyze import heard as heard_route
+from app.schemas import HeardNotes
 from theory.typed import read_chord
 
 AUDIO_DIR = Path(__file__).parent / "audio"
+HEAR = Path(__file__).parent / "hear.ts"
 EXTENSIONS = {".wav", ".m4a", ".mp3", ".flac"}
 SR = 48000   # the browser's rate, so the strum detector sees what useMic sees
 BLOCK = 128  # AudioWorklet block size
@@ -154,23 +160,27 @@ def normalize(win):
     return win * gain if gain > 1 else win
 
 
-def to_wav(samples):
-    buf = io.BytesIO()
-    with wave.open(buf, "wb") as w:
-        w.setnchannels(1)
-        w.setsampwidth(2)
-        w.setframerate(SR)
-        w.writeframes((np.clip(samples, -1, 1) * 32767).astype("<i2").tobytes())
-    return buf.getvalue()
+def load(path):
+    """Decode a recording to mono samples at the browser's rate"""
+    with tempfile.NamedTemporaryFile(suffix=".wav") as wav:
+        if shutil.which("ffmpeg"):
+            command = ["ffmpeg", "-v", "error", "-y", "-i", path, "-ac", "1", "-ar", str(SR), "-c:a", "pcm_s16le", wav.name]
+        else:
+            command = ["afconvert", path, wav.name, "-f", "WAVE", "-c", "1", "-d", f"LEI16@{SR}"]
+        subprocess.run(command, check=True)
+
+        with wave.open(wav.name) as w:
+            return np.frombuffer(w.readframes(w.getnframes()), "<i2").astype(np.float32) / 32768
 
 
-def analyze(samples):
-    """Send one strum through the real route function (no server, no httpx)."""
-    upload = UploadFile(file=io.BytesIO(to_wav(samples)), filename="strum.wav")
-    try:
-        return analyze_route(audio=upload, history="[]", style=None)
-    except HTTPException as e:
-        return {"chord": None, "notes": [], "error": e.detail}
+def analyze(strums):
+    """Find the notes of each strum like the browser does, then name them with the real route function"""
+    lengths = [str(len(strum)) for strum in strums]
+    samples = b"".join(strum.astype("<f4").tobytes() for strum in strums)
+    node = subprocess.run(["node", HEAR, str(SR), *lengths], input=samples, stdout=subprocess.PIPE, check=True)
+    silence = {"chroma": None, "pcs": []}
+
+    return [heard_route(HeardNotes(**(notes or silence))) for notes in json.loads(node.stdout)]
 
 
 def expected_for(path):
@@ -200,7 +210,7 @@ def run(files, verbose=False):
             print(f"skipping {path.name}: can't read a chord name from it")
             continue
 
-        audio = es.MonoLoader(filename=str(path), sampleRate=SR)()
+        audio = load(path)
         strums = split_strums(audio)
         strong = [s for s in strums if s[3]]
 
@@ -211,8 +221,9 @@ def run(files, verbose=False):
         if verbose:
             print(f"\n{path.name}  (expect {expected['name']})")
 
-        for start, end, db, _ in strong:
-            res = analyze(normalize(audio[start:end].copy()))
+        results = analyze([normalize(audio[start:end]) for start, end, _, _ in strong])
+
+        for (start, end, db, _), res in zip(strong, results):
             chord = res.get("chord")
             g = grade(expected, chord)
             grades[g] += 1

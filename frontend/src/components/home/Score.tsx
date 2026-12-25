@@ -4,8 +4,8 @@ import { CLEF, FILLED_HEAD, FOUR, OPEN_HEAD } from './glyphs'
 
 const STEPS = [
     { verb: 'Resonate', tool: 'Microphone', detail: 'Web Audio API, voice processing off, live tuner' },
-    { verb: 'Isolate', tool: 'Strum detector', detail: 'Fast vs slow envelope, +6 dB jump = strum, 450 ms of chord sent' },
-    { verb: 'Calculate', tool: 'Essentia', detail: 'Window, FFT, spectral peaks, 12-note chroma' },
+    { verb: 'Isolate', tool: 'Strum detector', detail: 'Fast vs slow envelope, +6 dB jump = strum, 450 ms of chord kept' },
+    { verb: 'Calculate', tool: 'Note finder', detail: 'Window, FFT, spectral peaks, 12-note chroma' },
     { verb: 'Translate', tool: 'Theory engine', detail: 'Chord (180 shapes), key, numerals, next chords, scales' },
     { verb: 'Illuminate', tool: 'The board', detail: 'Chord, key, progression, try next, timeline, BPM, scales, fretboard' }
 ]
