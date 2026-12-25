@@ -283,9 +283,10 @@ Authentication is handled by the FastAPI backend.
 - **Passwords are never stored in plaintext.** The database keeps a bcrypt hash with a per-user salt. Passwords over bcrypt's 72-byte limit are rejected instead of being silently truncated.
 - **Sessions use random tokens.** Sign-in sets a random token in an httpOnly, SameSite=Lax cookie. The database only stores a SHA-256 hash of that token.
 - **Login errors don't reveal registered accounts.** A failed login returns the same message, "Wrong username or password," regardless of whether the username or password was incorrect.
+- **Three password guesses.** After three wrong passwords in a row, that account has to wait 15 minutes, even with the right one. A name without an account gets the same answer. Browsers that are already signed in stay signed in, and `python -m app.reset_password` ends the wait.
 - **Signup validation:** usernames must be 3–32 characters and use letters, numbers, `_`, `.`, or `-`. Emails must be valid, and passwords must be at least 8 characters.
 
-**Before deploying this publicly:** HTTPS needs to be enabled and the cookie's `secure` flag turned on. Login rate limiting, password resets by email, and email verification are also still needed.
+**Before deploying this publicly:** HTTPS needs to be enabled and the cookie's `secure` flag turned on. Password resets by email and email verification are also still needed.
 
 ---
 

@@ -15,6 +15,7 @@ The main pieces are:
 
     hash_password()     hashes a password before saving it
     verify_password()   checks a password against its stored hash
+    try_password()      the same for a person signing in, who gets three guesses
     check_password()    refuses a new password that is too short or too long
     set_password()      changes a password and ends the user's sessions
     find_user()         finds an account by username or email
@@ -35,20 +36,23 @@ rejects longer passwords rather than silently ignoring the extra bytes.
 """
 
 import hashlib
+import math
 import secrets
 from datetime import datetime, timedelta, timezone
 
 import bcrypt
 from fastapi import Cookie, Depends, HTTPException
-from sqlalchemy import func, or_, select
+from sqlalchemy import delete, func, or_, select
 from sqlalchemy.orm import Session
 
 from app.database.connection_to_db import get_db
-from app.database.models import AuthToken, User
+from app.database.models import AuthToken, Guesses, User
 
 COOKIE_NAME = "spiralis_session"
 SESSION_DAYS = 30
 MAX_PASSWORD_BYTES = 72
+MAX_GUESSES = 3
+GUESS_WAIT = timedelta(minutes=15)
 
 
 def hash_password(password: str) -> str:
@@ -79,6 +83,51 @@ def find_user(db: Session, login: str) -> User | None:
     return db.scalar(
         select(User).where(or_(func.lower(User.username) == who, User.email == who))
     )
+
+
+def _too_many(guesses: Guesses) -> HTTPException:
+    left = as_utc(guesses.last_at) + GUESS_WAIT - datetime.now(timezone.utc)
+    minutes = max(1, math.ceil(left.total_seconds() / 60))
+
+    return HTTPException(429, f"Too many wrong passwords. Try again in {minutes} minute{'' if minutes == 1 else 's'}.")
+
+
+def try_password(db: Session, user: User | None, login: str, password: str) -> bool:
+    """
+    Checks a password, and after three wrong ones refuses even the right one
+    for 15 minutes. A name without an account (user is None) gets the same
+    answers, so they don't tell who has one.
+    """
+    name = user.username.lower() if user else login.strip().lower()
+    now = datetime.now(timezone.utc)
+
+    # sqlite lets one request write at a time, so from here to the commit no other one can count.
+    # counting before checking means guesses sent all at once don't slip past the limit
+    db.execute(delete(Guesses).where(Guesses.last_at < now - GUESS_WAIT), execution_options={"synchronize_session": False})
+    guesses = db.get(Guesses, name, populate_existing=True) or Guesses(name=name, count=0)
+
+    if guesses.count >= MAX_GUESSES:
+        db.commit()
+        raise _too_many(guesses)
+
+    guesses.count += 1
+    guesses.last_at = now
+    db.add(guesses)
+    db.commit()
+
+    if user and verify_password(password, user.password_hash):
+        forget_guesses(db, user)
+        return True
+
+    if guesses.count >= MAX_GUESSES:
+        raise _too_many(guesses)
+
+    return False
+
+
+def forget_guesses(db: Session, user: User) -> None:
+    db.execute(delete(Guesses).where(Guesses.name == user.username.lower()))
+    db.commit()
 
 
 def _digest(token: str) -> str:
@@ -132,6 +181,7 @@ def end_all_sessions(db: Session, user: User, keep: str | None = None) -> None:
 def set_password(db: Session, user: User, password: str, keep: str | None = None) -> None:
     user.password_hash = hash_password(password)
     end_all_sessions(db, user, keep)  # commits the new password too
+    forget_guesses(db, user)
 
 
 def optional_user(
