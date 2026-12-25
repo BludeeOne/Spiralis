@@ -37,12 +37,18 @@ TYPED CHORDS
 `/api/chords` takes chords as text instead. They skip step 1 and go through
 the same step 2, so typed and heard chords always agree.
 
+
+PICKED KEY
+
+Both take the key the user picked, if there is one. It is used as it is, even
+before the first chord. Without one the key is found from the chords.
+
 """
 from fastapi import APIRouter, HTTPException
 
 from app import theory_bridge
 from theory import chords, scales
-from app.schemas import MAX_SONG_CHORDS, HeardNotes, TypedChords
+from app.schemas import MAX_SONG_CHORDS, HeardNotes, PickedKey, TypedChords
 from theory.styles import STYLES
 from theory.typed import read_chords
 
@@ -156,7 +162,7 @@ def heard(body: HeardNotes):
                 ]
                 _check_length(hist)
 
-    return _response(hist, chord, body.pcs, pending, body.style)
+    return _response(hist, chord, body.pcs, pending, body.style, body.key)
 
 
 @router.post("/chords")
@@ -178,22 +184,24 @@ def typed_chords(body: TypedChords):
     pcs = sorted(chord["pcs"], key=lambda p: (p - chord["root"]) % 12) if chord else []
 
     return {
-        **_response(hist, chord, pcs, [], body.style),
+        **_response(hist, chord, pcs, [], body.style, body.key),
         "simplified": [{"typed": c["typed"], "name": c["name"]} for c in typed if c["simplified"]],
     }
 
 
-def _response(hist, chord, pcs, pending, style):
+def _find_key(hist, pending, picked: PickedKey | None):
+    """the key the user picked, or else the one the latest chords point to"""
+    if picked:
+        return theory_bridge.key_of(picked.tonic, picked.mode)
+    if not hist:
+        return None
+
+    return _call("estimate_key", pending, [h["pcs"] for h in hist[-KEY_CHORDS:]])
+
+
+def _response(hist, chord, pcs, pending, style, picked):
     """The theory side of the response: everything that follows from the chords so far"""
-    key = (
-        _call(
-            "estimate_key",
-            pending,
-            [h["pcs"] for h in hist[-KEY_CHORDS:]],
-        )
-        if hist
-        else None
-    )
+    key = _find_key(hist, pending, picked)
 
     if key:
         respelled = _call("respell", pending, hist, key) or hist

@@ -23,7 +23,7 @@ def _chord_names(root, suffix, key):
     return chords.chord_spelling(root, suffix, key["tonic"], key["mode"])
 
 
-def _key(tonic, mode):
+def key_of(tonic, mode):
     """Build the key dictionary used by the app with spelled names"""
     tonic = tonic % 12
 
@@ -87,7 +87,7 @@ def estimate_key(chord_sets):
         return None
 
     tonic, mode = result
-    return _key(tonic, mode)
+    return key_of(tonic, mode)
 
 
 def roman_numeral(chord, key):
@@ -159,7 +159,7 @@ def suggest_next(chord, key, history=(), style=None):
 
 def style_progressions(style, tonic, mode):
     """return a style's progressions as chords in a key"""
-    key = _key(tonic, mode)
+    key = key_of(tonic, mode)
 
     return [
         [_numbered(root, suffix, key) for root, suffix in loop]
