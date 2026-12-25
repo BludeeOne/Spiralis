@@ -1,6 +1,7 @@
 /** ChordDiagram.tsx — one way to finger a chord, drawn like a chord book: low E on the left, nut on top. Flipped for a left-handed guitar */
 import { barres, FRETS_SHOWN, topFret } from '../../session/chordShape'
 import { OPEN_STRINGS } from '../../session/scaleWalk'
+import type { ChordTone } from '../../session/chordTones'
 import type { ChordShape, PitchClass } from '../../types'
 
 const TOP = 30 // where the nut is
@@ -14,9 +15,10 @@ interface Props {
   root: PitchClass // of the sounding chord
   capo: number // 0 is no capo
   leftHanded: boolean
+  tones?: ChordTone[] // gives every dot the color of its note, instead of filling in the roots
 }
 
-export function ChordDiagram({ shape, root, capo, leftHanded }: Props) {
+export function ChordDiagram({ shape, root, capo, leftHanded, tones }: Props) {
   const { frets, fingers } = shape
   const first = topFret(shape)
   // a shape further up the neck doesn't touch the capo
@@ -50,7 +52,7 @@ export function ChordDiagram({ shape, root, capo, leftHanded }: Props) {
 
       {barres(shape).map(({ fret, from, to }) => (
         <line key={from} x1={stringX(from)} x2={stringX(to)} y1={dotY(fret)} y2={dotY(fret)}
-          stroke="currentColor" strokeWidth={7} opacity={0.45} />
+          stroke={tones ? 'var(--muted)' : 'currentColor'} strokeWidth={7} opacity={0.45} />
       ))}
       {frets.map((fret, string) => {
         const x = stringX(string)
@@ -58,11 +60,13 @@ export function ChordDiagram({ shape, root, capo, leftHanded }: Props) {
           return <path key={string} d={`M${x - 3.5},${markY - 3.5}l7,7m0,-7l-7,7`} stroke="var(--muted)" strokeWidth={1.6} />
         }
         // the roots are filled in, the other notes are rings
-        const filled = (OPEN_STRINGS[string] + capo + fret) % 12 === root ? ' root' : ''
+        const pc = (OPEN_STRINGS[string] + capo + fret) % 12
+        const filled = tones || pc === root ? ' root' : ''
+        const color = tones?.find((tone) => tone.pc === pc)?.color
         return fret === 0 ? (
-          <circle key={string} className={`chord-diagram-open${filled}`} cx={x} cy={markY} r={4} />
+          <circle key={string} className={`chord-diagram-open${filled}`} cx={x} cy={markY} r={4} style={{ color }} />
         ) : (
-          <g key={string} className={`chord-diagram-dot${filled}`}>
+          <g key={string} className={`chord-diagram-dot${filled}`} style={{ color }}>
             <circle cx={x} cy={dotY(fret)} r={9} />
             <text className="chord-diagram-finger" x={x} y={dotY(fret) + 0.5}>{fingers[string]}</text>
           </g>

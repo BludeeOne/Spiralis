@@ -61,7 +61,7 @@
   .fretboard { --picked: #5cf0a5; } /* the green of the chord being played */
 
   /* the star chart: all of it on one screen, with the most room for Try next */
-  .theory-space { padding-bottom: 12px; }
+  .theory-space { padding-bottom: 4px; }
   .board { display: block; }
   .sky { position: relative; box-sizing: border-box; height: 434px; margin: -54px calc(-1 * var(--gutter)) 0; padding-top: 24px; overflow: hidden; -webkit-mask: linear-gradient(#000 calc(100% - 40px), transparent); mask: linear-gradient(#000 calc(100% - 40px), transparent); }
   .sky.zoomed { height: 290px; }
@@ -96,14 +96,25 @@
   .now-playing { margin: 0; }
   /* the key sits on top of the chord playing now, as one block */
   .now-key { position: absolute !important; z-index: 1; top: 0; left: 0; padding: 0; }
-  .now-key :is(h2, .now-aside), .now-chord > h2, .now-chord .chord-shapes > p, .song-path, .song-tile span { display: none; }
+  .now-key :is(h2, .now-aside), .now-chord > h2, .song-path, .song-tile span { display: none; }
   .now-playing .key-name { font-size: 23px; color: var(--gold); }
   .now-playing > .now-chord { min-height: 126px; padding: 0 0 4px; border-top: 0; }
   .theory-space .now-chord .chord-name:not(.notes-only) { margin-top: 30px; font-size: min(60px, 140px / var(--letters)); }
   .now-chord > .empty, .now-chord .notes-only { align-self: center; margin-top: 26px; }
-  .now-notes { margin: 0; }
-  .now-notes p { font-size: 20px; }
-  .chord-shapes { grid-template-columns: 44px 124px 44px; min-height: 0; }
+  .now-playing > .now-chord:has(.now-tones) { grid-template: 1fr / 1fr auto 116px; gap: 0 16px; }
+  .theory-space .now-chord:has(.now-tones) .chord-name { align-self: start; margin-top: calc(46px - .28em); font-size: min(60px, 180px / var(--letters)); }
+  .now-chord:has(.now-tones) .chord-bass { display: grid; margin: 0; } /* under the name */
+  /* what each note is to the chord, in the colors of the dots beside it */
+  .now-tones { display: grid; gap: 5px; margin: 0; padding: 0; list-style: none; }
+  .now-tones li { display: grid; grid-template-columns: 11px 27px auto; align-items: center; gap: 7px; }
+  .now-tones li::before { content: ''; height: 11px; border-radius: 50%; background: currentColor; }
+  .now-tones b { color: var(--cream); font: 600 20px/1.15 var(--display); }
+  .now-tones small { color: var(--muted); font: 600 16px/1 var(--button); }
+  .chord-shapes { grid-area: 1 / 3; grid-template-columns: 1fr auto 1fr; min-height: 0; }
+  .chord-shapes > .chord-hear { grid-area: 1 / 1 / 2 / 4; }
+  .chord-shapes > :not(.chord-hear) { grid-row: 2; margin-block: -14px -8px; white-space: nowrap; }
+  .chord-shapes > button:nth-of-type(3) { justify-self: end; }
+  .now-chord .chord-shapes > p { color: var(--muted); font: 600 15px/1 var(--display); }
 
   /* your song, in the settings sheet */
   .settings-sheet .song { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 12px 8px; padding: 6px 0 18px; }
@@ -116,7 +127,7 @@
   .song-tile strong { font-size: 21px; }
   .song-remove { position: static; width: 42px; height: 42px; }
 
-  .try-next { flex-direction: column; flex-wrap: nowrap; gap: 2px; min-height: 0; padding-top: 10px; border-top: 0; }
+  .try-next { flex-direction: column; flex-wrap: nowrap; gap: 2px; min-height: 0; padding-top: 4px; border-top: 0; }
   .try-title { justify-content: space-between; }
   .try-title h2 { font-size: 32px; line-height: 36px; }
   .try-chords { flex: none; grid-auto-flow: column; gap: 10px; }
