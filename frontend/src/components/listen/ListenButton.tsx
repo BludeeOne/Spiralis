@@ -1,7 +1,7 @@
 /** ListenButton.tsx — starts and stops the mic, and shows what it hears */
 interface Props {
   listening: boolean
-  paused: boolean // the scale example is playing, so the mic doesn't listen
+  paused: boolean // an example or your song is playing, so the mic doesn't listen
   level: { db: number; open: boolean }
   bpm: number | null
   onToggle: () => void
@@ -35,7 +35,7 @@ export function ListenButton({ listening, paused, level, bpm, onToggle }: Props)
         <span>{listening ? 'Stop listening' : 'Start listening'}</span>
       </button>
       <p className="listen-status" aria-live="polite">
-        {listening && (paused ? 'Mic paused for the example' : level.open ? 'Hearing sound' : 'Listening')}
+        {listening && (paused ? 'Mic paused while it plays' : level.open ? 'Hearing sound' : 'Listening')}
         {listening && !paused && (
           // gold once the noise gate opens, so you can tell "mic hears nothing"
           // apart from "mic hears it but no chord matched"

@@ -1,5 +1,6 @@
 /** chordShape.ts — what a chord diagram needs to know about a shape. Frets count from the capo */
 import type { ChordShape, PitchClass } from '../types'
+import { OPEN_STRINGS } from './scaleWalk.ts'
 
 export const FRETS_SHOWN = 4 // how many frets a diagram has room for
 
@@ -24,6 +25,10 @@ export function chordNote(name: string, root: PitchClass, pc: PitchClass): strin
   const sharps = ((pc - NATURALS[letter] + 18) % 12) - 6
   return LETTERS[letter] + (sharps < 0 ? 'b' : '#').repeat(Math.abs(sharps))
 }
+
+/** what each string plays, low E first, null for one that isn't played */
+export const stringNotes = ({ frets }: ChordShape, capo: number, name: string, root: PitchClass): (string | null)[] =>
+  frets.map((fret, string) => (fret === null ? null : chordNote(name, root, (OPEN_STRINGS[string] + capo + fret) % 12)))
 
 /** the "/E" in C/E: the lowest note when it isn't the root, spelled from the root. Empty when it is */
 export function slashBass(name: string, root: PitchClass, lowest: PitchClass): string {

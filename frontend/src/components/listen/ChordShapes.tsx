@@ -1,13 +1,13 @@
 /** ChordShapes.tsx — a chord's name and the ways to finger it, one at a time, with arrows to the others. Click one to hear it */
 import { useState } from 'react'
 
-import { slashBass } from '../../session/chordShape'
+import { slashBass, stringNotes } from '../../session/chordShape'
 import type { ChordTone } from '../../session/chordTones'
 import { strumNotes, type WalkNote } from '../../session/scaleWalk'
 import { useShapes } from '../../session/useShapes'
 import type { PitchClass } from '../../types'
-import { ChordDiagram } from './ChordDiagram'
 import { ChordName } from './ChordName'
+import { HearShape } from './HearShape'
 
 interface Props {
   name: string
@@ -16,7 +16,7 @@ interface Props {
   capo: number
   frets: number // how many the guitar has
   leftHanded: boolean
-  tones?: ChordTone[] // colors the dots
+  tones?: ChordTone[] // colors the dots, and says the notes in place of the strings'
   onHear: (notes: WalkNote[]) => void
 }
 
@@ -34,18 +34,24 @@ export function ChordShapes({ name, root, suffix, capo, frets, leftHanded, tones
   return (
     <>
       <ChordName name={name} basses={basses} at={i} />
+      {!tones && shape && (
+        <div className="now-notes">
+          <h3>Notes</h3>
+          <ol dir={leftHanded ? 'rtl' : undefined} aria-label="Notes from the low E string">
+            {stringNotes(shape, capo, name, root).map((note, string) => (
+              <li key={string}>{note ?? <span role="img" aria-label="not played">×</span>}</li>
+            ))}
+          </ol>
+        </div>
+      )}
       <div className="chord-shapes">
         {shape && (
-          <button type="button" className="chord-hear" onClick={() => onHear(strumNotes(shape, capo))}>
-            <ChordDiagram key={i} shape={shape} root={root} capo={capo} leftHanded={leftHanded} tones={tones} />
-            <svg className="chord-hear-icon" viewBox="0 0 12 12" role="img" aria-label="Hear it"><path d="M2,0l10,6 -10,6Z" /></svg>
-          </button>
+          <HearShape key={i} shape={shape} root={root} capo={capo} leftHanded={leftHanded} tones={tones} onHear={onHear} />
         )}
         {several && (
           <>
-            <button onClick={() => setAt(i - 1)} disabled={i === 0} aria-label="Previous fingering">←</button>
-            <button onClick={() => setAt(i + 1)} disabled={i === fitting.length - 1} aria-label="Next fingering">→</button>
-            <p aria-live="polite">{i + 1} of {fitting.length}</p>
+            <button type="button" className="shape-arrow" onClick={() => setAt(i - 1)} disabled={i === 0} aria-label="Previous fingering">←</button>
+            <button type="button" className="shape-arrow next" onClick={() => setAt(i + 1)} disabled={i === fitting.length - 1} aria-label="Next fingering">→</button>
           </>
         )}
       </div>

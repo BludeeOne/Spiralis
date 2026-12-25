@@ -1,9 +1,11 @@
 /** Song.tsx — the song's name, its chords so far as tiles in their mood's color, the progression they make, and a box to type more */
 import { useEffect, useRef, type CSSProperties } from 'react'
 
+import type { SongPlayer } from '../../audio/useSongPlayer'
 import type { HistoryItem, KeyInfo, Numbered, ProgressionName, Simplified } from '../../types'
 import { ChordInput } from './ChordInput'
 import { chordMood } from './dialLayout'
+import { PlayButton } from './PlayButton'
 
 const MOODS = { home: 'Home', bright: 'Bright', moody: 'Moody', borrowed: 'Borrowed' }
 
@@ -13,6 +15,7 @@ interface Props {
   progression: Numbered[] // the same chords with their numerals
   name: ProgressionName | null
   selected: number | null
+  player?: SongPlayer // left out on a phone, where Play is on the page itself
   onSelect: (i: number | null) => void
   onAdd: (text: string) => Promise<Simplified[]>
   onRemove: (i: number) => void
@@ -23,7 +26,7 @@ interface Props {
   onSave: () => void
 }
 
-export function Song({ history, keyInfo, progression, name, selected, onSelect, onAdd, onRemove, onClear, title, onTitle, saved, onSave }: Props) {
+export function Song({ history, keyInfo, progression, name, selected, player, onSelect, onAdd, onRemove, onClear, title, onTitle, saved, onSave }: Props) {
   const tiles = useRef<HTMLOListElement>(null)
 
   // a long song scrolls sideways, and a new chord lands at its end
@@ -36,6 +39,7 @@ export function Song({ history, keyInfo, progression, name, selected, onSelect, 
       <form id="song-form" className="song-title" onSubmit={(e) => { e.preventDefault(); onSave() }}>
         <input value={title} onChange={(e) => onTitle(e.target.value)} placeholder="Your song" aria-label="Song name" maxLength={120} autoComplete="off" />
       </form>
+      {player && history.length > 0 && <PlayButton player={player} />}
       <button form="song-form" className={saved ? 'song-save saved' : 'song-save'} disabled={!history.length}>{saved ? 'Saved' : 'Save'}</button>
       <button type="button" className="song-clear" onClick={onClear} disabled={!history.length}>Clear</button>
       <ol className="song-tiles" ref={tiles}>
@@ -44,7 +48,7 @@ export function Song({ history, keyInfo, progression, name, selected, onSelect, 
           const mood = (keyInfo && chordMood(chord, keyInfo)) ?? 'borrowed'
           return (
             <li key={i}>
-              <button type="button" className={`song-tile mood-${mood}`} aria-pressed={i === selected} onClick={() => onSelect(i === selected ? null : i)}>
+              <button type="button" className={`song-tile mood-${mood}${i === player?.at ? ' sounding' : ''}`} aria-pressed={i === selected} onClick={() => onSelect(i === selected ? null : i)}>
                 <span>{progression[i]?.simple}</span>
                 <span>{MOODS[mood]}</span>
                 <strong style={{ '--letters': chord.name.length } as CSSProperties}>{chord.name}</strong>

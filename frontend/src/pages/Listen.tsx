@@ -9,7 +9,9 @@ import { addTyped, getScale, nameHeard } from '../api'
 import type { Heard } from '../audio/chroma'
 import { useMic, type ChunkInfo } from '../audio/useMic'
 import { usePicked } from '../audio/usePicked'
+import { START_BPM } from '../audio/songBeat'
 import { useScaleExample } from '../audio/useScaleExample'
+import { useSongPlayer } from '../audio/useSongPlayer'
 import { GUITARS, type GuitarName } from '../session/guitars'
 import { scaleName } from '../session/scalePick'
 import { rememberTour, tourSeen } from '../session/tour'
@@ -33,7 +35,9 @@ import { ListenButton } from '../components/listen/ListenButton'
 import { Piano } from '../components/listen/Piano'
 import { PhoneTabs } from '../components/listen/PhoneTabs'
 import { phoneTab } from '../components/listen/phoneTab'
+import { PlayButton } from '../components/listen/PlayButton'
 import { Song } from '../components/listen/Song'
+import { SongBar } from '../components/listen/SongBar'
 import { StylePanel } from '../components/listen/StylePanel'
 import { Tour } from '../components/listen/Tour'
 import { TryNext } from '../components/listen/TryNext'
@@ -201,6 +205,7 @@ export default function Listen() {
   const clearSong = () => {
     reset()
     song.clear()
+    setBpm(null)
   }
 
   // for someone new: a browser that hasn't shown it, and no song on the page
@@ -241,11 +246,31 @@ export default function Listen() {
   }, [sendListen, sendStrum])
 
   const example = useScaleExample(piano ? 'piano' : guitar)
-  const mic = useMic(onChunk, example.ringing) // or it would hear the example as your playing
+  const [bpm, setBpm] = useState<number | null>(null) // null until the song is first played
+  const songPlayer = useSongPlayer({
+    chords: history, instrument: piano ? 'piano' : guitar, capo, frets: GUITARS[guitar].frets, bpm: bpm ?? START_BPM,
+  }, report)
+  const sounding = example.ringing || songPlayer.ringing
+  const mic = useMic(onChunk, sounding) // or it would hear the speakers as your playing
+
+  const heardBpm = useRef<number | null>(null) // the mic forgets it when it stops
+  heardBpm.current = mic.bpm ?? heardBpm.current
+  const player = {
+    ...songPlayer,
+    play: () => {
+      setBpm(bpm ?? heardBpm.current ?? START_BPM)
+      example.stop()
+      songPlayer.play()
+    },
+  }
+  const startListening = () => {
+    player.stop()
+    mic.start()
+  }
   const pending = new Set((committed ?? heard)?.pending ?? [])
 
   const tab = phoneTab(useLocation().hash)
-  const picked = usePicked(phone && tab === 'fretboard' && !example.ringing ? mic.analyser : null, mic.gate, capo, GUITARS[guitar].frets)
+  const picked = usePicked(phone && tab === 'fretboard' && !sounding ? mic.analyser : null, mic.gate, capo, GUITARS[guitar].frets)
   const guitarSpace = useRef<HTMLElement>(null)
   const guitarSeen = useOnScreen(guitarSpace)
 
@@ -266,9 +291,11 @@ export default function Listen() {
   // on a phone it waits in the settings, so the star chart has the page to itself
   const songSoFar = (
     <Song history={history} keyInfo={committed?.key ?? null} progression={committed?.progression ?? []} name={committed?.progression_name ?? null}
-      selected={selected} onSelect={setSelected} onAdd={addChords} onRemove={removeChord} onClear={clearSong}
+      selected={selected} player={phone ? undefined : player} onSelect={setSelected} onAdd={addChords} onRemove={removeChord} onClear={clearSong}
       title={song.title} onTitle={song.setTitle} saved={song.isSaved} onSave={() => { song.save().then(() => setBackendError(null), report) }} />
   )
+
+  const shown = player.at ?? selected // the theory follows the song while it plays
 
   const guitarPicker = <GuitarPicker instrument={piano ? 'piano' : guitar} onInstrument={pickInstrument} />
 
@@ -278,22 +305,23 @@ export default function Listen() {
         <div className="listen-inner">
           {/* BPM comes from strong-strum spacing in the browser; the backend's is always empty for short chunks */}
           <div className="listen-tools">
-            <ListenButton listening={mic.listening} paused={example.ringing} level={mic.level} bpm={mic.bpm}
-              onToggle={mic.listening ? mic.stop : mic.start} />
+            <ListenButton listening={mic.listening} paused={sounding} level={mic.level} bpm={mic.bpm}
+              onToggle={mic.listening ? mic.stop : startListening} />
+            {phone && history.length > 0 && <PlayButton player={player} />}
             <Settings settings={settings} onChange={changeSetting} onError={report} onTour={startTour}>{phone && songSoFar}</Settings>
           </div>
 
           {alert && <p className="alert" role="alert">{alert}</p>}
 
           <div className="board">
-            <Constellation keyInfo={committed?.key ?? null} song={history} selected={selected} suggestions={suggestions} onAdd={addChord} />
+            <Constellation keyInfo={committed?.key ?? null} song={history} selected={shown} suggestions={suggestions} onAdd={addChord} />
             <div className="now-playing">
               <KeyPanel {...keyChoice} />
-              {/* big name = last committed chord; the notes beside it = what's being heard right now */}
+              {/* big name = last committed chord; the notes beside it = its fingering's, or on the piano what's being heard right now */}
               <ChordPanel live={committed?.chord ?? null} notes={heard?.notes ?? []} keyInfo={committed?.key ?? null} listening={mic.listening}
-                selected={selected !== null ? history[selected] ?? null : null} pending={pending.has('identify_chord')}
+                selected={shown !== null ? history[shown] ?? null : null} pending={pending.has('identify_chord')}
                 piano={piano} capo={capo} frets={GUITARS[guitar].frets} leftHanded={leftHanded} onHear={example.strum} />
-              {!piano && <Tuner gate={mic.gate} analyser={example.ringing ? null : mic.analyser} leftHanded={leftHanded} />}
+              {!piano && <Tuner gate={mic.gate} analyser={sounding ? null : mic.analyser} leftHanded={leftHanded} />}
               {!phone && songSoFar}
             </div>
             <TryNext suggestions={suggestions} keyInfo={committed?.key ?? null} style={style}
@@ -337,6 +365,7 @@ export default function Listen() {
         </div>
       </section>
 
+      {player.playing && <SongBar chords={history} keyInfo={committed?.key ?? null} player={player} bpm={bpm ?? START_BPM} onBpm={setBpm} />}
       <PhoneTabs current={tab} />
       {touring && <Tour keyInfo={history.length ? committed?.key ?? null : null} piano={piano} tab={tab}
         settings={settings} onSetting={changeSetting} listening={mic.listening} onEnd={endTour} />}
