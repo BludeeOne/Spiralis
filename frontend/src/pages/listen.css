@@ -107,14 +107,15 @@ body:has(.listen) { background: #0b090c; }
 .chord-bass > * { grid-area: 1 / 1; }
 .now-notes { order: 1; margin-top: 14px; }
 .now-notes p { margin: 4px 0 0; font: 600 28px/1.1 var(--display); word-spacing: .2em; }
-/* a column for each string, in the same order as the fingering beside it */
-.now-notes ol { display: grid; grid-template-columns: repeat(6, 31px); margin: 4px 0 0 -7px; padding: 0; list-style: none; font: 600 24px/1.2 var(--display); text-align: center; }
+/* one for each string, in the same order as the fingering beside it */
+.now-notes ol { display: flex; gap: 7px; margin: 4px 0 0; padding: 0; list-style: none; font: 600 22px/1.2 var(--display); text-align: center; }
+.now-notes li { min-width: 20px; }
 .now-notes li span { color: var(--muted); font: 500 20px/1 var(--body); }
 /* the name, six notes and the fingering in one row, whatever the chord */
 .now-chord:has(.now-notes ol) { gap: 0 10px; }
-.now-chord:has(.now-notes ol) .chord-name { font-size: clamp(2.4rem, 12rem / var(--letters), 6.6rem); }
+.now-chord:has(.now-notes ol) .chord-name { font-size: clamp(2.2rem, 10.4rem / var(--letters), 6.6rem); }
 .now-chord:has(.now-notes ol) .now-notes { margin-left: auto; }
-.now-chord:has(.now-notes ol) .chord-shapes { grid-template-columns: 22px 148px 22px; margin-left: 24px; }
+.now-chord:has(.now-notes ol) .chord-shapes { grid-template-columns: 22px 148px 22px; margin-left: 6px; }
 .now-chord .empty { margin-top: 14px; }
 
 .chord-shapes { order: 2; margin-left: auto; display: grid; grid-template-columns: 32px 158px 32px; align-items: center; min-height: 166px; }
@@ -257,7 +258,6 @@ body:has(.listen) { background: #0b090c; }
   .now-notes, .now-chord:has(.now-notes ol) .now-notes { grid-row: 2; margin: 4px 0 6px; }
   .now-notes h3 { display: none; }
   .now-notes p { font-size: 23px; }
-  .now-notes ol { grid-template-columns: repeat(6, 30px); margin-left: -6px; font-size: 21px; }
   .chord-shapes, .now-chord:has(.now-notes ol) .chord-shapes { grid-area: 1 / 2 / 3 / 3; grid-template-columns: 44px 146px 44px; }
   .shape-arrow { width: 44px; height: 44px; }
   .now-chord > .empty { grid-column: 1 / -1; }
