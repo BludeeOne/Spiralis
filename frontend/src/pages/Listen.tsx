@@ -36,6 +36,7 @@ import { Tuner } from '../components/listen/Tuner'
 import {Fretboard} from '../components/listen/Fretboard'
 import { Settings } from '../components/shared/Settings'
 import './listen.css'
+import './listen-sky.css'
 import './listen-phone.css'
 
 
@@ -252,9 +253,9 @@ export default function Listen() {
           {(mic.error || backendError) && <p className="alert" role="alert">{mic.error ?? backendError}</p>}
 
           <div className="board">
-            {phone && !simpleTheory
-              ? <Constellation keyInfo={committed?.key ?? null} song={history} selected={selected} suggestions={suggestions} onAdd={addChord} />
-              : <Dial keyInfo={committed?.key ?? null} song={history} selected={selected} suggestions={suggestions} simple={simpleTheory} onAdd={addChord} />}
+            {simpleTheory
+              ? <Dial keyInfo={committed?.key ?? null} song={history} selected={selected} suggestions={suggestions} simple onAdd={addChord} />
+              : <Constellation keyInfo={committed?.key ?? null} song={history} selected={selected} suggestions={suggestions} onAdd={addChord} />}
             <div className="now-playing">
               <KeyPanel keyInfo={committed?.key ?? null} pending={pending.has('estimate_key')} />
               {/* big name = last committed chord; the notes beside it = what's being heard right now */}
