@@ -18,6 +18,7 @@ Each source file starts with a header explaining the science or logic behind it.
 |---|---|
 | **Home** (`/`) | An animated Circle of Fifths, with major keys in gold, relative minors in blue, and diminished chords in red. The whole visual spins in over a star field. |
 | **Listen** (`/listen`) | The main workspace. Play guitar into your mic and see detected chords, keys, Roman-numeral progressions, next-chord suggestions, BPM, a tuner, fitting scales, and a fretboard or a piano showing the current key. |
+| **Chord book** (`/chords`) | Every chord, each with all its fingerings to see and hear. The shapes follow your song's capo and the left-handed setting. |
 | **Your songs** (`/songs`) | The songs saved to your account: open one on the Listen page, rename it or delete it. Your name in the header leads here. |
 | **Sign in** (`/login`) | Create an account or sign in. Signing out and changing your password are in the Listen page's settings. The header shows who is signed in. Passwords are bcrypt-hashed, and sessions are handled through an httpOnly cookie. |
 
@@ -204,6 +205,7 @@ Guitar / microphone
 | `POST` | `/api/heard` | The notes heard in a piece of sound → chord, key, numerals, suggestions and scales |
 | `POST` | `/api/chords` | Typed chords and the chord history in → the same response as `/api/heard` |
 | `GET` | `/api/scale?root=&mode=` | Returns scale pitch classes and fret positions across every string |
+| `GET` | `/api/chord-book` | Every chord with its fingerings |
 | `POST` | `/api/auth/signup` · `/login` · `/logout` | Account creation and authentication |
 | `GET` | `/api/auth/me` | Check the current session |
 | `POST` | `/api/auth/password` | Change password (signs out every other session) |
@@ -230,10 +232,11 @@ backend/
     audio/               recorded test chords (A, C, D, E, G)
     chord_report.py      grades detection against the recordings (hear.ts runs chroma.ts for it)
 frontend/src/
-  pages/                 Home.tsx, Listen.tsx, Songs.tsx, login.tsx
+  pages/                 Home.tsx, Listen.tsx, ChordBook.tsx, Songs.tsx, login.tsx
   components/
     home/                CircleOfFifths, StarField
     listen/              one file per Listen panel, plus Fretboard, Tuner, Timeline
+    book/                a chord and the tabs of the Chord book page
     songs/               a row of the Your songs page
     shared/              NavBar, Settings (used by more than one page)
   audio/                 useMic.ts, chroma.ts (notes in a sound), pitch.ts

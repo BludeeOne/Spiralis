@@ -1,0 +1,21 @@
+"""the chord book has every chord, each with the shapes the Listen page shows"""
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+
+from app.routes.analyze import router
+from theory.chords import CHORD_TYPES
+
+
+def test_every_chord_is_in_the_book_once():
+    # not app.main, which would open the real database
+    app = FastAPI()
+    app.include_router(router)
+    client = TestClient(app)
+
+    book = client.get("/api/chord-book").json()["chords"]
+
+    assert len(book) == 12 * len(CHORD_TYPES)
+    assert {(chord["root"], chord["suffix"]) for chord in book} == {(r, s) for r in range(12) for s in CHORD_TYPES}
+
+    g7 = next(chord for chord in book if (chord["root"], chord["suffix"]) == (7, "7"))
+    assert g7["shapes"] == client.get("/api/fingerings", params={"root": 7, "suffix": "7"}).json()["shapes"]
