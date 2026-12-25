@@ -50,7 +50,7 @@ export function TryNext({ suggestions, keyInfo, style, styleButton, stylesOpen, 
           {suggestions.map((chord) => (
             <li key={`${chord.name} ${neck.capo}`} className={`mood-${(keyInfo && chordMood(chord, keyInfo)) ?? 'borrowed'}`}>
               <button type="button" className="try-add" aria-label={`Add ${chord.name}`} onClick={() => onAdd(chord.name)}>{chord.name}</button>
-              {piano ? <TryKeys chord={chord} /> : phone ? <TryTurn chord={chord} {...neck} /> : <TryShapes chord={chord} count={SHAPES_EACH[suggestions.length] ?? 2} {...neck} />}
+              {piano ? <TryKeys chord={chord} onHear={neck.onHear} /> : phone ? <TryTurn chord={chord} {...neck} /> : <TryShapes chord={chord} count={SHAPES_EACH[suggestions.length] ?? 2} {...neck} />}
             </li>
           ))}
         </ul>
@@ -71,9 +71,9 @@ function TryShapes({ chord, count, capo, frets, leftHanded, onHear }: Neck & { c
   })
 }
 
-function TryKeys({ chord: { name, root, suffix } }: { chord: Suggestion }) {
+function TryKeys({ chord: { name, root, suffix }, onHear }: Pick<Neck, 'onHear'> & { chord: Suggestion }) {
   const { shapes, at, setAt } = useKeyShapes(root, suffix)
-  return <ChordKeys shapes={shapes} at={at} onAt={setAt} root={root} name={name} />
+  return <ChordKeys shapes={shapes} at={at} onAt={setAt} root={root} name={name} onHear={onHear} />
 }
 
 /** On a phone: one fingering, with arrows to the others. */

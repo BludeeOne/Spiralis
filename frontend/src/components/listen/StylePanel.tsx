@@ -13,6 +13,7 @@ interface Props {
   style: Style | null // null is any style
   onStyle: (style: Style | null) => void
   keyInfo: KeyInfo | null
+  piano: boolean // keys instead of a guitar's neck
   capo: number
   frets: number // how many the guitar has
   example: ScaleExample
@@ -29,8 +30,8 @@ function soundingChord(loop: LoopChord[], { played, ringing, hushed }: ScaleExam
   })
 }
 
-export function StylePanel({ panel, style, onStyle, keyInfo, capo, frets, example }: Props) {
-  const loops = useLoops(style, keyInfo, capo, frets)
+export function StylePanel({ panel, style, onStyle, keyInfo, piano, capo, frets, example }: Props) {
+  const loops = useLoops(style, keyInfo, piano, capo, frets)
   const [picked, setPicked] = useState<LoopChord[] | null>(null) // the last one asked to play
 
   // it opens low on the page, and grows once the progressions are here

@@ -1,20 +1,26 @@
-/** PianoScroll.tsx — slides the keys sideways, with the whole piano in small below them. Its gold frame is the part on screen */
-import { useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
+/** PianoScroll.tsx — slides the keys sideways, with the whole piano in small below them. Its gold frame is the part on screen.
+    Notes that are played come into view by themselves */
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
 
-import { blacks, BLACK_H, BLACK_W, clampStart, KEY_H, KEY_W, LAST_START, octaveFrom, SHOWN, shownRange, START, whites } from './keyboard'
+import type { WalkNote } from '../../session/scaleWalk'
+import { blacks, BLACK_H, BLACK_W, clampStart, KEY_H, KEY_W, LAST_START, octaveFrom, SHOWN, shownRange, START, startFor, whites } from './keyboard'
 
 const COUNT = whites.length
 const share = (keys: number) => `${(keys / COUNT) * 100}%`
 
-const smallPiano = (
+const SmallPiano = ({ hands }: { hands: Map<number, string | undefined> }) => (
   <svg viewBox={`0 0 ${COUNT * KEY_W} ${KEY_H}`} preserveAspectRatio="none" aria-hidden="true">
-    {whites.map(({ midi, x }) => <rect key={midi} className="piano-small-white" x={x} width={KEY_W} height={KEY_H} />)}
-    {blacks.map(({ midi, x }) => <rect key={midi} className="piano-small-black" x={x} width={BLACK_W} height={BLACK_H} />)}
+    {whites.map(({ midi, x }) => <rect key={midi} className={`piano-small-white ${hands.get(midi) ?? ''}`} x={x} width={KEY_W} height={KEY_H} />)}
+    {blacks.map(({ midi, x }) => <rect key={midi} className={`piano-small-black ${hands.get(midi) ?? ''}`} x={x} width={BLACK_W} height={BLACK_H} />)}
   </svg>
 )
 
-/** The children are all 88 keys, drawn as wide as they need to be. */
-export function PianoScroll({ children }: { children: ReactNode }) {
+interface Props {
+  down: WalkNote[] // the notes sounding now
+  children: ReactNode // all 88 keys, drawn as wide as they need to be
+}
+
+export function PianoScroll({ down, children }: Props) {
   const [start, setStart] = useState(START) // the first white key on screen
   const kept = useRef(START)
   const goal = useRef<number | null>(null) // where it is sliding to, so quick presses add up
@@ -31,6 +37,12 @@ export function PianoScroll({ children }: { children: ReactNode }) {
 
   const slideOctave = (way: -1 | 1, smooth = false) => slideTo(octaveFrom(goal.current ?? kept.current, way), smooth)
   const letGo = () => { goal.current = null } // a swipe takes over
+
+  useEffect(() => {
+    const at = goal.current ?? kept.current
+    const to = startFor(at, down.map((note) => note.midi))
+    if (to !== at) slideTo(to, true)
+  }, [down])
 
   // opens at its first place, and stays on the same keys when the window changes size
   useLayoutEffect(() => {
@@ -94,7 +106,7 @@ export function PianoScroll({ children }: { children: ReactNode }) {
           aria-valuemin={0} aria-valuemax={LAST_START} aria-valuenow={Math.round(start)} aria-valuetext={shownRange(start)}
           onPointerDown={onPointerDown} onPointerMove={onPointerMove} onKeyDown={onKeyDown}
         >
-          {smallPiano}
+          <SmallPiano hands={new Map(down.map((note) => [note.midi, note.press?.hand]))} />
           <i className="piano-hidden" style={{ left: 0, width: share(start) }} />
           <i className="piano-hidden" style={{ right: 0, width: share(LAST_START - start) }} />
           <i className="piano-frame" style={{ left: share(start), width: share(SHOWN) }} />

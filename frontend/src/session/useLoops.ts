@@ -1,9 +1,10 @@
-/** useLoops.ts — a style's progressions in the current key, with the notes of a strum for each chord */
+/** useLoops.ts — a style's progressions in the current key, with the notes to play for each chord */
 import { useEffect, useState } from 'react'
 
-import { getProgressions, getShapes } from '../api'
+import { getKeyShapes, getProgressions, getShapes } from '../api'
 import type { KeyInfo, Suggestion } from '../types'
 import { fitsNeck } from './chordShape'
+import { chordNotes } from './keyNotes'
 import { strumNotes, type WalkNote } from './scaleWalk'
 import type { Style } from './styles'
 
@@ -12,7 +13,7 @@ export interface LoopChord extends Suggestion {
 }
 
 /** Null until they have loaded, or when they can't be. */
-export function useLoops(style: Style | null, keyInfo: KeyInfo | null, capo: number, frets: number): LoopChord[][] | null {
+export function useLoops(style: Style | null, keyInfo: KeyInfo | null, piano: boolean, capo: number, frets: number): LoopChord[][] | null {
   const [loops, setLoops] = useState<LoopChord[][] | null>(null)
   const tonic = keyInfo?.tonic
   const mode = keyInfo?.mode
@@ -32,7 +33,7 @@ export function useLoops(style: Style | null, keyInfo: KeyInfo | null, capo: num
         const id = `${root} ${suffix}`
         const known = strums.get(id)
         if (known) return known
-        const notes = getShapes((root - capo + 24) % 12, suffix).then((shapes) => {
+        const notes = piano ? getKeyShapes(root, suffix).then((shapes) => chordNotes(shapes[shapes.length - 1])) : getShapes((root - capo + 24) % 12, suffix).then((shapes) => {
           const shape = shapes.find((each) => fitsNeck(each, frets - capo))
           return shape ? strumNotes(shape, capo) : []
         })
@@ -47,7 +48,7 @@ export function useLoops(style: Style | null, keyInfo: KeyInfo | null, capo: num
       .then((ready) => { if (!stale) setLoops(ready) })
       .catch(() => { if (!stale) setLoops(null) }) // the page says so itself when the backend is gone
     return () => { stale = true }
-  }, [style, tonic, mode, capo, frets])
+  }, [style, tonic, mode, piano, capo, frets])
 
   return loops
 }

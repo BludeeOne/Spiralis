@@ -36,7 +36,7 @@ export function ChordPanel({ live, notes, keyInfo, selected, listening, pending,
       {chord ? (
         <>
           {piano
-            ? <PianoChord key={`${chord.root}${chord.suffix}`} chord={chord} />
+            ? <PianoChord key={`${chord.root}${chord.suffix}`} chord={chord} onHear={onHear} />
             : <ChordShapes key={`${chord.root}${chord.suffix} ${capo}`} name={chord.name} root={chord.root} suffix={chord.suffix} capo={capo} frets={frets} leftHanded={leftHanded} onHear={onHear} />}
           {!selected && notes.length > 0 && <div className="now-notes"><h3>Notes</h3><p>{notes.join(' ')}</p></div>}
         </>
@@ -53,12 +53,12 @@ export function ChordPanel({ live, notes, keyInfo, selected, listening, pending,
   )
 }
 
-function PianoChord({ chord: { name, root, suffix } }: { chord: ChordInfo | HistoryItem }) {
+function PianoChord({ chord: { name, root, suffix }, onHear }: { chord: ChordInfo | HistoryItem; onHear: (notes: WalkNote[]) => void }) {
   const { shapes, at, setAt } = useKeyShapes(root, suffix)
   return (
     <>
       <ChordName name={name} basses={shapes.map((shape) => slashBass(name, root, lowestKey(shape) % 12))} at={at} />
-      <ChordKeys shapes={shapes} at={at} onAt={setAt} root={root} name={name} />
+      <ChordKeys shapes={shapes} at={at} onAt={setAt} root={root} name={name} onHear={onHear} />
     </>
   )
 }

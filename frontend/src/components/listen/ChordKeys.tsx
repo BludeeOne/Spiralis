@@ -1,4 +1,6 @@
-/** ChordKeys.tsx — a chord on the piano, one way to play it at a time, with arrows to the others */
+/** ChordKeys.tsx — a chord on the piano, one way to play it at a time, with arrows to the others. Click it to hear it */
+import { chordNotes } from '../../session/keyNotes'
+import type { WalkNote } from '../../session/scaleWalk'
 import type { KeyNote, KeyShape, PitchClass } from '../../types'
 import { blacks, whites } from './keyboard'
 
@@ -66,16 +68,19 @@ interface Props {
   onAt: (at: number) => void
   root: PitchClass
   name: string
+  onHear: (notes: WalkNote[]) => void
 }
 
-export function ChordKeys({ shapes, at, onAt, root, name }: Props) {
+export function ChordKeys({ shapes, at, onAt, root, name, onHear }: Props) {
   const shape = shapes[at]
   if (!shape) return <div className="chord-turn" />
 
   return (
     <div className="chord-turn">
       <button type="button" onClick={() => onAt(at - 1)} disabled={at === 0} aria-label={`Easier ${name}`}>←</button>
-      <KeysPicture key={at} shape={shape} root={root} />
+      <button type="button" className="chord-keys-hear" title="Hear it" onClick={() => onHear(chordNotes(shape))}>
+        <KeysPicture key={at} shape={shape} root={root} />
+      </button>
       <button type="button" onClick={() => onAt(at + 1)} disabled={at === shapes.length - 1} aria-label={`Fuller ${name}`}>→</button>
     </div>
   )
