@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { chordId, chordMood, dialChords, dialView, keyStep, simplePlace, stepAngle, turnBetween } from './dialLayout.ts'
+import { chordId, chordMood, dialChords, keyStep, stepAngle, turnBetween } from './dialLayout.ts'
 
 const key = (tonic: number, mode: string) => ({ name: '', relative: null, tonic, mode })
-const at = (tonic: number, mode: string) => ({ angle: stepAngle(keyStep(key(tonic, mode))), lift: 0 })
-const inKey = (tonic: number, mode: string) => dialChords(key(tonic, mode), at(tonic, mode), 1).filter((c) => c.mood)
+const at = (tonic: number, mode: string) => stepAngle(keyStep(key(tonic, mode)))
+const inKey = (tonic: number, mode: string) => dialChords(key(tonic, mode), at(tonic, mode), 0).filter((c) => c.mood)
 const names = (tonic: number, mode: string) => inKey(tonic, mode).map((c) => c.add).sort()
 
 test('a key lights its own seven chords', () => {
@@ -26,19 +26,9 @@ test('F# major and Db major each spell the chords they share their own way', () 
   assert.deepEqual(names(1, 'major'), ['Ab', 'Bbm', 'Cdim', 'Db', 'Ebm', 'Fm', 'Gb'])
 })
 
-test('every chord of the key is in view, in every key', () => {
-  for (let tonic = 0; tonic < 12; tonic++) {
-    const { zoom, shows } = dialView(at(tonic, 'major'))
-    for (const c of dialChords(key(tonic, 'major'), at(tonic, 'major'), zoom).filter((c) => c.mood)) {
-      const whole = [-c.size, c.size].every((d) => shows({ x: c.x + d, y: c.y + d }))
-      assert.ok(whole, `${c.add} with the key on ${tonic}`)
-    }
-  }
-})
-
 test('a played chord is found by its triad', () => {
   const c = key(0, 'major')
-  const found = (root: number, suffix: string) => dialChords(c, at(0, 'major'), 1).find((d) => d.id === chordId({ root, suffix }, c))?.add
+  const found = (root: number, suffix: string) => dialChords(c, at(0, 'major'), 0).find((d) => d.id === chordId({ root, suffix }, c))?.add
   assert.deepEqual([found(7, '7'), found(0, 'maj7'), found(2, 'm7'), found(11, 'dim'), found(11, 'm7b5')], ['G', 'C', 'Dm', 'Bdim', 'Bdim'])
   assert.equal(found(2, 'dim'), undefined)
 })
@@ -55,16 +45,12 @@ test('a chord takes its mood from the key', () => {
   assert.deepEqual([mood(2, ''), mood(5, 'm'), mood(2, 'dim')], [null, null, null])
 })
 
-test('the simplified dial turns every key’s home to the right', () => {
+test('a turned dial keeps the key’s chords in its section', () => {
   for (let tonic = 0; tonic < 12; tonic++) {
-    const major = key(tonic, 'major')
-    const place = simplePlace(keyStep(major))
-    const { zoom, shows } = dialView(place)
-    const chords = dialChords(major, place, zoom)
+    const chords = dialChords(key(tonic, 'major'), -90, -90 - at(tonic, 'major'))
     const home = chords.find((c) => c.mood === 'home')!
 
-    assert.ok(home.x > 0 && Math.abs(home.y) < 1e-6)
+    assert.ok(home.y < 0 && Math.abs(home.x) < 1e-6)
     assert.deepEqual(chords.filter((c) => c.lit).map((c) => c.add).sort(), names(tonic, 'major'))
-    assert.ok(chords.every(shows))
   }
 })

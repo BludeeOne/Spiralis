@@ -1,5 +1,6 @@
 /** Constellation.tsx — the map of chords: every chord a star, and the key's seven a constellation.
-    Lines run from the current chord to the ones to try next. Click a star to add its chord to the song */
+    Lines run from the current chord to the ones to try next. Click a star to add its chord to the song.
+    The simplified sky has plain dots, and nothing in it moves */
 
 import { useRef } from 'react'
 
@@ -35,13 +36,14 @@ interface Props {
   song: HistoryItem[]
   selected: number | null // null follows the last chord
   suggestions: Suggestion[]
+  simple: boolean
   onAdd: (name: string) => void
 }
 
-export function Constellation({ keyInfo, song, selected, suggestions, onAdd }: Props) {
+export function Constellation({ keyInfo, song, selected, suggestions, simple, onAdd }: Props) {
   const section = useRef<HTMLElement>(null)
   const seen = useOnScreen(section)
-  const place = useDialTravel(keyInfo && keyStep(keyInfo), false)
+  const place = useDialTravel(keyInfo && keyStep(keyInfo), simple)
   const { turn, zoom, middle } = skyView(place)
 
   const idOf = (chord: HistoryItem | Suggestion | undefined) => keyInfo && chord ? chordId(chord, keyInfo) : null
@@ -87,7 +89,7 @@ export function Constellation({ keyInfo, song, selected, suggestions, onAdd }: P
                 <stop offset="1" stopColor="currentColor" stopOpacity=".25" />
               </linearGradient>
               <line {...line} stroke={`url(#way-${c.id})`} />
-              <line className="sky-glint" pathLength="1" {...line} />
+              {!simple && <line className="sky-glint" pathLength="1" {...line} />}
             </g>
           )
         })}
@@ -104,8 +106,8 @@ export function Constellation({ keyInfo, song, selected, suggestions, onAdd }: P
                 onAdd(c.add)
               }}>
               <circle className="sky-reach" r={REACH} cy={8} />
-              <circle className="sky-halo" r={1} fill={`url(#sky-halo-${role === 'now' ? 'now' : c.mood ?? 'borrowed'})`} />
-              <path className="sky-star" d={STAR} />
+              {!simple && <circle className="sky-halo" r={1} fill={`url(#sky-halo-${role === 'now' ? 'now' : c.mood ?? 'borrowed'})`} />}
+              {simple ? <circle className="sky-star" r=".42" /> : <path className="sky-star" d={STAR} />}
               <text>{c.label}</text>
             </g>
           )
