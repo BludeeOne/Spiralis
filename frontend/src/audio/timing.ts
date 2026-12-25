@@ -21,10 +21,18 @@ export function walkTimes(walk: WalkNote[], noteSec: number): Timing {
   return { notes, length: walk.length * noteSec }
 }
 
-/** Chords strummed one after another. Each stops when the next one starts, or strings it doesn't use would ring on over it. */
-export function strumTimes(chords: WalkNote[][], chordSec: number, stringSec: number): Timing {
+/** One key after another, each let go as the next one goes down. */
+export function keyTimes(walk: WalkNote[], noteSec: number): Timing {
+  const last = walk.length - 1
+  const notes = walk.map((note, i) => ({ note, at: i * noteSec, until: i < last ? (i + 1) * noteSec : null }))
+  return { notes, length: walk.length * noteSec }
+}
+
+/** Chords strummed one after another. Each stops when the next one starts, or strings it doesn't use would ring on over it.
+    A hand on a piano has to lift a little earlier, or a key it needs again would still be down. */
+export function strumTimes(chords: WalkNote[][], chordSec: number, stringSec: number, liftSec = 0): Timing {
   const last = chords.length - 1
   const notes = chords.flatMap((chord, c) =>
-    chord.map((note, i) => ({ note, at: c * chordSec + i * stringSec, until: c < last ? (c + 1) * chordSec : null })))
+    chord.map((note, i) => ({ note, at: c * chordSec + i * stringSec, until: c < last ? (c + 1) * chordSec - liftSec : null })))
   return { notes, length: last * chordSec + chords[last].length * stringSec }
 }

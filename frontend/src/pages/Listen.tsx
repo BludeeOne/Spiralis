@@ -58,7 +58,6 @@ export default function Listen() {
   // the phone has no piano: a song saved with one opens there on the acoustic
   const phone = usePhone()
   const piano = instrument === 'piano' && !phone
-  // until the piano has a sound of its own, the style panel plays its chords on the acoustic, without a capo
   const guitar: GuitarName = instrument === 'piano' ? 'acoustic' : instrument
   const capo = piano ? 0 : Math.min(keptCapo, GUITARS[guitar].maxCapo)
   const { scalePick, showBorrowed, highlights } = views[piano ? 'piano' : 'guitar']
@@ -210,7 +209,7 @@ export default function Listen() {
     else sendListen(wav)
   }, [sendListen, sendStrum])
 
-  const example = useScaleExample()
+  const example = useScaleExample(piano)
   const mic = useMic(onChunk, example.ringing) // or it would hear the example as your playing
   const pending = new Set((committed ?? heard)?.pending ?? [])
 
@@ -268,7 +267,7 @@ export default function Listen() {
       {stylesOpen && (
         <div className={simpleTheory ? 'listen-inner style-panel-anchor simple' : 'listen-inner style-panel-anchor'}>
           <StylePanel panel={stylePanel} style={style} onStyle={changeStyle} keyInfo={committed?.key ?? null}
-            capo={capo} frets={GUITARS[guitar].frets} example={example} />
+            piano={piano} capo={capo} frets={GUITARS[guitar].frets} example={example} />
         </div>
       )}
 
@@ -278,7 +277,7 @@ export default function Listen() {
           {piano ? (
             <Piano scale={scale} keyInfo={committed?.key ?? null} keyPcs={keyPcs} pick={scalePick} onPick={(pick) => change({ scalePick: pick })}
               showBorrowed={showBorrowed} onShowBorrowed={(show) => change({ showBorrowed: show })}
-              highlights={highlights} onHighlights={(names) => change({ highlights: names })} />
+              highlights={highlights} onHighlights={(names) => change({ highlights: names })} example={example} />
           ) : committed?.key ? (
             <Fretboard data={scale} keyMode={committed.key.mode} keyPcs={keyPcs} pick={scalePick} onPick={(pick) => change({ scalePick: pick })}
               showBorrowed={showBorrowed} onShowBorrowed={(show) => change({ showBorrowed: show })}

@@ -38,3 +38,23 @@ export function shownRange(start: number): string {
   const first = Math.round(clampStart(start))
   return `${name(whites[first])} to ${name(whites[first + SHOWN - 1])}`
 }
+
+/** The part of a key that reaches the back of the piano: a white one is narrower there, between its black neighbors. */
+export function backOf(midi: number): { from: number; to: number } {
+  const blackAt = (at: number) => blacks.find((key) => key.midi === at)?.x
+  const black = blackAt(midi)
+  if (black !== undefined) return { from: black, to: black + BLACK_W }
+  const x = whites.find((key) => key.midi === midi)!.x
+  const before = blackAt(midi - 1)
+  return { from: before === undefined ? x : before + BLACK_W, to: blackAt(midi + 1) ?? x + KEY_W }
+}
+
+/** The first white key to show so that all of these are on screen, moving no further than it has to. */
+export function startFor(start: number, midis: number[]): number {
+  if (!midis.length) return start
+  const place = (midi: number) => whites.findLastIndex((key) => key.midi <= midi)
+  const lowest = place(Math.min(...midis))
+  const highest = place(Math.max(...midis)) + 2 // a black key hangs over the next white one
+  if (lowest < start) return clampStart(lowest)
+  return clampStart(Math.max(start, highest - SHOWN))
+}
