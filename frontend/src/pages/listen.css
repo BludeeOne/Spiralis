@@ -31,7 +31,9 @@ body:has(.listen) { background: #0b090c; }
 .nav-listen a { pointer-events: auto; }
 .nav-listen .nav-logo { font: 400 38px/44px var(--brush); color: var(--cream); }
 .nav-listen .nav-links .cta { padding: 0; border: 0; border-radius: 0; font: 600 20px/44px var(--button); letter-spacing: .02em; color: var(--cream); text-decoration: underline; text-underline-offset: 4px; }
-.nav-listen .account-link { max-width: min(200px, 50vw - 200px); margin-right: 47px; } /* the settings button stands after it */
+.nav-listen .nav-links { gap: 26px; }
+.nav-listen .nav-links .cta[aria-current] { color: var(--gold); }
+.nav-listen .account-link { max-width: min(200px, 50vw - 300px); margin-right: 47px; } /* the settings button stands after it */
 .nav-listen .nav-logo:hover, .nav-listen .nav-links .cta:hover { color: var(--gold); }
 
 .listen-control { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 20px; min-height: 76px; margin-bottom: 12px; }

@@ -1,0 +1,29 @@
+/** BookChord.tsx — one chord of the chord book: its name, and every way to finger it side by side */
+import { slashBass } from '../../session/chordShape'
+import type { BookChord as Chord } from '../../session/chordBook'
+import { strumNotes, type WalkNote } from '../../session/scaleWalk'
+import { HearShape } from '../listen/HearShape'
+
+interface Props {
+  chord: Chord
+  capo: number
+  leftHanded: boolean
+  onHear: (notes: WalkNote[]) => void
+}
+
+export function BookChord({ chord: { name, kind, root, shapes }, ...neck }: Props) {
+  return (
+    <li className="book-chord">
+      <div>
+        <h3>{name}</h3>
+        <p>{kind}</p>
+      </div>
+      <div className="book-shapes">
+        {shapes.map((shape, i) => {
+          const bass = slashBass(name, root, strumNotes(shape, neck.capo)[0].midi % 12)
+          return <HearShape key={i} shape={shape} root={root} bass={bass && name + bass} {...neck} />
+        })}
+      </div>
+    </li>
+  )
+}

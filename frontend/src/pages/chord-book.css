@@ -1,0 +1,58 @@
+/* chord-book.css - an open paper book on the Listen page's sky. The header, the settings and the diagrams come from listen.css */
+.book-page { --paper: var(--cream); }
+/* clip, not hidden, or the tabs wouldn't stay in sight */
+.book-page .theory-space { box-sizing: border-box; min-height: 100svh; padding-bottom: 60px; overflow: clip; }
+.book-page .theory-space::before { position: fixed; height: 100vh; }
+.book-page .listen-inner { padding-top: 92px; }
+.book-header { display: flex; align-items: baseline; gap: 24px; margin-bottom: 18px; }
+.book-header h1 { margin: 0; font: 400 68px/1.1 var(--brush); }
+.book-header p { margin: 0; color: var(--muted); font: 600 22px/1 var(--button); }
+
+/* printed paper, with the edges of the pages under it on the right */
+.book { display: flex; align-items: flex-start; padding-right: 26px; }
+.book-paper {
+  position: relative; flex: 1; min-width: 0; padding: 14px 34px 40px; border: 4px solid var(--ink); color: var(--ink);
+  background: radial-gradient(circle, rgb(120 84 40 / .13) 1px, transparent 1.4px) 0 0 / 7px 7px, var(--paper);
+  box-shadow: 5px 5px 0 -1px #d9c9ab, 5px 5px 0 2px var(--ink), 10px 10px 0 -1px #c9b792, 10px 10px 0 2px var(--ink);
+}
+/* the fold between the two pages */
+.book-paper::before {
+  content: ''; position: absolute; inset: 0 calc(50% - 46px); pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgb(90 55 20 / .2) 47%, rgb(60 30 10 / .5) 50%, rgb(90 55 20 / .2) 53%, transparent);
+}
+.book-page :is(.book-paper, .book-tabs) :focus-visible { outline-color: var(--ink); }
+
+.book-chapter { position: relative; padding-top: 14px; }
+.book-chapter h2 { margin: 0; font: 400 62px/1.2 var(--brush); }
+.book-chapter h2 small { margin-left: 8px; font: 600 22px var(--button); color: #6b5c50; }
+.book-chapter ul { display: grid; grid-template-columns: 1fr 1fr; gap: 0 84px; margin: 0; padding: 0; list-style: none; }
+
+/* the diagrams in ink instead of light on black */
+.book-chord { --mood: var(--ink); --text: var(--ink); --muted: #6b5c50; --black: var(--paper); display: flex; align-items: center; min-width: 0; padding: 14px 0 12px; border-top: 1.5px solid rgb(20 15 28 / .28); }
+.book-chord > :first-child { flex: 0 0 122px; }
+.book-chord h3 { margin: 0; font: 600 31px/1.1 var(--display); white-space: nowrap; }
+.book-chord p { margin: 5px 0 0; color: var(--muted); font: 600 18px/1.1 var(--button); }
+.book-shapes { display: flex; flex: 1; align-items: flex-start; gap: 4px; min-width: 0; }
+.book-shapes .hear-shape { display: block; flex: 0 0 min(132px, 25% - 3px); }
+.book-shapes .chord-diagram { animation: none; }
+.book-shapes .hear-shape-play { flex-wrap: wrap; gap: 3px 6px; }
+.book-shapes :is(.root .chord-diagram-finger, .hear-shape:hover svg:not(.chord-diagram)) { fill: var(--paper); }
+
+.book-tabs { position: sticky; top: 14px; display: flex; flex-direction: column; gap: 3px; width: 0; margin-top: 20px; }
+.book-tabs a {
+  box-sizing: border-box; display: grid; place-items: center; width: 50px; height: min(50px, (100svh - 28px) / 12 - 3px); border: 3px solid var(--ink); border-left: 0; border-radius: 0 10px 10px 0;
+  background: #d9c9ab; color: var(--ink); font: 600 21px/1 var(--display); text-decoration: none;
+}
+.book-tabs a:hover { background: #ffe3a3; }
+.book-tabs a[aria-current] { width: 58px; margin-left: -4px; background: var(--gold); }
+
+@media (max-width: 1400px) {
+  .book-paper { padding-inline: 26px; }
+  .book-chapter ul { column-gap: 60px; }
+}
+/* one page at a time, without the fold */
+@media (max-width: 1240px) {
+  .book-paper::before { display: none; }
+  .book-chapter ul { grid-template-columns: 1fr; }
+  .book-shapes .hear-shape { flex-basis: min(160px, 25% - 3px); }
+}

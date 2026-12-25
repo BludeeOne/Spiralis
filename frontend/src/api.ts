@@ -5,7 +5,7 @@ import type { Heard } from './audio/chroma'
 import type { PickedKey } from './session/keyPick'
 import type { SongContent } from './session/songDraft'
 import type { Style } from './session/styles'
-import type { AnalyzeResponse, ChordShape, HistoryItem, KeyShape, SavedSong, ScaleResponse, Settings, Suggestion, TypedResponse, User } from './types'
+import type { AnalyzeResponse, BookEntry, ChordShape, HistoryItem, KeyShape, SavedSong, ScaleResponse, Settings, Suggestion, TypedResponse, User } from './types'
 
 //turns a FastAPI error into a sentence, for login and chords
 function getErrorMessage(detail: unknown): string {
@@ -70,6 +70,13 @@ export async function getShapes(root: number, suffix: string): Promise<ChordShap
   const res = await fetch(`/api/fingerings?root=${root}&suffix=${encodeURIComponent(suffix)}`)
   if (!res.ok) throw new Error(`The backend returned ${res.status}. Check the uvicorn terminal for the traceback.`)
   return (await res.json()).shapes
+}
+
+/** Every chord with the ways to finger it. */
+export async function getChordBook(): Promise<BookEntry[]> {
+  const res = await fetch('/api/chord-book')
+  if (!res.ok) throw new Error(`The backend returned ${res.status}. Check the uvicorn terminal for the traceback.`)
+  return (await res.json()).chords
 }
 
 /** The ways to play a chord on the piano, from one easy hand to both. */
