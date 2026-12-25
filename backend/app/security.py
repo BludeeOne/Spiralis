@@ -75,6 +75,13 @@ def verify_password(password: str, hashed: str) -> bool:
         return False
 
 
+# A hash that no password matches, so a login for a name without an account can
+# still run bcrypt and take the same time as one for a real account. Without it,
+# a wrong name returned much faster than a wrong password, which let an attacker
+# tell which usernames and emails are registered just by timing the response.
+_DUMMY_HASH = bcrypt.hashpw(b"no-account-placeholder", bcrypt.gensalt()).decode()
+
+
 def check_password(password: str) -> str:
     if len(password) < 8:
         raise ValueError("Password must be at least 8 characters")
@@ -123,7 +130,11 @@ def try_password(db: Session, user: User | None, login: str, password: str) -> b
     db.add(guesses)
     db.commit()
 
-    if user and verify_password(password, user.password_hash):
+    # always run bcrypt, against a dummy hash when there is no such account, so
+    # a wrong name and a wrong password take the same time to answer
+    ok = verify_password(password, user.password_hash if user else _DUMMY_HASH)
+
+    if user and ok:
         forget_guesses(db, user)
         return True
 

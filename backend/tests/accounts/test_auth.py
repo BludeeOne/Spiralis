@@ -67,6 +67,19 @@ def test_signup_refuses_a_taken_name_or_email(erin, browser, change, taken):
     assert taken in res.json()["detail"]
 
 
+def test_login_for_an_unknown_name_still_checks_a_password(erin, browser, monkeypatch):
+    # a wrong name runs bcrypt against a dummy hash too, so the response time
+    # can't reveal whether an account exists (user enumeration)
+    import app.security as security
+
+    checked = []
+    real = security.verify_password
+    monkeypatch.setattr(security, "verify_password", lambda pw, h: checked.append(h) or real(pw, h))
+
+    assert browser().post("/api/auth/login", json={"login": "ghost", "password": "no-such-pass"}).status_code == 401
+    assert checked == [security._DUMMY_HASH]
+
+
 @pytest.mark.parametrize("name", ["Erin", "erin", " ERIN@example.com "])
 def test_login_takes_a_username_or_an_email(erin, browser, name):
     client = browser()
