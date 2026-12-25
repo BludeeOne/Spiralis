@@ -101,6 +101,7 @@ export interface SavedSong {
   guitar: Instrument
   capo: number
   picked_key: PickedKey | null // null when Spiralis found the key
+  bpm: number | null // null until you set or strum a speed
   updated_at: string
 }
 

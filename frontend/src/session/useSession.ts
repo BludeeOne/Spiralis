@@ -2,7 +2,8 @@
  * useSession.ts — the state of one playing session: the current chord and key,
  * what is being heard right now, the chord history, the selected chord, the
  * instrument, the capo's fret, what the fretboard and the piano each show of a
- * scale, the style Try next follows, and the key if you picked it. It starts from the song kept in this tab
+ * scale, the style Try next follows, the key if you picked it, and the speed the
+ * song plays at. It starts from the song kept in this tab
  */
 import { useCallback, useRef, useState } from 'react'
 
@@ -37,6 +38,7 @@ export function useSession() {
   const [capo, setCapo] = useState(draft?.capo ?? 0) // 0 is no capo
   const [style, setStyle] = useState<Style | null>(draft?.style ?? null) // null is any style
   const [pickedKey, setPickedKey] = useState<PickedKey | null>(draft?.picked_key ?? null) // null finds the key from the chords
+  const [bpm, setBpm] = useState(draft?.bpm ?? null) // null plays at the usual speed
 
   // the mic callbacks read the latest history from here without being rebuilt
   const historyRef = useRef(history)
@@ -80,10 +82,11 @@ export function useSession() {
     setSelected(null)
     setViews(VIEWS)
     pickKey(null)
+    setBpm(null)
   }
 
   return {
-    draft, committed, heard, history, historyRef, selected, views, instrument, capo, style, styleRef, pickedKey, pickedKeyRef,
-    setHeard, setSelected, changeView, pickInstrument, setCapo, pickStyle, pickKey, commit, reset,
+    draft, committed, heard, history, historyRef, selected, views, instrument, capo, style, styleRef, pickedKey, pickedKeyRef, bpm,
+    setHeard, setSelected, changeView, pickInstrument, setCapo, pickStyle, pickKey, setBpm, commit, reset,
   }
 }

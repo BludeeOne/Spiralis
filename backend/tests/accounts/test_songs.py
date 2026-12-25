@@ -6,7 +6,7 @@ from app.database.models import Song
 
 C = {"name": "C", "pcs": [0, 4, 7], "root": 0, "suffix": ""}
 AM = {"name": "Am", "pcs": [9, 0, 4], "root": 9, "suffix": "m"}
-PORCH = {"title": " Porch song ", "chords": [C, AM], "key_name": "C major", "style": "pop", "guitar": "acoustic", "capo": 3, "picked_key": {"tonic": 7, "mode": "major"}}
+PORCH = {"title": " Porch song ", "chords": [C, AM], "key_name": "C major", "style": "pop", "guitar": "acoustic", "capo": 3, "picked_key": {"tonic": 7, "mode": "major"}, "bpm": 75}
 
 
 def test_songs_need_an_account(browser):
@@ -23,6 +23,7 @@ def test_a_saved_song_keeps_everything(erin, db):
     song = db.get(Song, res.json()["id"])
     assert (song.title, song.key_name, song.style, song.guitar, song.capo) == ("Porch song", "C major", "pop", "acoustic", 3)
     assert song.chords == [C, AM]
+    assert song.bpm == 75
     assert song.picked_key == PORCH["picked_key"]
 
 
@@ -74,7 +75,7 @@ def test_another_accounts_song_is_out_of_reach(erin, browser, db):
     assert db.get(Song, song_id).title == "Porch song"
 
 
-@pytest.mark.parametrize("change", [{"chords": []}, {"title": "a" * 121}, {"style": "polka"}, {"capo": -1}, {"picked_key": {"tonic": 12, "mode": "major"}}])
+@pytest.mark.parametrize("change", [{"chords": []}, {"title": "a" * 121}, {"style": "polka"}, {"capo": -1}, {"picked_key": {"tonic": 12, "mode": "major"}}, {"bpm": 500}])
 def test_refuses_what_is_not_a_song(erin, change):
     assert erin.post("/api/songs", json=PORCH | change).status_code == 422
 
