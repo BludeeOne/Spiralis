@@ -21,6 +21,7 @@ const SPOTS = {
 const spiralShader = ({ center, unit }: Spot) => `
 const float TIGHT = 0.158; // how fast the spiral widens
 const float TURN = 6.2832;
+const float SPIN = 0.067; // turns a second, one in 15 seconds
 
 vec3 shade(float t) {
     vec3 color = mix(vec3(0.043, 0.035, 0.047), vec3(0.243, 0.020, 0.047), clamp(t / 0.25, 0.0, 1.0));
@@ -61,7 +62,7 @@ void main() {
     bool wide = box.x > 900.0; // the same width as in login.css
     vec2 p = (pixel - box * ${center}) / (${unit});
     float radius = length(p) + 0.001;
-    float turn = fract((log(radius / 4.0) + TIGHT * atan(p.y, p.x)) / (TURN * TIGHT) + time * 0.018);
+    float turn = fract((log(radius / 4.0) + TIGHT * atan(p.y, p.x)) / (TURN * TIGHT) + time * SPIN);
     float shown = smoothstep(2.0, 8.0, radius) * (1.0 - smoothstep(108.0, 182.0, radius));
     float light = smoothstep(0.0, 0.035, turn) * exp(-3.4 * turn);
     float dark = smoothstep(0.6, 1.0, turn);
