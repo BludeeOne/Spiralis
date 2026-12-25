@@ -321,16 +321,17 @@ body:has(.listen) { background: #0b090c; }
   --wood: #38190f; --neck-edge: #e9b45c; --fret: #d9a55a; --inlay: #6b3a20; --string: #ffdf9e;
   background: #8a4a1c url('/listen/wood.webp') center / cover;
 }
+/* leaned with a skew, not a turn: its ends stay on the section's edges, so they never show */
 .guitar-space.acoustic::after {
-  left: -900px; top: -20%; width: 700px; height: 160%; transform: rotate(16deg);
+  left: -900px; top: 0; width: 700px; height: 100%; transform: skewX(-16deg);
   background: linear-gradient(90deg, transparent, rgb(255 226 160 / .3) 45%, rgb(255 240 200 / .42) 50%, rgb(255 226 160 / .3) 55%, transparent);
   animation: wood-shine 9s ease-in-out infinite;
 }
 @keyframes rays-turn { to { transform: rotate(360deg); } }
 @keyframes dots-drift { to { transform: translate(39px, 26px); } }
 @keyframes wood-shine {
-  0% { transform: rotate(16deg); }
-  60%, 100% { transform: rotate(16deg) translateX(calc(100vw + 1500px)); }
+  0% { transform: translateX(0) skewX(-16deg); }
+  60%, 100% { transform: translateX(calc(100vw + 1300px)) skewX(-16deg); }
 }
 
 .speed-line { animation: speed-line 2s linear infinite; }
