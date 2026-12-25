@@ -22,7 +22,6 @@ import type { HistoryItem, PitchClass, ScaleResponse } from '../types'
 
 import { ChordPanel } from '../components/listen/ChordPanel'
 import { Constellation } from '../components/listen/Constellation'
-import { Dial } from '../components/listen/Dial'
 import { GuitarPicker } from '../components/listen/GuitarPicker'
 import { KeyPanel } from '../components/listen/KeyPanel'
 import { ListenButton } from '../components/listen/ListenButton'
@@ -171,7 +170,7 @@ export default function Listen() {
     }
   })
 
-  // from the dial or Try next, which have nowhere of their own to show an error
+  // from the sky or Try next, which have nowhere of their own to show an error
   const addChord = (name: string) => { addChords(name).catch(report) }
 
   // no new text: the key and Try next are worked out again from the chords that are left
@@ -253,9 +252,7 @@ export default function Listen() {
           {(mic.error || backendError) && <p className="alert" role="alert">{mic.error ?? backendError}</p>}
 
           <div className="board">
-            {simpleTheory
-              ? <Dial keyInfo={committed?.key ?? null} song={history} selected={selected} suggestions={suggestions} simple onAdd={addChord} />
-              : <Constellation keyInfo={committed?.key ?? null} song={history} selected={selected} suggestions={suggestions} onAdd={addChord} />}
+            <Constellation keyInfo={committed?.key ?? null} song={history} selected={selected} suggestions={suggestions} simple={simpleTheory} onAdd={addChord} />
             <div className="now-playing">
               <KeyPanel keyInfo={committed?.key ?? null} pending={pending.has('estimate_key')} />
               {/* big name = last committed chord; the notes beside it = what's being heard right now */}

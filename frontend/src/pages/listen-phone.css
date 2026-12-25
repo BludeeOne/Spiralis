@@ -5,7 +5,7 @@
   .listen { --tabs: 44px; display: flex; flex-direction: column; box-sizing: border-box; min-height: 100svh; padding-bottom: var(--tabs); }
   .listen[data-tab='chart'] :is(.guitar-space, .now-tuner),
   .listen[data-tab='fretboard'] :is(.board, .style-panel-anchor),
-  .listen[data-tab='tuner'] :is(.guitar-space, .style-panel-anchor, .dial, .sky, .now-key, .now-chord, .try-next) { display: none; }
+  .listen[data-tab='tuner'] :is(.guitar-space, .style-panel-anchor, .sky, .now-key, .now-chord, .try-next) { display: none; }
 
   /* the part on show fills the window */
   .listen:not([data-tab='fretboard']) .theory-space, .guitar-space { flex: 1; }

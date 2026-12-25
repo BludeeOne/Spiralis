@@ -63,70 +63,12 @@ body:has(.listen) { background: #0b090c; }
 .mood-moody { --mood: #b3a5f5; }
 .mood-borrowed { --mood: #e9dfcf; }
 
-/* The dial. The sky around its box shows more of it, out to the window's edge, and fades toward the panels. */
 .theory-space { overflow: hidden; }
-.dial { grid-area: dial; position: relative; min-width: 0; min-height: 640px; }
-.dial-sky {
-  --beside: max(0px, (100vw - 1470px) / 2); /* what a wide window leaves beside the page */
-  position: absolute; inset: -88px -20px -40px calc(-1 * var(--gutter) - var(--beside)); overflow: hidden;
-  --fade-right: linear-gradient(90deg, #000 calc(100% - 130px), transparent);
-  --fade-ends: linear-gradient(rgb(0 0 0 / .1) 50px, #000 120px, #000 calc(100% - 90px), transparent); /* clear of the header, too */
-  -webkit-mask: var(--fade-right), var(--fade-ends); -webkit-mask-composite: source-in;
-  mask: var(--fade-right), var(--fade-ends); mask-composite: intersect;
-}
-.dial-sky svg { position: absolute; left: var(--beside); top: 88px; width: calc(100% - var(--beside) - 20px); aspect-ratio: 780 / 700; overflow: visible; }
-.dial-lines, .dial-section path { fill: none; }
-.dial-lines > *, .dial-section path { vector-effect: non-scaling-stroke; }
-.dial-lines { stroke: #7d70d8; }
-.dial-lines path { stroke: #a99df0; }
-.dial-lines .dial-rim { stroke-width: 3; }
-.dial-lines .dial-spokes { opacity: .6; }
-.dial-section path { stroke: var(--cream); stroke-width: 2; stroke-linejoin: round; }
-.dial-section .dial-section-lines { stroke: #ff9a86; stroke-width: 1; opacity: .55; }
 
-.dial-chord { cursor: pointer; outline: none; color: #cfc4ff; }
-.dial-chord.mood-home { color: #ffc94d; }
-.dial-chord.mood-bright { color: #ffa18c; }
-.dial-chord.mood-moody { color: #c9beff; }
-.dial-chord.mood-borrowed { color: var(--cream); }
-.dial-chord.next.mood-home { color: #ffd45e; }
-.dial-chord.next.mood-bright { color: #ffb59c; }
-.dial-chord.next.mood-moody { color: #d6ccff; }
-.dial-chord.now { color: #fff; }
-.dial-reach { fill: transparent; }
-.dial-star { fill: currentColor; }
-.dial-chord text {
-  font-family: var(--display); font-weight: 600; text-anchor: middle; fill: #fff3dc;
-  stroke: #3a0308; stroke-width: .093em; stroke-linejoin: round; paint-order: stroke;
-}
-.dial-chord.mood-far text { fill: #a79dc4; }
-.dial-chord.mood-far:not(.now) text { stroke: none; }
-.dial-chord.now text, .dial-chord.now:hover text { fill: #5cf0a5; }
-.dial-chord.now text { animation: name-land .3s cubic-bezier(.2, .8, .3, 1); }
-.dial-chord:hover text, .dial-chord:focus-visible text { fill: var(--gold); }
-.dial-chord:focus-visible .dial-reach { stroke: var(--gold); stroke-width: 2; vector-effect: non-scaling-stroke; }
-
-.dial-glows { opacity: .91; pointer-events: none; }
-.dial-glows .next { animation: glow-breathe 1.5s ease-in-out infinite alternate; }
-.dial.still .dial-glows .next { animation-play-state: paused; }
-.dial-path { fill: none; stroke: var(--gold); stroke-width: 3; stroke-linecap: round; vector-effect: non-scaling-stroke; pointer-events: none; }
-.dial-flash { opacity: .91; fill: #ffe7ae; }
-.dial-flash path { animation: flash-land .26s cubic-bezier(.2, .8, .3, 1); }
-@keyframes glow-breathe { from { opacity: .84; } }
-@keyframes name-land { from { transform: scale(1.7); } }
-@keyframes flash-land { from { transform: scale(2.6) rotate(45deg); opacity: .2; } }
-@media (prefers-reduced-motion: reduce) {
-  .dial-glows .next, .dial-flash path, .dial-chord.now text, .dial-chord.now:hover text { animation: none; }
-}
-
-.dial-mini { position: absolute; left: calc(28px - var(--gutter)); bottom: 8px; width: 80px; }
-.dial-mini circle { fill: var(--black); stroke: #7d70d8; stroke-width: 2; }
-.dial-mini path { fill: #b01521; stroke: var(--cream); stroke-width: 2; stroke-linejoin: round; }
-
-/* The key, the chord playing now, the tuner and the song, beside the dial or under it in a narrower window. Dark behind the words. */
+/* The key, the chord playing now, the tuner and the song, beside the sky or under it in a narrower window. Dark behind the words. */
 .board {
   display: grid; gap: 16px; grid-template-columns: minmax(0, 700fr) minmax(0, 610fr);
-  grid-template-areas: "dial now" "suggest suggest";
+  grid-template-areas: "sky now" "suggest suggest";
 }
 .now-playing { grid-area: now; position: relative; min-width: 0; margin-bottom: 8px; background: rgb(11 9 12 / .8); box-shadow: 0 0 30px 16px rgb(11 9 12 / .8); }
 .now-playing > section { position: relative; padding: 12px 0 14px; }
@@ -277,10 +219,7 @@ body:has(.listen) { background: #0b090c; }
 .try-shape span { display: block; font: 600 17px/1 var(--display); color: var(--mood); }
 
 @media (max-width: 1280px) {
-  .board { grid-template-columns: minmax(0, 1fr); grid-template-areas: "dial" "now" "suggest"; }
-  .dial { min-height: 0; margin-top: -34px; aspect-ratio: 780 / 700; }
-  .dial-sky { right: calc(-1 * var(--gutter)); --fade-right: linear-gradient(#000 0 0); }
-  .dial-sky svg { width: 100%; }
+  .board { grid-template-columns: minmax(0, 1fr); grid-template-areas: "sky" "now" "suggest"; }
   .try-next { flex-wrap: wrap; }
   .try-title { width: 100%; display: flex; align-items: baseline; gap: 16px; }
 }
@@ -310,8 +249,6 @@ body:has(.listen) { background: #0b090c; }
   .try-shape:nth-of-type(n+4) { display: none; } /* two are left, after the chord's own button */
 }
 @media (max-width: 700px) {
-  .dial { margin-top: -26px; }
-  .dial-mini { width: 52px; left: 0; }
   .now-key { min-height: 0; padding: 4px 0 10px; }
   .now-playing .key-name { font-size: 40px; }
   .chord-input { flex: 1 0 100%; }
@@ -589,25 +526,13 @@ body:has(.listen) { background: #0b090c; }
 .simple .fretboard-string { stroke-width: 1.4; }
 .simple .fretboard-letter { font: 700 12px var(--body); }
 
-/* The simplified theory: plain type and a plain dial on the same sky, and nothing moves */
+/* The simplified theory: plain type and plain dots on the same sky, and nothing moves */
 :is(.theory-space, .style-panel-anchor).simple { --display: var(--body); --brush: var(--body); }
 body:has(.theory-space.simple) .nav-listen .nav-logo { font: 700 28px/44px var(--body); letter-spacing: -.02em; }
-.simple :is(.key-name, .chord-name, .now-notes p, .song-tile strong, .song-name, .song-title input, .try-title h2, .try-add, .try-shape span, .loop-chord, .dial-chord text) { font-weight: 700; letter-spacing: -.02em; }
+.simple :is(.key-name, .chord-name, .now-notes p, .song-tile strong, .song-name, .song-title input, .try-title h2, .try-add, .try-shape span, .loop-chord, .sky-chord text) { font-weight: 700; letter-spacing: -.02em; }
 .simple .now-chord .chord-name:not(.notes-only) { font-size: min(7rem, 14rem / var(--letters)); }
 .simple .song-title input, .simple .try-title h2 { font-size: 30px; }
 .simple .song-path .song-name { font-size: 21px; }
 .simple .try-add { border-color: var(--cream); outline-color: transparent; background: none; color: var(--cream); }
 .simple .try-add:hover { transform: none; border-color: var(--gold); color: var(--gold); }
-.simple .dial-lines, .simple .dial-lines path { stroke: #5a5468; }
-.simple .dial-lines .dial-rim { stroke-width: 5; }
-.simple .dial-section .dial-section-edge { fill: #2a2533; }
-.simple .dial-section .dial-section-lines { stroke: #5a5468; }
-.simple .dial-sky { --fade-right: linear-gradient(#000 0 0); }
-.simple .dial-chord text { stroke: #2a2533; stroke-width: .3em; } /* keeps the dots and lines behind it clear of the name */
-.simple .dial-chord:not(:hover, :focus-visible, .now) text { fill: var(--cream); }
-.simple .dial-chord.mood-far text { stroke: var(--black); }
-.simple .dial-chord.mood-far:not(:hover, :focus-visible, .now) text { fill: #a79dc4; }
-.simple .dial-chord.now { color: #5cf0a5; }
-.simple .dial-chord.now text { stroke-width: .06em; }
-.simple .dial-ring { fill: none; stroke: var(--cream); stroke-width: 3; stroke-linecap: round; stroke-dasharray: .1 7.5; vector-effect: non-scaling-stroke; }
-.simple :is(.chord-name, .chord-diagram, .chord-keys, .song-tile, .dial-chord.now text) { animation: none; }
+.simple :is(.chord-name, .chord-diagram, .chord-keys, .song-tile, .sky-way) { animation: none; }

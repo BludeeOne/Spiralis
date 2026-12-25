@@ -40,7 +40,7 @@ export function skyChords(key: KeyInfo | null, place: DialPlace, guests: (string
   const taken = { left: 0, right: 0 }
 
   // the diminished chord changes with the key, so it's left out on the way from one to another
-  const shown = dialChords(key, { angle: UP, lift: place.lift, turn }, 1).filter((chord) => chord.id !== 'dim' || place.lift < .3)
+  const shown = dialChords(key, UP, turn).filter((chord) => chord.id !== 'dim' || place.lift < .3)
   return shown.map((chord) => {
     if (chord.id === 'dim') return { ...chord, x: 12, y: (chord.y - 24 - middle) * zoom }
 

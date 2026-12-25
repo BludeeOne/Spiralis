@@ -4,7 +4,7 @@
   --left: calc(var(--gutter) + var(--beside));
   --fade-right: linear-gradient(90deg, #000 calc(100% - 60px), transparent);
   --fade-ends: linear-gradient(rgb(0 0 0 / .1) 50px, #000 120px, #000 calc(100% - 90px), transparent); /* clear of the header, too */
-  grid-area: dial; min-width: 0; margin: -88px -20px -40px calc(-1 * var(--left)); padding: 88px 20px 40px var(--left); overflow: hidden;
+  grid-area: sky; min-width: 0; margin: -88px -20px -40px calc(-1 * var(--left)); padding: 88px 20px 40px var(--left); overflow: hidden;
   -webkit-mask: var(--fade-right), var(--fade-ends); -webkit-mask-composite: source-in;
   mask: var(--fade-right), var(--fade-ends); mask-composite: intersect;
 }
@@ -36,6 +36,7 @@
 .sky-chord:focus-visible .sky-reach { stroke: var(--gold); stroke-width: 2; }
 .sky-chord:focus-visible text { opacity: 1; }
 .sky.still .sky-glint { animation-play-state: paused; }
+.simple :is(.sky-star, .sky-chord text) { transition: none; }
 @media (hover: hover) {
   .sky-chord:hover text { fill: var(--gold); opacity: 1; }
 }
