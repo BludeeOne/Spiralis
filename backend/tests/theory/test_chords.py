@@ -68,6 +68,25 @@ def test_identify_chroma_rejects_silence():
     assert identify_chroma([1.0] * 5) is None
 
 
+def test_identify_chroma_rejects_a_single_note():
+    #one picked E string, with the overtones of a real one
+    chroma = [0.02, 0.02, 0.08, 0.03, 1.0, 0.02, 0.06, 0.02, 0.16, 0.07, 0.02, 0.25]
+    assert identify_chroma(chroma, bass=4) is None
+
+
+def test_identify_chroma_rejects_noise():
+    chroma = [0.89, 0.89, 1.0, 0.81, 0.59, 0.67, 0.58, 0.77, 0.75, 0.74, 0.8, 0.91]
+    assert identify_chroma(chroma, bass=7) is None
+
+
+def test_identify_chroma_keeps_a_power_chord():
+    #A5: no third, but both notes ring
+    chroma = [0.0] * 12
+    chroma[9], chroma[4] = 1.0, 0.9
+    root, _, _ = identify_chroma(chroma, bass=9)
+    assert root == 9
+
+
 def test_names():
     assert chord_name(10, "m", flats=True) == "Bbm"
     assert slash_name(0, "", 7) == "C/G"
