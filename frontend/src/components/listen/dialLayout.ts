@@ -1,4 +1,4 @@
-/** dial.ts — where everything sits on the dial: the circle of fifths, majors outside, minors inside, C at the top.
+/** dialLayout.ts — where everything sits on the dial: the circle of fifths, majors outside, minors inside, C at the top.
     A key's seven chords are always neighbors, so one red section covers them all. */
 
 import type { HistoryItem, KeyInfo } from '../../types'

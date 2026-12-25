@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { usePhone } from '../../session/usePhone'
 import type { HistoryItem, KeyInfo, Numbered, ProgressionName, Simplified } from '../../types'
 import { ChordInput } from './ChordInput'
-import { chordMood } from './dial'
+import { chordMood } from './dialLayout'
 
 const MOODS = { home: 'Home', bright: 'Bright', moody: 'Moody', borrowed: 'Borrowed' }
 

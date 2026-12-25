@@ -6,7 +6,7 @@ import type { ScaleExample } from '../../audio/useScaleExample'
 import { STYLES, type Style } from '../../session/styles'
 import { useLoops, type LoopChord } from '../../session/useLoops'
 import type { KeyInfo } from '../../types'
-import { chordMood } from './dial'
+import { chordMood } from './dialLayout'
 
 interface Props {
   panel: RefObject<HTMLDivElement>
