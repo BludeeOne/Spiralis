@@ -18,9 +18,9 @@ Each source file starts with a header explaining the science or logic behind it.
 |---|---|
 | **Home** (`/`) | An animated Circle of Fifths, with major keys in gold, relative minors in blue, and diminished chords in red. The whole visual spins in over a star field. |
 | **Listen** (`/listen`) | The main workspace. Play guitar into your mic and see detected chords, keys, Roman-numeral progressions, next-chord suggestions, BPM, a tuner, fitting scales, and a fretboard or a piano showing the current key. |
-| **Chord book** (`/chords`) | Every chord, each with all its fingerings to see and hear. The shapes follow your song's capo and the left-handed setting. On a phone it is in the Library tab. |
+| **Chord book** (`/chords`) | Every chord, each with all its fingerings to see and hear. It opens on the chords of your song's key, and a chord that fits the key has the same color as on the star chart. The shapes follow your song's capo and the left-handed setting. On a phone it is in the Library tab. |
 | **Your songs** (`/songs`) | The songs saved to your account: each one a constellation of its chords, or a plain list with "Simplify your songs" in the settings. Open one on the Listen page, rename it or delete it. On a phone it is in the Library tab. |
-| **Sign in** (`/login`) | Create an account or sign in. Signing out and changing your password are in the Listen page's settings. The header shows who is signed in. Passwords are bcrypt-hashed, and sessions are handled through an httpOnly cookie. |
+| **Sign in** (`/login`) | Create an account or sign in. Signing out and changing your password are in the Listen page's settings. The settings show who is signed in. Passwords are bcrypt-hashed, and sessions are handled through an httpOnly cookie. |
 
 ![The Listen board mid-session](docs/screenshots/listen.jpg)
 
@@ -31,7 +31,7 @@ Each source file starts with a header explaining the science or logic behind it.
 - **A  music theory engine** (`backend/theory/`). Chord identification uses overtone-aware chroma templates covering 15 chord types across 12 roots. From there, the application estimates keys, calculates Roman numerals, suggests possible next chords, fits scales, and finds fretboard positions.
 - **A fretboard that follows the music.** The fretboard displays scale tones across 12 frets, with root notes highlighted in gold. A dropdown lights up the 3rds, 5ths, 7ths, and 9ths. It follows the key it hears, or the one you pick.
 - **Stars or shapes.** The Listen page shows the key as a star chart. A setting swaps it for every fingering of the current chord at once.
-- **Your song, played back.** Press Play and your chords loop, one bar each, at the speed you pick. The star chart, the fingering and the notes lit on the fretboard or piano follow along, and the mic pauses so it doesn't hear the speakers.
+- **Your song, played back.** Press Play and your chords loop, one bar each, at the speed you pick, which is saved with the song. The star chart, the fingering and the notes lit on the fretboard or piano follow along, and the mic pauses so it doesn't hear the speakers.
 - **A piano to play.** Click its keys, a chord's picture or a progression to hear them on a Rhodes electric piano made in the browser. The keys go down in the color of each hand, with the finger to use.
 
 
@@ -205,7 +205,7 @@ Guitar / microphone
 | `POST` | `/api/heard` | The notes heard in a piece of sound → chord, key, numerals, suggestions and scales |
 | `POST` | `/api/chords` | Typed chords and the chord history in → the same response as `/api/heard` |
 | `GET` | `/api/scale?root=&mode=` | Returns scale pitch classes and fret positions across every string |
-| `GET` | `/api/chord-book` | Every chord with its fingerings |
+| `GET` | `/api/chord-book` | Every chord with its notes and fingerings |
 | `POST` | `/api/auth/signup` · `/login` · `/logout` | Account creation and authentication |
 | `GET` | `/api/auth/me` | Check the current session |
 | `POST` | `/api/auth/password` | Change password (signs out every other session) |

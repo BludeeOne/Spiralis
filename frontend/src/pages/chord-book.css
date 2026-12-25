@@ -27,22 +27,27 @@
 .book-chapter h2 small { margin-left: 8px; font: 600 22px var(--button); color: #6b5c50; }
 .book-chapter ul { display: grid; grid-template-columns: 1fr 1fr; gap: 0 84px; margin: 0; padding: 0; list-style: none; }
 
-/* the diagrams in ink instead of light on black */
-.book-chord { --mood: var(--ink); --text: var(--ink); --muted: #6b5c50; --black: var(--paper); display: flex; align-items: center; min-width: 0; padding: 14px 0 12px; border-top: 1.5px solid rgb(20 15 28 / .28); }
+/* the diagrams in ink instead of light on black. A chord in your key has its roots, and its name, in the color it has on the star chart */
+.book-chord { --dot: var(--mood); --text: var(--ink); --muted: #6b5c50; --black: var(--paper); display: flex; align-items: center; min-width: 0; padding: 14px 0 12px; border-top: 1.5px solid rgb(20 15 28 / .28); }
+.book-chord:not([class*='mood-']), .book-shapes { --mood: var(--ink); }
 .book-chord > :first-child { flex: 0 0 122px; }
 .book-chord h3 { margin: 0; font: 600 31px/1.1 var(--display); white-space: nowrap; }
+.book-chord[class*='mood-'] h3 { width: fit-content; margin-left: -.16em; padding: 0 .16em; background: linear-gradient(transparent 58%, var(--dot) 58% 92%, transparent 92%); }
 .book-chord p { margin: 5px 0 0; color: var(--muted); font: 600 18px/1.1 var(--button); }
 .book-shapes { display: flex; flex: 1; align-items: flex-start; gap: 4px; min-width: 0; }
 .book-shapes .hear-shape { display: block; flex: 0 0 min(132px, 25% - 3px); }
 .book-shapes .chord-diagram { animation: none; }
 .book-shapes .hear-shape-play { flex-wrap: wrap; gap: 3px 6px; }
-.book-shapes :is(.root .chord-diagram-finger, .hear-shape:hover svg:not(.chord-diagram)) { fill: var(--paper); }
+.book-shapes .root .chord-diagram-finger, .book-shapes .hear-shape:hover svg:not(.chord-diagram) { fill: var(--paper); }
+.book-chord[class*='mood-'] :is(.root.chord-diagram-open, .root circle) { fill: var(--dot); }
+.book-chord[class*='mood-'] .root .chord-diagram-finger { fill: var(--ink); }
 
 .book-tabs { position: sticky; top: 14px; display: flex; flex-direction: column; gap: 3px; width: 0; margin-top: 20px; }
 .book-tabs a {
-  box-sizing: border-box; display: grid; place-items: center; width: 50px; height: min(50px, (100svh - 28px) / 12 - 3px); border: 3px solid var(--ink); border-left: 0; border-radius: 0 10px 10px 0;
+  box-sizing: border-box; display: grid; place-items: center; width: 50px; height: min(50px, (100svh - 28px) / 13 - 3px); border: 3px solid var(--ink); border-left: 0; border-radius: 0 10px 10px 0;
   background: #d9c9ab; color: var(--ink); font: 600 21px/1 var(--display); text-decoration: none;
 }
+.book-tabs svg { width: 60%; fill: currentColor; }
 .book-tabs a:hover { background: #ffe3a3; }
 .book-tabs a[aria-current] { width: 58px; margin-left: -4px; background: var(--gold); }
 
@@ -77,8 +82,8 @@
   .book-shapes { gap: 3px; margin-top: 6px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
   .book-shapes .hear-shape { flex-basis: 94px; } /* the fourth one looks in from the side */
 
-  /* all twelve fit under the header, above the bar at the bottom */
+  /* all thirteen fit under the header and a capo, above the bar at the bottom */
   .book-tabs { top: 6px; gap: 2px; margin-top: 8px; }
-  .book-tabs a { width: 35px; height: calc((100svh - 160px) / 12 - 2px); border-width: 2.5px; border-left: 0; border-radius: 0 8px 8px 0; font-size: 18px; }
+  .book-tabs a { width: 35px; height: calc((100svh - 190px) / 13 - 2px); border-width: 2.5px; border-left: 0; border-radius: 0 8px 8px 0; font-size: 18px; }
   .book-tabs a[aria-current] { width: 38px; margin-left: -3px; }
 }

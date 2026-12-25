@@ -283,9 +283,9 @@ def spell(pcs, key, chord=None):
     ]
 
 
-def chord_shapes(root, suffix):
+def chord_shapes(root, suffix, tuning="standard"):
     """return ways to finger a chord on the guitar, the best one first"""
-    return fingerings.chord_shapes(root, suffix)
+    return fingerings.chord_shapes(root, suffix, tuning)
 
 
 def chord_keys(root, suffix):

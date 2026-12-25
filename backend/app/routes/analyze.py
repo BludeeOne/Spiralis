@@ -47,7 +47,7 @@ before the first chord. Without one the key is found from the chords.
 from fastapi import APIRouter, HTTPException
 
 from app import theory_bridge
-from theory import chords, scales
+from theory import chords, fingerings, scales
 from app.schemas import MAX_SONG_CHORDS, HeardNotes, PickedKey, TypedChords
 from theory.styles import STYLES
 from theory.typed import read_chords
@@ -273,19 +273,22 @@ def scale(root: int, mode: str):
 
 
 @router.get("/fingerings")
-def chord_fingerings(root: int, suffix: str = ""):
+def chord_fingerings(root: int, suffix: str = "", tuning: str = "standard"):
     """return ways to finger a chord. With a capo on, ask for the root moved down by its fret"""
     if suffix not in chords.CHORD_TYPES:
         raise HTTPException(422, f"Invalid chord type: {suffix}")
 
-    return {"root": root % 12, "suffix": suffix, "shapes": theory_bridge.chord_shapes(root, suffix)}
+    if tuning not in fingerings.TUNINGS:
+        raise HTTPException(422, f"Invalid tuning: {tuning}")
+
+    return {"root": root % 12, "suffix": suffix, "shapes": theory_bridge.chord_shapes(root, suffix, tuning)}
 
 
 @router.get("/chord-book")
 def chord_book():
-    """return every chord with the ways to finger it"""
+    """return every chord with its notes and the ways to finger it"""
     return {"chords": [
-        {"root": root, "suffix": suffix, "shapes": theory_bridge.chord_shapes(root, suffix)}
+        {"root": root, "suffix": suffix, "pcs": sorted(chords.build(root, suffix)), "shapes": theory_bridge.chord_shapes(root, suffix)}
         for root in range(12) for suffix in chords.CHORD_TYPES
     ]}
 
