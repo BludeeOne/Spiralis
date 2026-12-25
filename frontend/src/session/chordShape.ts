@@ -18,13 +18,16 @@ const LETTERS = 'CDEFGAB'
 const NATURALS = [0, 2, 4, 5, 7, 9, 11] // the pitch classes of those letters
 const LETTERS_UP = [0, 1, 1, 2, 2, 3, 4, 4, 4, 5, 6, 6] // by semitones above the root, a third is always two letters up
 
+/** a note of a chord, spelled from the root: Eb in Cm. The chord's name gives the root its letter */
+export function chordNote(name: string, root: PitchClass, pc: PitchClass): string {
+  const letter = (LETTERS.indexOf(name[0]) + LETTERS_UP[(pc - root + 12) % 12]) % 7
+  const sharps = ((pc - NATURALS[letter] + 18) % 12) - 6
+  return LETTERS[letter] + (sharps < 0 ? 'b' : '#').repeat(Math.abs(sharps))
+}
+
 /** the "/E" in C/E: the lowest note when it isn't the root, spelled from the root. Empty when it is */
 export function slashBass(name: string, root: PitchClass, lowest: PitchClass): string {
-  if (lowest === root) return ''
-
-  const letter = (LETTERS.indexOf(name[0]) + LETTERS_UP[(lowest - root + 12) % 12]) % 7
-  const sharps = ((lowest - NATURALS[letter] + 18) % 12) - 6
-  return `/${LETTERS[letter]}${(sharps < 0 ? 'b' : '#').repeat(Math.abs(sharps))}`
+  return lowest === root ? '' : `/${chordNote(name, root, lowest)}`
 }
 
 export interface Barre {
