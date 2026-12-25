@@ -1,7 +1,11 @@
-
-import { useState } from 'react'
+/** login.tsx — sign in or make an account, then back to the page you came from */
+import { useState, type FormEvent } from 'react'
 import { Navigate, useLocation } from 'react-router-dom'
+
+import { HazeSpiral } from '../components/home/HazeSpiral'
 import { useAccount } from '../session/account'
+import './home.css'
+import './login.css'
 
 export default function Login() {
     const from: string = useLocation().state?.from ?? '/' // the page that sent you here
@@ -14,23 +18,21 @@ export default function Login() {
     const [password, setPassword] = useState('')
     const [error, setError] = useState<string | null>(null)
 
-    const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    const isNew = mode === 'signup'
+
+    const handleSubmit = async (e: FormEvent) => {
         e.preventDefault()
         setError(null)
 
         try {
-            if (mode === 'login') {
-                await login(loginValue, password)
-            } else {
-                await signup(username, email, password)
-            }
+            await (isNew ? signup(username, email, password) : login(loginValue, password))
         } catch (err) {
             setError((err as Error).message)
         }
     }
 
     const toggleMode = () => {
-        setMode(mode === 'login' ? 'signup' : 'login')
+        setMode(isNew ? 'login' : 'signup')
         setError(null)
     }
 
@@ -41,76 +43,47 @@ export default function Login() {
     if (user) return <Navigate to={from} replace />
 
     return (
-        <div className="app">
-            <main className="auth-panel">
-                <h1>{mode === 'login' ? 'Welcome back' : 'Create an account'}</h1>
-
-                <p className="sub">
-                    {mode === 'login'
-                        ? 'Sign in to continue exploring music.'
-                        : 'Join Spiralis and start exploring.'}
-                </p>
+        <div className="home">
+            <main className="sign-in">
+                <HazeSpiral spot="signIn" />
 
                 <form onSubmit={handleSubmit}>
-                    {mode === 'signup' && (
-                        <>
-                            <label htmlFor="username">Username</label>
-                            <input
-                                id="username"
-                                value={username}
-                                onChange={(e) => setUsername(e.target.value)}
-                                minLength={3}
-                                maxLength={32}
-                                required
-                            />
-                            <p className="auth-hint">Username must be 3–32 characters.</p>
+                    <h1>{isNew ? 'Join Spiralis' : 'Welcome back'}</h1>
 
-                            <label htmlFor="email">Email</label>
-                            <input
-                                id="email"
-                                type="email"
-                                value={email}
-                                onChange={(e) => setEmail(e.target.value)}
-                                required
-                            />
+                    {isNew ? (
+                        <>
+                            <label>
+                                Username, 3 to 32 characters
+                                <input value={username} onChange={(e) => setUsername(e.target.value)} minLength={3} maxLength={32}
+                                    autoComplete="username" autoCapitalize="none" spellCheck={false} required />
+                            </label>
+                            <label>
+                                Email
+                                <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" required />
+                            </label>
                         </>
+                    ) : (
+                        <label>
+                            Username or email
+                            <input value={loginValue} onChange={(e) => setLoginValue(e.target.value)}
+                                autoComplete="username" autoCapitalize="none" spellCheck={false} required />
+                        </label>
                     )}
 
-                    {mode === 'login' && (
-                        <>
-                            <label htmlFor="login">Username or email</label>
-                            <input
-                                id="login"
-                                value={loginValue}
-                                onChange={(e) => setLoginValue(e.target.value)}
-                                required
-                            />
-                        </>
-                    )}
+                    <label>
+                        {isNew ? 'Password, at least 8 characters' : 'Password'}
+                        <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} minLength={isNew ? 8 : undefined}
+                            autoComplete={isNew ? 'new-password' : 'current-password'} required />
+                    </label>
 
-                    <label htmlFor="password">Password</label>
-                    <input
-                        id="password"
-                        type="password"
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                        minLength={8}
-                        required
-                    />
-                    <p className="auth-hint">Password must be at least 8 characters.</p>
+                    {error && <p className="sign-in-error" role="alert">{error}</p>}
 
-                    {error && <p className="auth-error" role="alert">{error}</p>}
+                    <button className="sign-in-submit">{isNew ? 'Create account' : 'Sign in'}</button>
 
-                    <button className="cta auth-submit" type="submit">
-                        {mode === 'login' ? 'Sign in' : 'Create account'}
+                    <button className="sign-in-switch" type="button" onClick={toggleMode}>
+                        {isNew ? 'Have an account?' : 'New here?'} <span>{isNew ? 'Sign in' : 'Create an account'}</span>
                     </button>
                 </form>
-
-                <button className="auth-toggle" type="button" onClick={toggleMode}>
-                    {mode === 'login'
-                        ? 'No account? Create one'
-                        : 'Already have an account? Sign in'}
-                </button>
             </main>
         </div>
     )

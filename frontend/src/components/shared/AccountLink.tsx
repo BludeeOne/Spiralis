@@ -9,13 +9,12 @@ interface Props {
 
 export function AccountLink({ className, sentence = false }: Props) {
   const { user } = useAccount()
-  const { pathname, hash, state } = useLocation()
+  const { pathname, hash } = useLocation()
 
   // it keeps its place, but doesn't say "Sign in" to someone who is
   if (user === undefined) return <Link to="/login" className={className} style={{ visibility: 'hidden' }}>Sign in</Link>
   // signing in brings you back to this page
-  const back = pathname === '/login' ? state : { from: pathname + hash }
-  if (!user) return <Link to="/login" state={back} className={className}>Sign in</Link>
+  if (!user) return <Link to="/login" state={{ from: pathname + hash }} className={className}>Sign in</Link>
 
   return (
     <Link to="/songs" className={className} aria-label={`${user.username}, your songs`}>
