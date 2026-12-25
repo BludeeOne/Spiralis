@@ -3,7 +3,7 @@
  * what is being heard right now, the chord history, the selected chord and the
  * scale picked for the fretboard, with or without its borrowed notes, and the
  * intervals highlighted on it, the guitar and
- * its capo's fret, and the style Try next follows
+ * its capo's fret, and the style Try next follows. It starts from the song kept in this tab
  */
 import { useCallback, useRef, useState } from 'react'
 
@@ -11,19 +11,21 @@ import type { AnalyzeResponse, HistoryItem } from '../types'
 import { GUITARS, type GuitarName } from './guitars'
 import type { Interval } from './intervals'
 import type { ScalePick } from './scalePick'
+import { readDraft } from './songDraft'
 import type { Style } from './styles'
 
 export function useSession() {
+  const [draft] = useState(readDraft)
   const [committed, setCommitted] = useState<AnalyzeResponse | null>(null)
   const [heard, setHeard] = useState<AnalyzeResponse | null>(null)
-  const [history, setHistory] = useState<HistoryItem[]>([])
+  const [history, setHistory] = useState<HistoryItem[]>(draft?.chords ?? [])
   const [selected, setSelected] = useState<number | null>(null)
   const [scalePick, setScalePick] = useState<ScalePick>('pentatonic')
   const [showBorrowed, setShowBorrowed] = useState(true)
   const [highlights, setHighlights] = useState<Interval[]>([])
-  const [guitar, setGuitar] = useState<GuitarName>('acoustic')
-  const [capo, setCapo] = useState(0) // 0 is no capo
-  const [style, setStyle] = useState<Style | null>(null) // null is any style
+  const [guitar, setGuitar] = useState<GuitarName>(draft?.guitar ?? 'acoustic')
+  const [capo, setCapo] = useState(draft?.capo ?? 0) // 0 is no capo
+  const [style, setStyle] = useState<Style | null>(draft?.style ?? null) // null is any style
 
   // the mic callbacks read the latest history from here without being rebuilt
   const historyRef = useRef(history)
@@ -60,7 +62,7 @@ export function useSession() {
   }
 
   return {
-    committed, heard, history, historyRef, selected, scalePick, showBorrowed, highlights, guitar, capo, style, styleRef,
+    draft, committed, heard, history, historyRef, selected, scalePick, showBorrowed, highlights, guitar, capo, style, styleRef,
     setHeard, setSelected, setScalePick, setShowBorrowed, setHighlights, pickGuitar, setCapo, pickStyle, commit, reset,
   }
 }

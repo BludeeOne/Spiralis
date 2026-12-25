@@ -17,6 +17,7 @@ import type { Style } from '../session/styles'
 import { usePhone } from '../session/usePhone'
 import { useSession } from '../session/useSession'
 import { useSettings } from '../session/useSettings'
+import { useSong } from '../session/useSong'
 import type { HistoryItem, PitchClass, ScaleResponse } from '../types'
 
 import { ChordPanel } from '../components/listen/ChordPanel'
@@ -46,7 +47,7 @@ const describe = (err: unknown) =>
 
 export default function Listen() {
   const {
-    committed, heard, history, historyRef, selected, scalePick, showBorrowed, highlights, guitar, capo, style, styleRef,
+    draft, committed, heard, history, historyRef, selected, scalePick, showBorrowed, highlights, guitar, capo, style, styleRef,
     setHeard, setSelected, setScalePick, setShowBorrowed, setHighlights, pickGuitar, setCapo, pickStyle, commit, reset,
   } = useSession()
   const [backendError, setBackendError] = useState<string | null>(null)
@@ -170,6 +171,20 @@ export default function Listen() {
     setBackendError(null)
   }).catch(report)
 
+  // a song kept from before has its chords, but not yet its key and Try next
+  const reworked = useRef(false)
+  useEffect(() => {
+    if (!reworked.current && history.length) rework((chords) => chords)
+    reworked.current = true
+  })
+
+  const song = useSong(draft, { chords: history, style, guitar, capo }, committed?.key?.name ?? null)
+
+  const clearSong = () => {
+    reset()
+    song.clear()
+  }
+
   const removeChord = (i: number) => {
     setSelected(null)
     rework((chords) => chords.filter((_, j) => j !== i))
@@ -230,7 +245,8 @@ export default function Listen() {
                 capo={capo} frets={GUITARS[guitar].frets} leftHanded={leftHanded} onHear={example.strum} />
               <Tuner analyser={example.ringing ? null : mic.analyser} leftHanded={leftHanded} />
               <Song history={history} keyInfo={committed?.key ?? null} progression={committed?.progression ?? []} name={committed?.progression_name ?? null}
-                selected={selected} onSelect={setSelected} onAdd={addChords} onRemove={removeChord} onClear={reset} />
+                selected={selected} onSelect={setSelected} onAdd={addChords} onRemove={removeChord} onClear={clearSong}
+                title={song.title} onTitle={song.setTitle} saved={song.isSaved} onSave={() => { song.save().then(() => setBackendError(null), report) }} />
             </div>
             <TryNext suggestions={suggestions} keyInfo={committed?.key ?? null} style={style}
               styleButton={styleButton} stylesOpen={stylesOpen} onStyles={() => setStylesOpen(!stylesOpen)} onAdd={addChord}

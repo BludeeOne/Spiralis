@@ -1,10 +1,11 @@
 
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { useAccount } from '../session/account'
 
 export default function Login() {
     const navigate = useNavigate()
+    const from: string = useLocation().state?.from ?? '/' // the page that sent you here
     const { user, login, signup, logout } = useAccount()
 
     const [mode, setMode] = useState<'login' | 'signup'>('login')
@@ -25,7 +26,7 @@ export default function Login() {
                 await signup(username, email, password)
             }
 
-            navigate('/')
+            navigate(from === '/login' ? '/' : from, { replace: true })
         } catch (err) {
             setError((err as Error).message)
         }

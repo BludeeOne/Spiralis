@@ -2,6 +2,7 @@
  * api.ts — POSTs each WAV chunk to /api/analyze and returns the typed
  * AnalyzeResponse. The Vite dev server proxies /api to FastAPI on :8000.
  */
+import type { SongContent } from './session/songDraft'
 import type { Style } from './session/styles'
 import type { AnalyzeResponse, ChordShape, HistoryItem, ScaleResponse, Settings, Suggestion, TypedResponse, User } from './types'
 
@@ -66,6 +67,23 @@ export async function getShapes(root: number, suffix: string): Promise<ChordShap
   const res = await fetch(`/api/fingerings?root=${root}&suffix=${encodeURIComponent(suffix)}`)
   if (!res.ok) throw new Error(`The backend returned ${res.status}. Check the uvicorn terminal for the traceback.`)
   return (await res.json()).shapes
+}
+
+/** Saves the song and returns its id: over the one with this id, or as a new one. */
+export async function saveSong(id: number | null, song: SongContent & { key_name: string | null }): Promise<number> {
+    const send = (method: string, path: string) => fetch(path, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(song),
+    })
+
+    let res = id === null ? null : await send('PUT', `/api/songs/${id}`)
+    // it was deleted on another device
+    if (!res || res.status === 404) res = await send('POST', '/api/songs')
+
+    if (res.status === 401) throw new Error('You are no longer signed in. Refresh the page, then sign in to save. Your song will still be here.')
+    if (!res.ok) throw new Error('Could not save your song. Please try again.')
+    return (await res.json()).id
 }
 
 /** The account's saved choices, or null before the first save. */

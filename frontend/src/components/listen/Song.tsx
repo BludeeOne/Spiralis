@@ -1,4 +1,4 @@
-/** Song.tsx — the chords so far as tiles in their mood's color, the progression they make, and a box to type more */
+/** Song.tsx — the song's name, its chords so far as tiles in their mood's color, the progression they make, and a box to type more */
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 
 import { usePhone } from '../../session/usePhone'
@@ -18,9 +18,13 @@ interface Props {
   onAdd: (text: string) => Promise<Simplified[]>
   onRemove: (i: number) => void
   onClear: () => void
+  title: string
+  onTitle: (title: string) => void
+  saved: boolean // nothing has changed since the last save
+  onSave: () => void
 }
 
-export function Song({ history, keyInfo, progression, name, selected, onSelect, onAdd, onRemove, onClear }: Props) {
+export function Song({ history, keyInfo, progression, name, selected, onSelect, onAdd, onRemove, onClear, title, onTitle, saved, onSave }: Props) {
   const phone = usePhone()
   const [typing, setTyping] = useState(false) // on a phone the box to type in waits behind a button
   const tiles = useRef<HTMLOListElement>(null)
@@ -32,8 +36,11 @@ export function Song({ history, keyInfo, progression, name, selected, onSelect, 
 
   return (
     <section className="song" aria-label="Your song">
-      <h2>Your song</h2>
+      <form id="song-form" className="song-title" onSubmit={(e) => { e.preventDefault(); onSave() }}>
+        <input value={title} onChange={(e) => onTitle(e.target.value)} placeholder="Your song" aria-label="Song name" maxLength={120} autoComplete="off" />
+      </form>
       {phone && <button type="button" className="song-type" aria-expanded={typing} onClick={() => setTyping(!typing)}>Type chords</button>}
+      <button form="song-form" className={saved ? 'song-save saved' : 'song-save'} disabled={!history.length}>{saved ? 'Saved' : 'Save'}</button>
       <button type="button" className="song-clear" onClick={onClear} disabled={!history.length}>Clear</button>
       <ol className="song-tiles" ref={tiles}>
         {history.length === 0 && <li className="empty">Chords you play, type or pick on the chart land here</li>}

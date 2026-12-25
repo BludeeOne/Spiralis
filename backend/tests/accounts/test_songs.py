@@ -1,0 +1,63 @@
+import pytest
+from sqlalchemy import create_engine, inspect, text
+
+from app.database.connection_to_db import Base, add_new_columns
+from app.database.models import Song
+
+C = {"name": "C", "pcs": [0, 4, 7], "root": 0, "suffix": ""}
+AM = {"name": "Am", "pcs": [9, 0, 4], "root": 9, "suffix": "m"}
+PORCH = {"title": " Porch song ", "chords": [C, AM], "key_name": "C major", "style": "pop", "guitar": "acoustic", "capo": 3}
+
+
+def test_songs_need_an_account(browser):
+    assert browser().post("/api/songs", json=PORCH).status_code == 401
+    assert browser().put("/api/songs/1", json=PORCH).status_code == 401
+
+
+def test_a_saved_song_keeps_everything(erin, db):
+    res = erin.post("/api/songs", json=PORCH)
+    assert res.status_code == 201
+
+    song = db.get(Song, res.json()["id"])
+    assert (song.title, song.key_name, song.style, song.guitar, song.capo) == ("Porch song", "C major", "pop", "acoustic", 3)
+    assert song.chords == [C, AM]
+
+
+def test_a_song_without_a_name_is_untitled(erin):
+    assert erin.post("/api/songs", json=PORCH | {"title": "  "}).json()["title"] == "Untitled"
+
+
+def test_saving_again_changes_the_same_song(erin, db):
+    song_id = erin.post("/api/songs", json=PORCH).json()["id"]
+    res = erin.put(f"/api/songs/{song_id}", json=PORCH | {"title": "Porch song 2", "chords": [AM]})
+    assert res.json() == {"id": song_id, "title": "Porch song 2"}
+    assert db.query(Song).one().chords == [AM]
+
+
+def test_another_accounts_song_is_out_of_reach(erin, browser, db):
+    song_id = erin.post("/api/songs", json=PORCH).json()["id"]
+
+    other = browser()
+    other.post("/api/auth/signup", json={"username": "other", "email": "other@example.com", "password": "open-strings"})
+    assert other.put(f"/api/songs/{song_id}", json=PORCH | {"title": "Mine now"}).status_code == 404
+    assert db.get(Song, song_id).title == "Porch song"
+
+
+@pytest.mark.parametrize("change", [{"chords": []}, {"title": "a" * 121}, {"style": "polka"}, {"capo": -1}])
+def test_refuses_what_is_not_a_song(erin, change):
+    assert erin.post("/api/songs", json=PORCH | change).status_code == 422
+
+
+def test_an_older_database_gets_the_new_columns():
+    engine = create_engine("sqlite://")
+    Base.metadata.create_all(engine)
+    with engine.begin() as connection:
+        connection.execute(text("ALTER TABLE songs DROP COLUMN capo"))
+        connection.execute(text("INSERT INTO users VALUES (1, 'Erin', 'erin@example.com', 'hash', '2026-01-01')"))
+
+    add_new_columns(engine)
+    add_new_columns(engine)  # once they are there it changes nothing
+
+    assert "capo" in {column["name"] for column in inspect(engine).get_columns("songs")}
+    with engine.connect() as connection:
+        assert connection.scalar(text("SELECT username FROM users")) == "Erin"
