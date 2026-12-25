@@ -12,11 +12,11 @@ interface Props {
   onHear: (notes: WalkNote[]) => void
 }
 
-export function BookChord({ chord: { name, kind, root, shapes }, ...neck }: Props) {
+export function BookChord({ chord: { name, kind, root, shapes, mood }, ...neck }: Props) {
   const { strings } = useTuning()
 
   return (
-    <li className="book-chord">
+    <li className={`book-chord${mood ? ` mood-${mood}` : ''}`}>
       <div>
         <h3>{name}</h3>
         <p>{kind}</p>
