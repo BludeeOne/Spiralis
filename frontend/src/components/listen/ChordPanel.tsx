@@ -44,7 +44,7 @@ export function ChordPanel({ live, notes, keyInfo, selected, listening, pending,
             <ul className="now-tones" aria-label="Notes">
               {tones.map(({ note, role, color }) => <li key={role} style={{ color }}><b>{note}</b> <small>{role}</small></li>)}
             </ul>
-          ) : !selected && notes.length > 0 && <div className="now-notes"><h3>Notes</h3><p>{notes.join(' ')}</p></div>}
+          ) : piano && !selected && notes.length > 0 && <div className="now-notes"><h3>Notes</h3><p>{notes.join(' ')}</p></div>}
         </>
       ) : pending && notes.length ? (
         <Pending fn="identify_chord" />

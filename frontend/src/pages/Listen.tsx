@@ -317,7 +317,7 @@ export default function Listen() {
             <Constellation keyInfo={committed?.key ?? null} song={history} selected={shown} suggestions={suggestions} onAdd={addChord} />
             <div className="now-playing">
               <KeyPanel {...keyChoice} />
-              {/* big name = last committed chord; the notes beside it = what's being heard right now */}
+              {/* big name = last committed chord; the notes beside it = its fingering's, or on the piano what's being heard right now */}
               <ChordPanel live={committed?.chord ?? null} notes={heard?.notes ?? []} keyInfo={committed?.key ?? null} listening={mic.listening}
                 selected={shown !== null ? history[shown] ?? null : null} pending={pending.has('identify_chord')}
                 piano={piano} capo={capo} frets={GUITARS[guitar].frets} leftHanded={leftHanded} onHear={example.strum} />

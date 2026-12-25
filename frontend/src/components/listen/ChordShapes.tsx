@@ -1,7 +1,7 @@
 /** ChordShapes.tsx — a chord's name and the ways to finger it, one at a time, with arrows to the others. Click one to hear it */
 import { useState } from 'react'
 
-import { slashBass } from '../../session/chordShape'
+import { slashBass, stringNotes } from '../../session/chordShape'
 import type { ChordTone } from '../../session/chordTones'
 import { strumNotes, type WalkNote } from '../../session/scaleWalk'
 import { useShapes } from '../../session/useShapes'
@@ -16,7 +16,7 @@ interface Props {
   capo: number
   frets: number // how many the guitar has
   leftHanded: boolean
-  tones?: ChordTone[] // colors the dots
+  tones?: ChordTone[] // colors the dots, and says the notes in place of the strings'
   onHear: (notes: WalkNote[]) => void
 }
 
@@ -34,6 +34,16 @@ export function ChordShapes({ name, root, suffix, capo, frets, leftHanded, tones
   return (
     <>
       <ChordName name={name} basses={basses} at={i} />
+      {!tones && shape && (
+        <div className="now-notes">
+          <h3>Notes</h3>
+          <ol dir={leftHanded ? 'rtl' : undefined} aria-label="Notes from the low E string">
+            {stringNotes(shape, capo, name, root).map((note, string) => (
+              <li key={string}>{note ?? <span role="img" aria-label="not played">×</span>}</li>
+            ))}
+          </ol>
+        </div>
+      )}
       <div className="chord-shapes">
         {shape && (
           <HearShape key={i} shape={shape} root={root} capo={capo} leftHanded={leftHanded} tones={tones} onHear={onHear} />
