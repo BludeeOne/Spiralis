@@ -53,12 +53,9 @@ function stepsFor(keyInfo: KeyInfo | null, { phone, piano, hadSong }: { phone: b
       stop: 2, spot: '.fretboard-bar, .neck-space', tab: 'fretboard', title: 'Your whole fretboard', next: 'Next',
       text: <>Every dot fits your key. <b>Gold</b> is {homeNote}, your home note. <b className="tour-hear">Press Hear it!</b></>,
     },
-    phone ? {
-      stop: 3, spot: '.sky, .now-chord', title: 'Too much to look at?', next: 'Next', switches: [['simple_theory', 'Simplify theory']],
-      text: <>Try the simple look. <b>Flip it and see!</b> It’s always in your settings, and so is one for the guitar.</>,
-    } : {
-      stop: 3, spot: '.try-next, .fretboard-bar', title: 'Too much to look at?', next: 'Next', switches: [['simple_theory', 'Simplify theory'], ['simple_guitar', 'Simplify instrument']],
-      text: <>Try the simple look. <b>Flip one and see!</b> They’re always in your settings.</>,
+    {
+      stop: 3, spot: '.fretboard-bar, .neck-space, .piano-stage', tab: 'fretboard', title: 'Too much to look at?', next: 'Next', switches: [['simple_guitar', 'Simplify instrument']],
+      text: <>Try the simple look. <b>Flip it and see!</b> It’s always in your settings.</>,
     },
     {
       stop: 4, spot: '.listen-button', title: 'Your turn!', next: 'Done',
@@ -156,7 +153,7 @@ export function Tour({ keyInfo, piano, tab, settings, onSetting, listening, onEn
   if (!here) return null
 
   return (
-    <div className={settings.simple_theory ? 'tour simple' : 'tour'}>
+    <div className="tour">
       <div className={`tour-light ${trying ? 'off' : !lit ? 'none' : sky ? 'soft' : ''}`} style={lit ?? undefined} />
       <div ref={card} className="tour-card" role="dialog" aria-labelledby="tour-title" aria-describedby="tour-text" tabIndex={-1}
         style={!place ? undefined : trying ? { position: 'fixed', left: place.left, bottom } : { left: place.left, top: place.top }}>

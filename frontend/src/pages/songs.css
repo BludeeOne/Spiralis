@@ -4,7 +4,6 @@
 .songs-page .listen-inner { padding-top: 96px; }
 .songs-header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 24px; margin-bottom: 18px; }
 .songs-header h1 { margin: 0; font: 400 68px/1.1 var(--brush); }
-.simple .songs-header h1 { font: 700 44px/1.3 var(--body); letter-spacing: -.02em; }
 .songs-header a { color: var(--cream); font: 600 20px/44px var(--button); letter-spacing: .02em; text-underline-offset: 4px; }
 .songs-header a:hover { color: var(--gold); }
 
@@ -25,7 +24,6 @@
 /* a song too long for the row fades out at its end */
 .song-row-chords { display: flex; gap: 7px; min-width: 0; margin: 0; padding: 0; overflow: hidden; list-style: none; mask: linear-gradient(90deg, #000 calc(100% - 48px), transparent); }
 .song-row-chords li { flex: none; box-sizing: border-box; display: grid; place-items: center; min-width: 68px; height: 58px; padding: 0 10px; border-radius: 9px; background: var(--mood); color: var(--ink); font: 600 27px/1 var(--display); }
-.simple .song-row-chords li, .simple .song-row h2 { font-weight: 700; letter-spacing: -.02em; }
 
 .song-row :is(.song-row-actions, .song-row-ask, form) { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 0 20px; }
 .song-row :is(.song-row-actions, .song-row-ask, form) button { padding: 0; border: 0; background: none; color: var(--muted); font: 600 19px/44px var(--button); letter-spacing: .02em; }
@@ -43,7 +41,6 @@
   .songs-page.listen { padding-bottom: 0; }
   .songs-page .listen-inner { padding-top: 66px; }
   .songs-header h1 { font-size: 46px; }
-  .simple .songs-header h1 { font-size: 34px; }
   .song-row h2, .song-row input { font-size: 25px; }
   .song-row-chords li { min-width: 54px; height: 46px; font-size: 22px; }
   .song-row .song-row-actions { gap: 0 16px; }

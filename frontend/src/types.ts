@@ -100,7 +100,6 @@ export interface SavedSong {
 // the choices an account remembers
 export interface Settings {
   left_handed: boolean
-  simple_theory: boolean
   simple_guitar: boolean
 }
 

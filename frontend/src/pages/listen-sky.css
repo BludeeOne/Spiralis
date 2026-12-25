@@ -36,7 +36,6 @@
 .sky-chord:focus-visible .sky-reach { stroke: var(--gold); stroke-width: 2; }
 .sky-chord:focus-visible text { opacity: 1; }
 .sky.still .sky-glint { animation-play-state: paused; }
-.simple :is(.sky-star, .sky-chord text) { transition: none; }
 @media (hover: hover) {
   .sky-chord:hover text { fill: var(--gold); opacity: 1; }
 }
