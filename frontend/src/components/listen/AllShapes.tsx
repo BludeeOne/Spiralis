@@ -3,6 +3,7 @@ import type { CSSProperties } from 'react'
 
 import { slashBass } from '../../session/chordShape'
 import { strumNotes, type WalkNote } from '../../session/scaleWalk'
+import { useTuning } from '../../session/tunings'
 import { useShapes } from '../../session/useShapes'
 import type { HistoryItem, KeyInfo } from '../../types'
 import { chordMood } from './dialLayout'
@@ -20,6 +21,7 @@ interface Props {
 /** Give it a key made of the chord and the capo, like useShapes asks. */
 export function AllShapes({ chord, keyInfo, capo, frets, leftHanded, onHear }: Props) {
   const { name, root, suffix } = chord
+  const { strings } = useTuning()
   const shapes = useShapes(root, suffix, capo, frets)
   const mood = (keyInfo && chordMood(chord, keyInfo)) ?? 'borrowed'
 
@@ -28,7 +30,7 @@ export function AllShapes({ chord, keyInfo, capo, frets, leftHanded, onHear }: P
       <p className="chord-name" style={{ '--letters': name.length } as CSSProperties}>{name}</p>
       <div className="all-shapes-list">
         {shapes.map((shape, i) => {
-          const bass = slashBass(name, root, strumNotes(shape, capo)[0].midi % 12)
+          const bass = slashBass(name, root, strumNotes(shape, strings, capo)[0].midi % 12)
           return <HearShape key={i} shape={shape} root={root} capo={capo} leftHanded={leftHanded} bass={bass ? name + bass : undefined} onHear={onHear} />
         })}
       </div>

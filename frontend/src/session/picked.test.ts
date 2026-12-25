@@ -2,14 +2,14 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
 import { handOnNeck, pickTracker } from './picked.ts'
-import { OPEN_STRINGS } from './scaleWalk.ts'
+import { TUNINGS } from './tunings.ts'
 
 const hear = (readings: (number | null)[]) => {
   const track = pickTracker()
   return readings.map((midi, i) => track(midi, i * 30))
 }
 const spots = (notes: number[], capo = 0) => {
-  const place = handOnNeck(OPEN_STRINGS, capo, 20)
+  const place = handOnNeck(TUNINGS.standard.strings, capo, 20)
   return notes.map((midi) => {
     const spot = place(midi)
     return spot && [spot.string, spot.fret]

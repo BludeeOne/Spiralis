@@ -4,8 +4,6 @@
  */
 import type { ChordShape, PitchClass, ScaleResponse } from '../types'
 
-export const OPEN_STRINGS = [40, 45, 50, 55, 59, 64] // EADGBE as MIDI notes, low E first
-
 export interface WalkNote {
   string: number // 0 is the low E
   fret: number // counted from the nut, 0 is an open string
@@ -15,19 +13,18 @@ export interface WalkNote {
 
 /**
  * Starts on the root on the low E string, or the next string up when that box
- * doesn't fit. `reach` is how many frets there are to use above the capo.
+ * doesn't fit. `strings` are the open strings, `reach` is how many frets there are to use above the capo.
  */
-export function scaleWalk({ root, pcs }: ScaleResponse, capo: number, reach: number): WalkNote[] {
-  for (let first = 0; first < OPEN_STRINGS.length; first++) {
-    const walk = boxFrom(first, root, pcs, capo, reach)
+export function scaleWalk({ root, pcs }: ScaleResponse, strings: number[], capo: number, reach: number): WalkNote[] {
+  for (let first = 0; first < strings.length; first++) {
+    const walk = boxFrom(strings.map((midi) => midi + capo), first, root, pcs, capo, reach)
     if (walk) return walk
   }
   return []
 }
 
 /** climbs from the root on the `first` string, null when the box doesn't fit there */
-function boxFrom(first: number, root: PitchClass, pcs: PitchClass[], capo: number, reach: number): WalkNote[] | null {
-  const open = OPEN_STRINGS.map((midi) => midi + capo)
+function boxFrom(open: number[], first: number, root: PitchClass, pcs: PitchClass[], capo: number, reach: number): WalkNote[] | null {
   const last = open.length - 1
   const rootFret = (root - (open[first] % 12) + 12) % 12 // this and the frets below count from the capo
   const lowest = Math.max(0, rootFret - 1) // the hand can stretch one fret back
@@ -50,9 +47,9 @@ function boxFrom(first: number, root: PitchClass, pcs: PitchClass[], capo: numbe
 }
 
 /** the notes of a strum down across the shape, low string first */
-export const strumNotes = ({ frets }: ChordShape, capo: number): WalkNote[] =>
+export const strumNotes = ({ frets }: ChordShape, strings: number[], capo: number): WalkNote[] =>
   frets.flatMap((shapeFret, string) => {
     if (shapeFret === null) return []
     const fret = capo + shapeFret
-    return [{ string, fret, midi: OPEN_STRINGS[string] + fret }]
+    return [{ string, fret, midi: strings[string] + fret }]
   })

@@ -3,7 +3,7 @@ import { GUITARS, type GuitarName } from '../../session/guitars'
 import { AcousticBody } from './AcousticBody'
 import { ElectricBody } from './ElectricBody'
 import { Headstock } from './Headstock'
-import { BRIDGE_X, EDGE_X, fretX, NECK_H, NECK_TOP, NUT_X, rowY, TUNING } from './neck'
+import { BRIDGE_X, EDGE_X, fretX, NECK_H, NECK_TOP, NUT_X, rowY, STRINGS } from './neck'
 
 // barely visible wood grain along the acoustic's neck
 const GRAIN = Array.from({ length: 11 }, (_, i) => {
@@ -28,7 +28,7 @@ export function GuitarArt({ guitar }: { guitar: GuitarName }) {
       <g transform={`translate(${neckEnd} 0)`}>
         {guitar === 'acoustic' ? <AcousticBody /> : <ElectricBody />}
         {/* the strings' shadows on the body */}
-        {TUNING.map((_, string) => (
+        {STRINGS.map((string) => (
           <rect
             key={string}
             y={rowY(string) + 0.5}

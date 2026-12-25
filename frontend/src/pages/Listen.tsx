@@ -21,6 +21,7 @@ import { useOnScreen } from '../session/useOnScreen'
 import { MAX_SONG_CHORDS } from '../session/songDraft'
 import type { PickedKey } from '../session/keyPick'
 import type { Style } from '../session/styles'
+import { useTuning } from '../session/tunings'
 import { usePhone } from '../session/usePhone'
 import { useSession, type ScaleView } from '../session/useSession'
 import { useSettings } from '../session/useSettings'
@@ -74,6 +75,7 @@ export default function Listen() {
   const phone = usePhone()
   const piano = instrument === 'piano' && !phone
   const guitar: GuitarName = instrument === 'piano' ? 'acoustic' : instrument
+  const tuning = useTuning()
   const capo = piano ? 0 : Math.min(keptCapo, GUITARS[guitar].maxCapo)
   const { scalePick, showBorrowed, highlights } = views[piano ? 'piano' : 'guitar']
   const change = (view: Partial<ScaleView>) => changeView(piano ? 'piano' : 'guitar', view)
@@ -249,7 +251,7 @@ export default function Listen() {
 
   const example = useScaleExample(piano ? 'piano' : guitar)
   const songPlayer = useSongPlayer({
-    chords: history, instrument: piano ? 'piano' : guitar, capo, frets: GUITARS[guitar].frets, bpm: bpm ?? START_BPM,
+    chords: history, instrument: piano ? 'piano' : guitar, tuning, capo, frets: GUITARS[guitar].frets, bpm: bpm ?? START_BPM,
   }, report)
   const sounding = example.ringing || songPlayer.ringing
   const mic = useMic(onChunk, sounding) // or it would hear the speakers as your playing
@@ -271,7 +273,7 @@ export default function Listen() {
   const pending = new Set((committed ?? heard)?.pending ?? [])
 
   const tab = phoneTab(useLocation().hash)
-  const picked = usePicked(phone && tab === 'fretboard' && !sounding ? mic.analyser : null, mic.gate, capo, GUITARS[guitar].frets)
+  const picked = usePicked(phone && tab === 'fretboard' && !sounding ? mic.analyser : null, mic.gate, tuning.strings, capo, GUITARS[guitar].frets)
   const guitarSpace = useRef<HTMLElement>(null)
   const guitarSeen = useOnScreen(guitarSpace)
 
