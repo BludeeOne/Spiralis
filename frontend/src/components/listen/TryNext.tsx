@@ -10,7 +10,7 @@ import { usePhone } from '../../session/usePhone'
 import { useShapes } from '../../session/useShapes'
 import type { ChordShape, KeyInfo, Suggestion } from '../../types'
 import { ChordDiagram } from './ChordDiagram'
-import { chordMood } from './dial'
+import { chordMood } from './dialLayout'
 
 const SHAPES_EACH = [0, 4, 3, 2] // by how many chords share the row
 

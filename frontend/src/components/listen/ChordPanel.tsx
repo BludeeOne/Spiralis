@@ -3,7 +3,7 @@ import type { ChordInfo, HistoryItem, KeyInfo } from '../../types'
 import type { WalkNote } from '../../session/scaleWalk'
 import { Pending } from '../shared/Pending'
 import { ChordShapes } from './ChordShapes'
-import { chordMood } from './dial'
+import { chordMood } from './dialLayout'
 
 interface Props {
   live: ChordInfo | null

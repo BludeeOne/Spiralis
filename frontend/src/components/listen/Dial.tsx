@@ -5,7 +5,7 @@ import { useRef } from 'react'
 
 import { useOnScreen } from '../../session/useOnScreen'
 import type { HistoryItem, KeyInfo, Suggestion } from '../../types'
-import { chordId, dialChords, dialView, keyStep, point, RIM, RINGS, simplePlace } from './dial'
+import { chordId, dialChords, dialView, keyStep, point, RIM, RINGS, simplePlace } from './dialLayout'
 import { DialName, starSpot } from './DialName'
 import { DialPath } from './DialPath'
 import { useDialTravel } from './useDialTravel'

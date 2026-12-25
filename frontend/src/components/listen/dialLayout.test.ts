@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { chordId, chordMood, dialChords, dialView, keyStep, simplePlace, stepAngle, turnBetween } from './dial.ts'
+import { chordId, chordMood, dialChords, dialView, keyStep, simplePlace, stepAngle, turnBetween } from './dialLayout.ts'
 
 const key = (tonic: number, mode: string) => ({ name: '', relative: null, tonic, mode })
 const at = (tonic: number, mode: string) => ({ angle: stepAngle(keyStep(key(tonic, mode))), lift: 0 })

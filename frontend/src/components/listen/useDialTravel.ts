@@ -1,7 +1,7 @@
 /** useDialTravel.ts — moves the dial's view to a new key: it zooms out, travels around, and zooms in */
 import { useEffect, useRef, useState } from 'react'
 
-import { stepAngle, turnBetween, type DialPlace } from './dial'
+import { stepAngle, turnBetween, type DialPlace } from './dialLayout'
 
 const TRAVEL = 1700 // ms
 const ZOOM = .32 // the part of the trip each zoom takes

@@ -1,6 +1,6 @@
 /** DialName.tsx — one chord on the dial: a star with its name under it, and a button. On the simplified dial the star is a dot */
 
-import type { DialChord } from './dial'
+import type { DialChord } from './dialLayout'
 import { star } from './star'
 
 const STAR = star(.16)

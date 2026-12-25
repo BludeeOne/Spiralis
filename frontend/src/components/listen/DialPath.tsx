@@ -1,6 +1,6 @@
 /** DialPath.tsx — a line through the last chords of the song, star to star */
 
-import type { DialChord } from './dial'
+import type { DialChord } from './dialLayout'
 import { starSpot } from './DialName'
 
 interface Props {
