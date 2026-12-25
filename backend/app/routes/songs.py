@@ -34,6 +34,7 @@ class SongIn(BaseModel):
     guitar: str | None = Field(default=None, max_length=16)
     capo: int = Field(default=0, ge=0, le=24)
     picked_key: PickedKey | None = None
+    bpm: int | None = Field(default=None, ge=40, le=200)  # the same as in frontend/src/audio/songBeat.ts
 
     @field_validator("title")
     @classmethod
@@ -58,6 +59,7 @@ class SongOut(BaseModel):
     guitar: str | None
     capo: int | None
     picked_key: PickedKey | None
+    bpm: int | None
     updated_at: datetime
 
     model_config = {"from_attributes": True}

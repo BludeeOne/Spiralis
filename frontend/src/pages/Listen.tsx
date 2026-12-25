@@ -63,8 +63,8 @@ const describe = (err: unknown) =>
 
 export default function Listen() {
   const {
-    draft, committed, heard, history, historyRef, selected, views, instrument, capo: keptCapo, style, styleRef, pickedKey, pickedKeyRef,
-    setHeard, setSelected, changeView, pickInstrument, setCapo, pickStyle, pickKey, commit, reset,
+    draft, committed, heard, history, historyRef, selected, views, instrument, capo: keptCapo, style, styleRef, pickedKey, pickedKeyRef, bpm,
+    setHeard, setSelected, changeView, pickInstrument, setCapo, pickStyle, pickKey, setBpm, commit, reset,
   } = useSession()
   const [backendError, setBackendError] = useState<string | null>(null)
   const [scale, setScale] = useState<ScaleResponse | null>(null)
@@ -203,12 +203,11 @@ export default function Listen() {
     reworked.current = true
   })
 
-  const song = useSong(draft, { chords: history, style, guitar: instrument, capo: keptCapo, picked_key: pickedKey }, committed?.key?.name ?? null)
+  const song = useSong(draft, { chords: history, style, guitar: instrument, capo: keptCapo, picked_key: pickedKey, bpm }, committed?.key?.name ?? null)
 
   const clearSong = () => {
     reset()
     song.clear()
-    setBpm(null)
   }
 
   // for someone new: a browser that hasn't shown it, and no song on the page
@@ -249,7 +248,6 @@ export default function Listen() {
   }, [sendListen, sendStrum])
 
   const example = useScaleExample(piano ? 'piano' : guitar)
-  const [bpm, setBpm] = useState<number | null>(null) // null until the song is first played
   const songPlayer = useSongPlayer({
     chords: history, instrument: piano ? 'piano' : guitar, capo, frets: GUITARS[guitar].frets, bpm: bpm ?? START_BPM,
   }, report)
@@ -261,7 +259,7 @@ export default function Listen() {
   const player = {
     ...songPlayer,
     play: () => {
-      setBpm(bpm ?? heardBpm.current ?? START_BPM)
+      setBpm(bpm ?? heardBpm.current)
       example.stop()
       songPlayer.play()
     },
