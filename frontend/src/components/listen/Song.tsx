@@ -1,7 +1,6 @@
 /** Song.tsx — the song's name, its chords so far as tiles in their mood's color, the progression they make, and a box to type more */
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useRef, type CSSProperties } from 'react'
 
-import { usePhone } from '../../session/usePhone'
 import type { HistoryItem, KeyInfo, Numbered, ProgressionName, Simplified } from '../../types'
 import { ChordInput } from './ChordInput'
 import { chordMood } from './dialLayout'
@@ -25,8 +24,6 @@ interface Props {
 }
 
 export function Song({ history, keyInfo, progression, name, selected, onSelect, onAdd, onRemove, onClear, title, onTitle, saved, onSave }: Props) {
-  const phone = usePhone()
-  const [typing, setTyping] = useState(false) // on a phone the box to type in waits behind a button
   const tiles = useRef<HTMLOListElement>(null)
 
   // a long song scrolls sideways, and a new chord lands at its end
@@ -39,7 +36,6 @@ export function Song({ history, keyInfo, progression, name, selected, onSelect, 
       <form id="song-form" className="song-title" onSubmit={(e) => { e.preventDefault(); onSave() }}>
         <input value={title} onChange={(e) => onTitle(e.target.value)} placeholder="Your song" aria-label="Song name" maxLength={120} autoComplete="off" />
       </form>
-      {phone && <button type="button" className="song-type" aria-expanded={typing} onClick={() => setTyping(!typing)}>Type chords</button>}
       <button form="song-form" className={saved ? 'song-save saved' : 'song-save'} disabled={!history.length}>{saved ? 'Saved' : 'Save'}</button>
       <button type="button" className="song-clear" onClick={onClear} disabled={!history.length}>Clear</button>
       <ol className="song-tiles" ref={tiles}>
@@ -62,7 +58,7 @@ export function Song({ history, keyInfo, progression, name, selected, onSelect, 
         {name && <p className="song-name">{name.name}</p>}
         <p>{progression.slice(-4).map((chord) => chord.simple ?? chord.name).join(', ')}</p>
       </div>
-      {(!phone || typing) && <ChordInput onAdd={onAdd} autoFocus={phone} />}
+      <ChordInput onAdd={onAdd} />
     </section>
   )
 }

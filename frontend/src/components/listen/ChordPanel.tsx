@@ -2,6 +2,7 @@
 import { slashBass } from '../../session/chordShape'
 import type { WalkNote } from '../../session/scaleWalk'
 import { lowestKey, useKeyShapes } from '../../session/useKeyShapes'
+import { usePhone } from '../../session/usePhone'
 import type { ChordInfo, HistoryItem, KeyInfo } from '../../types'
 import { Pending } from '../shared/Pending'
 import { ChordKeys } from './ChordKeys'
@@ -24,6 +25,7 @@ interface Props {
 }
 
 export function ChordPanel({ live, notes, keyInfo, selected, listening, pending, piano, capo, frets, leftHanded, onHear }: Props) {
+  const phone = usePhone() // typing is in the settings there
   const chord = selected ?? live
   const title = selected ? 'From your song' : 'Playing now'
   const mood = chord && keyInfo && (chordMood(chord, keyInfo) ?? 'borrowed')
@@ -45,7 +47,7 @@ export function ChordPanel({ live, notes, keyInfo, selected, listening, pending,
         //show what was heard instead of falling back to "Listening…"
         <p className="chord-name notes-only" key={notes.join()}>{notes.join(' ')}</p>
       ) : (
-        <p className="empty">{listening ? 'Listening…' : 'Start listening and strum, or type a chord'}</p>
+        <p className="empty">{listening ? 'Listening…' : `Start listening and strum, or ${phone ? 'tap a star' : 'type a chord'}`}</p>
       )}
     </section>
   )

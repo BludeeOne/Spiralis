@@ -229,6 +229,13 @@ export default function Listen() {
     setStylesOpen(false)
   }, stylePanel, styleButton)
 
+  // on a phone it waits in the settings, so the star chart has the page to itself
+  const songSoFar = (
+    <Song history={history} keyInfo={committed?.key ?? null} progression={committed?.progression ?? []} name={committed?.progression_name ?? null}
+      selected={selected} onSelect={setSelected} onAdd={addChords} onRemove={removeChord} onClear={clearSong}
+      title={song.title} onTitle={song.setTitle} saved={song.isSaved} onSave={() => { song.save().then(() => setBackendError(null), report) }} />
+  )
+
   const guitarPicker = <GuitarPicker instrument={piano ? 'piano' : guitar} onInstrument={pickInstrument} />
 
   return (
@@ -239,7 +246,7 @@ export default function Listen() {
           <div className="listen-tools">
             <ListenButton listening={mic.listening} paused={example.ringing} level={mic.level} bpm={mic.bpm}
               onToggle={mic.listening ? mic.stop : mic.start} />
-            <Settings settings={settings} onChange={changeSetting} onError={report} />
+            <Settings settings={settings} onChange={changeSetting} onError={report}>{phone && songSoFar}</Settings>
           </div>
 
           {(mic.error || backendError) && <p className="alert" role="alert">{mic.error ?? backendError}</p>}
@@ -253,9 +260,7 @@ export default function Listen() {
                 selected={selected !== null ? history[selected] ?? null : null} pending={pending.has('identify_chord')}
                 piano={piano} capo={capo} frets={GUITARS[guitar].frets} leftHanded={leftHanded} onHear={example.strum} />
               {!piano && <Tuner gate={mic.gate} analyser={example.ringing ? null : mic.analyser} leftHanded={leftHanded} />}
-              <Song history={history} keyInfo={committed?.key ?? null} progression={committed?.progression ?? []} name={committed?.progression_name ?? null}
-                selected={selected} onSelect={setSelected} onAdd={addChords} onRemove={removeChord} onClear={clearSong}
-                title={song.title} onTitle={song.setTitle} saved={song.isSaved} onSave={() => { song.save().then(() => setBackendError(null), report) }} />
+              {!phone && songSoFar}
             </div>
             <TryNext suggestions={suggestions} keyInfo={committed?.key ?? null} style={style}
               styleButton={styleButton} stylesOpen={stylesOpen} onStyles={() => setStylesOpen(!stylesOpen)} onAdd={addChord}

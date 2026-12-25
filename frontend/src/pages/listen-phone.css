@@ -2,10 +2,10 @@
 .phone-tabs, .listen-waves { display: none; }
 
 @media (max-width: 700px) {
-  .listen { --tabs: 62px; display: flex; flex-direction: column; box-sizing: border-box; min-height: 100svh; padding-bottom: var(--tabs); }
+  .listen { --tabs: 44px; display: flex; flex-direction: column; box-sizing: border-box; min-height: 100svh; padding-bottom: var(--tabs); }
   .listen[data-tab='chart'] :is(.guitar-space, .now-tuner),
   .listen[data-tab='fretboard'] :is(.board, .style-panel-anchor),
-  .listen[data-tab='tuner'] :is(.guitar-space, .style-panel-anchor, .dial, .now-key, .now-chord, .song, .try-next) { display: none; }
+  .listen[data-tab='tuner'] :is(.guitar-space, .style-panel-anchor, .dial, .now-key, .now-chord, .try-next) { display: none; }
 
   /* the part on show fills the window */
   .listen:not([data-tab='fretboard']) .theory-space, .guitar-space { flex: 1; }
@@ -80,27 +80,23 @@
   .now-notes p { font-size: 20px; }
   .chord-shapes { grid-template-columns: 44px 124px 44px; min-height: 0; }
 
-  .now-playing > .song { display: grid; grid-template-columns: 1fr repeat(3, auto); align-items: center; gap: 0 6px; padding: 6px 0; }
-  .song-title input { width: 100%; min-width: 0; height: 34px; padding: 0; font-size: 23px; line-height: 32px; }
-  .song-type, .song-save, .song-clear { height: 34px; padding: 0 9px; border: 1.5px solid #6a5fb8; border-radius: 8px; font: 600 16px/1 var(--button); }
-  .song-type, .song-clear { background: none; color: #cfc4ff; }
-  .song-save:not(.saved) { border-color: var(--gold); }
-  .song-type[aria-expanded=true] { border-color: var(--gold); color: var(--gold); }
+  /* your song, in the settings sheet */
+  .settings-sheet .song { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 12px 8px; padding: 6px 0 18px; }
   .song :is(.song-tiles, .chord-input) { grid-column: 1 / -1; }
-  .song-tiles { gap: 6px; min-height: 0; margin-block: 0; }
+  .song-title input { width: 100%; min-width: 0; font-size: 28px; }
+  .song-save, .song-clear { padding: 0 14px; font-size: 18px; }
+  .song-tiles { flex-wrap: wrap; gap: 6px; width: auto; min-height: 0; margin: 0; padding: 0; }
   .song-tiles li { display: flex; gap: 4px; }
-  .song-tiles .empty { flex: 1; }
-  .chord-input { margin-top: 8px; }
-  .song-tile { display: block; width: auto; min-width: 46px; height: 38px; padding: 0 11px; border-radius: 8px; text-align: center; }
+  .song-tile { display: block; width: auto; min-width: 46px; height: 42px; padding: 0 12px; border-radius: 8px; text-align: center; }
   .song-tile strong { font-size: 21px; }
-  .song-remove { position: static; width: 38px; height: 38px; }
+  .song-remove { position: static; width: 42px; height: 42px; }
 
-  .try-next { flex-direction: column; flex-wrap: nowrap; gap: 6px; min-height: 0; padding-top: 8px; }
+  .try-next { flex-direction: column; flex-wrap: nowrap; gap: 2px; min-height: 0; padding-top: 10px; border-top: 0; }
   .try-title { justify-content: space-between; }
-  .try-title h2 { font-size: 36px; line-height: 40px; }
+  .try-title h2 { font-size: 32px; line-height: 36px; }
   .try-chords { flex: none; grid-auto-flow: column; gap: 10px; }
-  .try-chords li { flex-direction: column; align-items: center; gap: 0; padding: 7px 2px 0; border: 1.5px solid color-mix(in srgb, var(--mood) 45%, transparent); border-radius: 14px; }
-  .try-add { min-width: 62px; height: 44px; margin: 0; font-size: 22px; }
+  .try-chords li { flex-direction: column; align-items: center; gap: 0; }
+  .theory-space .try-add { min-width: 62px; height: 44px; margin: 0 0 -8px; border: 0; outline-color: transparent; background: none; color: var(--mood); font-size: 27px; }
   .try-shape { flex: none; width: 150px; max-width: 100%; padding: 0; }
   .try-chords:has(li:nth-child(3)) .try-shape { width: 112px; }
   .try-turn { display: flex; align-items: center; justify-content: space-between; width: 100%; margin-top: -8px; }
@@ -143,19 +139,17 @@
     box-sizing: border-box; height: var(--tabs); border-top: 1.5px solid #6a5fb8; background: var(--black);
   }
   .phone-tabs a {
-    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
-    color: var(--muted); font: 600 15px/1 var(--button); letter-spacing: .02em; text-decoration: none;
+    display: flex; align-items: center; justify-content: center; gap: 7px;
+    color: var(--muted); font: 600 16px/1 var(--button); letter-spacing: .02em; text-decoration: none;
   }
   .phone-tabs a[aria-current] { color: var(--gold); }
   .phone-tabs a:focus-visible { outline: 3px solid var(--cream); outline-offset: -4px; }
-  .phone-tabs svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+  .phone-tabs svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 }
 
-/* a short window, like a phone's browser with its own bars showing: all six strings still fit, and Try next is in sight */
+/* a short window, like a phone's browser with its own bars showing: all six strings still fit */
 @media (max-width: 700px) and (max-height: 740px) {
   .guitar-space:not(.simple) .neck-space { margin-top: -62px; }
-  .theory-space:not(.simple) .dial.zoomed { height: 190px; }
-  .theory-space:not(.simple) .dial.zoomed .dial-sky svg { left: 12%; width: 76%; }
 }
 @media (max-width: 380px) {
   .guitar-space .fretboard-bar { grid-template-columns: 84px 74px repeat(2, minmax(0, 1fr)); }

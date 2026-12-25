@@ -5,10 +5,9 @@ import type { Simplified } from '../../types'
 
 interface Props {
   onAdd: (text: string) => Promise<Simplified[]> // throws when a chord can't be read
-  autoFocus: boolean
 }
 
-export function ChordInput({ onAdd, autoFocus }: Props) {
+export function ChordInput({ onAdd }: Props) {
   const [text, setText] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [simplified, setSimplified] = useState<Simplified[]>([])
@@ -42,7 +41,6 @@ export function ChordInput({ onAdd, autoFocus }: Props) {
         value={text}
         onChange={(e) => edit(e.target.value)}
         placeholder="Type your chords here"
-        autoFocus={autoFocus}
         autoComplete="off"
         autoCapitalize="off"
         spellCheck={false}
