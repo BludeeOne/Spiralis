@@ -62,6 +62,13 @@ export interface Suggestion extends Numbered {
 }
 
 
+export interface User {
+  id: number
+  username: string
+  email: string
+  created_at: string
+}
+
 export interface AnalyzeResponse {
   notes: string[] // spelled names of what's sounding now
   pcs: PitchClass[]

@@ -1,6 +1,7 @@
 /** PhoneSettings.tsx — on a phone, the choices you make once: they wait in a sheet instead of taking room on the page */
 import { useRef } from 'react'
-import { Link } from 'react-router-dom'
+
+import { AccountLink } from '../shared/AccountLink'
 
 interface Props {
   simpleTheory: boolean
@@ -42,7 +43,7 @@ export function PhoneSettings({ simpleTheory, onSimpleTheory, simpleGuitar, onSi
               <input type="checkbox" role="switch" checked={on} onChange={(e) => onChange(e.target.checked)} />
             </label>
           ))}
-          <Link to="/login">Sign in</Link>
+          <AccountLink sentence />
         </div>
       </dialog>
     </div>

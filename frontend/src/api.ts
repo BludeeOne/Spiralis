@@ -3,7 +3,7 @@
  * AnalyzeResponse. The Vite dev server proxies /api to FastAPI on :8000.
  */
 import type { Style } from './session/styles'
-import type { AnalyzeResponse, ChordShape, HistoryItem, ScaleResponse, Suggestion, TypedResponse } from './types'
+import type { AnalyzeResponse, ChordShape, HistoryItem, ScaleResponse, Suggestion, TypedResponse, User } from './types'
 
 //turns a FastAPI error into a sentence, for login and typed chords
 function getErrorMessage(detail: unknown): string {
@@ -68,7 +68,18 @@ export async function getShapes(root: number, suffix: string): Promise<ChordShap
   return (await res.json()).shapes
 }
 
-export async function login(login: string, password: string): Promise<void> {
+/** Who is signed in, or null. */
+export async function getMe(): Promise<User | null> {
+    const res = await fetch('/api/auth/me')
+    return res.ok ? res.json() : null
+}
+
+export async function logout(): Promise<void> {
+    const res = await fetch('/api/auth/logout', { method: 'POST' })
+    if (!res.ok) throw new Error('Could not sign out. Please try again.')
+}
+
+export async function login(login: string, password: string): Promise<User> {
     const res = await fetch('/api/auth/login', {
         method: 'POST',
         headers: {
@@ -81,9 +92,11 @@ export async function login(login: string, password: string): Promise<void> {
     const data = await res.json()
     throw new Error(getErrorMessage(data.detail))
   }
+
+    return res.json()
 }
 
-export async function signup(username: string, email: string, password: string): Promise<void> {
+export async function signup(username: string, email: string, password: string): Promise<User> {
     const res = await fetch('/api/auth/signup', {
         method: 'POST',
         headers: {
@@ -99,4 +112,6 @@ export async function signup(username: string, email: string, password: string):
             : data.detail?.[0]?.msg?.replace('Value error, ', '') ?? 'Check your details and try again'
         throw new Error(msg)
       }
+
+    return res.json()
 }

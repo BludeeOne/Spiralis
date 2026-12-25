@@ -1,10 +1,11 @@
 
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { login, signup } from '../api'
+import { useAccount } from '../session/account'
 
 export default function Login() {
     const navigate = useNavigate()
+    const { user, login, signup, logout } = useAccount()
 
     const [mode, setMode] = useState<'login' | 'signup'>('login')
     const [loginValue, setLoginValue] = useState('')
@@ -33,6 +34,35 @@ export default function Login() {
     const toggleMode = () => {
         setMode(mode === 'login' ? 'signup' : 'login')
         setError(null)
+    }
+
+    const handleSignOut = async () => {
+        setError(null)
+
+        try {
+            await logout()
+            setPassword('')
+        } catch (err) {
+            setError((err as Error).message)
+        }
+    }
+
+    // the server hasn't said yet which of the two this page is
+    if (user === undefined) return null
+
+    if (user) {
+        return (
+            <div className="app">
+                <main className="auth-panel">
+                    <h1>{user.username}</h1>
+                    <p className="sub">Signed in as {user.email}</p>
+
+                    {error && <p className="auth-error" role="alert">{error}</p>}
+
+                    <button className="cta auth-submit" type="button" onClick={handleSignOut}>Sign out</button>
+                </main>
+            </div>
+        )
     }
 
     return (

@@ -93,6 +93,9 @@ section[id] {scroll-margin-top: 90px;}
 .nav-links .cta {
   color: var(--text);
 }
+/* a username can be 32 letters long */
+.account-link { max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
 /* A left-handed guitar is a mirror image, for the chord diagram and the neck alike.
    The writing is turned back around on its own spot. */
 .left-handed { scale: -1 1; }
@@ -183,6 +186,9 @@ section[id] {scroll-margin-top: 90px;}
   color: var(--text);
   font: inherit;
 }
+
+.auth-panel > .auth-submit { width: 100%; }
+.auth-panel h1 { overflow-wrap: anywhere; }
 
 .auth-submit {
   margin-top: 24px;

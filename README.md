@@ -18,7 +18,7 @@ Each source file starts with a header explaining the science or logic behind it.
 |---|---|
 | **Home** (`/`) | An animated Circle of Fifths, with major keys in gold, relative minors in blue, and diminished chords in red. The whole visual spins in over a star field. |
 | **Listen** (`/listen`) | The main workspace. Play guitar into your mic and see detected chords, keys, Roman-numeral progressions, next-chord suggestions, BPM, a tuner, fitting scales, and a fretboard showing the current key. |
-| **Sign in** (`/login`) | Create an account or sign in. Passwords are bcrypt-hashed, and sessions are handled through an httpOnly cookie. |
+| **Sign in** (`/login`) | Create an account, sign in or sign out. The header shows who is signed in. Passwords are bcrypt-hashed, and sessions are handled through an httpOnly cookie. |
 
 ![The Listen board mid-session](docs/screenshots/listen.jpg)
 
@@ -56,7 +56,7 @@ source .venv/bin/activate
 uvicorn app.main:app --reload
 ```
 
-To run the theory tests (from `backend/`, with the venv active):
+To run the theory and account tests (from `backend/`, with the venv active):
 
 ```bash
 pip install -r requirements-dev.txt   # once
