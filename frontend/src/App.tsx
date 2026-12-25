@@ -2,6 +2,7 @@
 /* App.tsx - page displayer */
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import Listen from './pages/Listen'
+import Songs from './pages/Songs'
 import { Home } from './pages/Home'
 import { AccountProvider } from './session/account'
 import { NavBar } from './components/shared/NavBar'
@@ -16,6 +17,7 @@ export default function App() {
                 <Routes>
                     <Route path="/" element={<Home />} />
                     <Route path="/listen" element={<Listen />} />
+                    <Route path="/songs" element={<Songs />} />
                     <Route path="/login" element={<Login />} />
                 </Routes>
             </AccountProvider>

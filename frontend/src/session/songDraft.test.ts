@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { fingerprint, parseDraft, type SongDraft } from './songDraft.ts'
+import { draftOf, fingerprint, isSavedBy, parseDraft, type SongDraft } from './songDraft.ts'
 
 const C = { name: 'C', pcs: [0, 4, 7], root: 0, suffix: '' }
 const Am = { name: 'Am', pcs: [9, 0, 4], root: 9, suffix: 'm' }
@@ -23,4 +23,12 @@ test('only a change to the song itself needs saving', () => {
   assert.notEqual(fingerprint({ ...porch, title: 'Loud song' }), saved)
   assert.notEqual(fingerprint({ ...porch, chords: [Am, C] }), saved)
   assert.notEqual(fingerprint({ ...porch, capo: 0 }), saved)
+})
+
+test('an opened song counts as saved until it changes, and only for its account', () => {
+  const { title, chords, style, guitar, capo } = porch
+  const opened = draftOf({ id: 4, title, chords, style, guitar, capo, key_name: 'C major', updated_at: '2026-12-24T20:00:00Z' }, 1)
+  assert.equal(isSavedBy(opened, 1), true)
+  assert.equal(isSavedBy(opened, 2), false)
+  assert.equal(isSavedBy({ ...opened, chords: [C] }, 1), false)
 })

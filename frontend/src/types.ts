@@ -2,6 +2,9 @@
  * types.ts — TypeScript mirror of backend/app/schemas.py.
  * Change a field there -> change it here, or the panels silently show blanks.
  */
+import type { GuitarName } from './session/guitars'
+import type { Style } from './session/styles'
+
 export type PitchClass = number
 
 export interface HistoryItem {
@@ -67,6 +70,18 @@ export interface User {
   username: string
   email: string
   created_at: string
+}
+
+// a song in the account, as the server sends it
+export interface SavedSong {
+  id: number
+  title: string
+  chords: HistoryItem[]
+  key_name: string | null
+  style: Style | null
+  guitar: GuitarName
+  capo: number
+  updated_at: string
 }
 
 // the choices an account remembers

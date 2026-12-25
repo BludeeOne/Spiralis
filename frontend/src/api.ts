@@ -4,7 +4,7 @@
  */
 import type { SongContent } from './session/songDraft'
 import type { Style } from './session/styles'
-import type { AnalyzeResponse, ChordShape, HistoryItem, ScaleResponse, Settings, Suggestion, TypedResponse, User } from './types'
+import type { AnalyzeResponse, ChordShape, HistoryItem, SavedSong, ScaleResponse, Settings, Suggestion, TypedResponse, User } from './types'
 
 //turns a FastAPI error into a sentence, for login and typed chords
 function getErrorMessage(detail: unknown): string {
@@ -69,8 +69,21 @@ export async function getShapes(root: number, suffix: string): Promise<ChordShap
   return (await res.json()).shapes
 }
 
-/** Saves the song and returns its id: over the one with this id, or as a new one. */
-export async function saveSong(id: number | null, song: SongContent & { key_name: string | null }): Promise<number> {
+/** The account's songs, the last changed first. */
+export async function getSongs(): Promise<SavedSong[]> {
+    const res = await fetch('/api/songs')
+    if (!res.ok) throw new Error('Could not load your songs. Refresh the page to try again.')
+    return res.json()
+}
+
+export async function deleteSong(id: number): Promise<void> {
+    const res = await fetch(`/api/songs/${id}`, { method: 'DELETE' })
+    // 404: another device already deleted it
+    if (!res.ok && res.status !== 404) throw new Error('Could not delete the song. Please try again.')
+}
+
+/** Saves the song and returns it: over the one with this id, or as a new one. */
+export async function saveSong(id: number | null, song: SongContent & { key_name: string | null }): Promise<SavedSong> {
     const send = (method: string, path: string) => fetch(path, {
         method,
         headers: { 'Content-Type': 'application/json' },
@@ -83,7 +96,7 @@ export async function saveSong(id: number | null, song: SongContent & { key_name
 
     if (res.status === 401) throw new Error('You are no longer signed in. Refresh the page, then sign in to save. Your song will still be here.')
     if (!res.ok) throw new Error('Could not save your song. Please try again.')
-    return (await res.json()).id
+    return res.json()
 }
 
 /** The account's saved choices, or null before the first save. */

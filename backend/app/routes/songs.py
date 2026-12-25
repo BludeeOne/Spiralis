@@ -1,20 +1,25 @@
 """
-songs.py — saves an account's songs
+songs.py — an account's saved songs
 
-    POST /api/songs        saves a new song
-    PUT  /api/songs/{id}   saves over one of your songs
+    GET    /api/songs        lists your songs, the last changed first
+    POST   /api/songs        saves a new song
+    PUT    /api/songs/{id}   saves over one of your songs
+    DELETE /api/songs/{id}   deletes one of your songs
 
 Another account's song answers 404, the same as one that doesn't exist.
 """
 
+from datetime import datetime
+
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field, field_validator
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.database.connection_to_db import get_db
 from app.database.models import Song, User
 from app.schemas import HistoryItem
-from app.security import current_user
+from app.security import as_utc, current_user
 from theory.styles import STYLES
 
 
@@ -46,8 +51,19 @@ class SongIn(BaseModel):
 class SongOut(BaseModel):
     id: int
     title: str
+    chords: list[HistoryItem]
+    key_name: str | None
+    style: str | None
+    guitar: str | None
+    capo: int | None
+    updated_at: datetime
 
     model_config = {"from_attributes": True}
+
+    @field_validator("updated_at")
+    @classmethod
+    def _utc(cls, value: datetime) -> datetime:
+        return as_utc(value)
 
 
 def own_song(song_id: int, user: User = Depends(current_user), db: Session = Depends(get_db)) -> Song:
@@ -57,6 +73,11 @@ def own_song(song_id: int, user: User = Depends(current_user), db: Session = Dep
         raise HTTPException(404, "That song is not in your songs")
 
     return song
+
+
+@router.get("", response_model=list[SongOut])
+def list_songs(user: User = Depends(current_user), db: Session = Depends(get_db)):
+    return db.scalars(select(Song).where(Song.user_id == user.id).order_by(Song.updated_at.desc(), Song.id.desc())).all()
 
 
 @router.post("", response_model=SongOut, status_code=201)
@@ -75,3 +96,9 @@ def save_song(body: SongIn, song: Song = Depends(own_song), db: Session = Depend
     db.commit()
 
     return song
+
+
+@router.delete("/{song_id}", status_code=204)
+def delete_song(song: Song = Depends(own_song), db: Session = Depends(get_db)):
+    db.delete(song)
+    db.commit()

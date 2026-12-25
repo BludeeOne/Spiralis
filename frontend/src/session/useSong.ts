@@ -4,7 +4,7 @@ import { useLocation, useNavigate } from 'react-router-dom'
 
 import { saveSong } from '../api'
 import { useAccount } from './account'
-import { fingerprint, writeDraft, type SongContent, type SongDraft } from './songDraft'
+import { fingerprint, isSavedBy, writeDraft, type SongContent, type SongDraft } from './songDraft'
 
 export function useSong(draft: SongDraft | null, playing: Omit<SongContent, 'title'>, keyName: string | null) {
   const { user } = useAccount()
@@ -26,7 +26,7 @@ export function useSong(draft: SongDraft | null, playing: Omit<SongContent, 'tit
 
   // someone else signing in on this browser gets their own copy
   const isOwn = !!user && stored.owner === user.id
-  const isSaved = isOwn && stored.saved === now
+  const isSaved = !!user && isSavedBy({ ...content, ...stored }, user.id)
 
   const save = async () => {
     if (!user) {
@@ -38,7 +38,7 @@ export function useSong(draft: SongDraft | null, playing: Omit<SongContent, 'tit
     const saving = song.current
 
     try {
-      const id = await saveSong(isOwn ? stored.id : null, { ...content, key_name: keyName })
+      const { id } = await saveSong(isOwn ? stored.id : null, { ...content, key_name: keyName })
       if (saving === song.current) setStored({ id, owner: user.id, saved: now })
     } finally {
       busy.current = false

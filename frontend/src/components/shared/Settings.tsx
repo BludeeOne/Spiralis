@@ -1,9 +1,10 @@
 /** Settings.tsx — the choices you make once: they wait in a sheet instead of taking room on the page */
 import { useRef } from 'react'
+import { Link, useLocation } from 'react-router-dom'
 
 import { useAccount } from '../../session/account'
 import type { Settings as Choices } from '../../types'
-import { AccountLink } from '../shared/AccountLink'
+import { AccountLink } from './AccountLink'
 
 const LABELS: [keyof Choices, string][] = [
   ['simple_theory', 'Simplify theory'],
@@ -20,6 +21,7 @@ interface Props {
 export function Settings({ settings, onChange, onError }: Props) {
   const { user, logout } = useAccount()
   const sheet = useRef<HTMLDialogElement>(null)
+  const { pathname } = useLocation()
   const close = () => sheet.current?.close()
 
   return (
@@ -43,6 +45,8 @@ export function Settings({ settings, onChange, onError }: Props) {
               <input type="checkbox" role="switch" checked={settings[name]} onChange={(e) => onChange(name, e.target.checked)} />
             </label>
           ))}
+          {/* on a computer your name in the header leads there */}
+          {user && pathname !== '/songs' && <Link to="/songs" className="settings-account settings-songs">Your songs</Link>}
           {user
             ? <button type="button" className="settings-account" onClick={() => { logout().catch(onError) }}>Sign out <span>{user.username}</span></button>
             : <AccountLink className="settings-account" />}
