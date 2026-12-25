@@ -77,7 +77,7 @@ export default function Listen() {
 
   const report = useCallback((err: unknown) => setBackendError(describe(err)), [])
   const [settings, changeSetting] = useSettings(report)
-  const { simple_theory: simpleTheory, simple_guitar: simpleGuitar, left_handed: leftHanded } = settings
+  const { simple_guitar: simpleGuitar, left_handed: leftHanded } = settings
 
   // Each new chord builds on the history before it, so strums and typed chords
   // take turns: the next one starts once the last has landed.
@@ -274,7 +274,7 @@ export default function Listen() {
 
   return (
     <main className="listen" data-tab={tab}>
-      <section className={simpleTheory ? 'theory-space simple' : 'theory-space'} aria-label="Theory">
+      <section className="theory-space" aria-label="Theory">
         <div className="listen-inner">
           {/* BPM comes from strong-strum spacing in the browser; the backend's is always empty for short chunks */}
           <div className="listen-tools">
@@ -286,7 +286,7 @@ export default function Listen() {
           {alert && <p className="alert" role="alert">{alert}</p>}
 
           <div className="board">
-            <Constellation keyInfo={committed?.key ?? null} song={history} selected={selected} suggestions={suggestions} simple={simpleTheory} onAdd={addChord} />
+            <Constellation keyInfo={committed?.key ?? null} song={history} selected={selected} suggestions={suggestions} onAdd={addChord} />
             <div className="now-playing">
               <KeyPanel {...keyChoice} />
               {/* big name = last committed chord; the notes beside it = what's being heard right now */}
@@ -305,7 +305,7 @@ export default function Listen() {
 
       {/* out here, because the theory space would cut it off where the guitar begins */}
       {stylesOpen && (
-        <div className={simpleTheory ? 'listen-inner style-panel-anchor simple' : 'listen-inner style-panel-anchor'}>
+        <div className="listen-inner style-panel-anchor">
           <StylePanel panel={stylePanel} style={style} onStyle={changeStyle} keyInfo={committed?.key ?? null}
             piano={piano} capo={capo} frets={GUITARS[guitar].frets} example={example} />
         </div>

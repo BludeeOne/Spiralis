@@ -205,7 +205,7 @@ Guitar / microphone
 | `POST` | `/api/auth/signup` · `/login` · `/logout` | Account creation and authentication |
 | `GET` | `/api/auth/me` | Check the current session |
 | `POST` | `/api/auth/password` | Change password (signs out every other session) |
-| `GET` · `PUT` | `/api/settings` | The signed-in user's saved settings: left-handed and the simplified looks |
+| `GET` · `PUT` | `/api/settings` | The signed-in user's saved settings: left-handed and the simplified instrument |
 | `GET` · `POST` | `/api/songs` | List your saved songs, or save a new one |
 | `PUT` · `DELETE` | `/api/songs/{id}` | Save over one of your songs, or delete it |
 | `GET` | `/health` | Backend health check |

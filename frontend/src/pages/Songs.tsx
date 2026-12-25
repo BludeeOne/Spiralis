@@ -73,7 +73,7 @@ export default function Songs() {
 
   return (
     <main className="listen songs-page">
-      <section className={settings.simple_theory ? 'theory-space simple' : 'theory-space'}>
+      <section className="theory-space">
         <div className="listen-inner">
           <div className="listen-tools"><Settings settings={settings} onChange={changeSetting} onError={report} /></div>
           <header className="songs-header">

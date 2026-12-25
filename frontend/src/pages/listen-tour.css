@@ -12,7 +12,6 @@
 }
 .tour-card:focus-visible { outline: none; } /* it only has the focus so that it gets read out */
 .tour-card h2 { margin: 0; font: 400 38px/1.1 var(--brush); }
-.tour.simple h2 { font: 700 28px/1.2 var(--body); letter-spacing: -.02em; }
 .tour-card p { margin: 8px 0 14px; font: 500 18px/1.45 var(--body); }
 .tour-card b { color: var(--gold); }
 .tour-card b:is(.mood-bright, .mood-moody) { color: var(--mood); }

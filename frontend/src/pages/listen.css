@@ -499,7 +499,6 @@ body:has(.listen) { background: #0b090c; }
 .settings-sheet > div { padding: 16px 22px 24px; }
 .settings-sheet header { display: flex; align-items: center; justify-content: space-between; min-height: 48px; }
 .settings-sheet h2 { margin: 0; font: 400 32px/1.2 var(--brush); }
-.simple .settings-sheet h2 { font: 700 26px/1.2 var(--body); letter-spacing: -.02em; }
 .settings-sheet header button { height: 44px; padding: 0; border: 0; background: none; color: var(--gold); font: 600 20px/1 var(--button); }
 .settings-sheet :is(div > label, .settings-account) { display: flex; align-items: center; justify-content: space-between; height: 56px; border-top: 1px solid var(--line); color: var(--cream); font: 600 18px/1 var(--body); text-decoration: none; }
 .settings-sheet .settings-account { box-sizing: border-box; gap: 24px; width: 100%; padding: 0; border-width: 1px 0 0; background: none; color: var(--gold); }
@@ -543,13 +542,3 @@ body:has(.listen) { background: #0b090c; }
 .simple .fretboard-string { stroke-width: 1.4; }
 .simple .fretboard-letter { font: 700 12px var(--body); }
 
-/* The simplified theory: plain type and plain dots on the same sky, and nothing moves */
-:is(.theory-space, .style-panel-anchor).simple { --display: var(--body); --brush: var(--body); }
-body:has(.theory-space.simple) .nav-listen .nav-logo { font: 700 28px/44px var(--body); letter-spacing: -.02em; }
-.simple :is(.key-name, .chord-name, .now-notes p, .song-tile strong, .song-name, .song-title input, .try-title h2, .try-add, .try-shape span, .loop-chord, .sky-chord text) { font-weight: 700; letter-spacing: -.02em; }
-.simple .now-chord .chord-name:not(.notes-only) { font-size: min(7rem, 14rem / var(--letters)); }
-.simple .song-title input, .simple .try-title h2 { font-size: 30px; }
-.simple .song-path .song-name { font-size: 21px; }
-.simple .try-add { border-color: var(--cream); outline-color: transparent; background: none; color: var(--cream); }
-.simple .try-add:hover { transform: none; border-color: var(--gold); color: var(--gold); }
-.simple :is(.chord-name, .chord-diagram, .chord-keys, .song-tile, .sky-way) { animation: none; }
