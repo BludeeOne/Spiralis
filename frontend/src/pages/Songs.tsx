@@ -1,4 +1,4 @@
-/** Songs.tsx — your saved songs. Opening one makes it the Listen page's song */
+/** Songs.tsx — your saved songs, as one sky of constellations or a plain list. Opening one makes it the Listen page's song */
 import { useCallback, useEffect, useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 
@@ -88,9 +88,9 @@ export default function Songs() {
           {songs?.length === 0 && <p className="empty">Nothing saved yet. Add chords on the Listen page, then press Save.</p>}
 
           {!!songs?.length && (
-            <ul className="songs-list">
+            <ul className={settings.simple_songs ? 'songs-list' : 'songs-sky'}>
               {songs.map((song) => (
-                <SongRow key={song.id} song={song} unsaved={isOpen(song) ? null : unsaved} onKeep={() => navigate('/listen')}
+                <SongRow key={song.id} song={song} simple={settings.simple_songs} current={isOpen(song)} unsaved={isOpen(song) ? null : unsaved} onKeep={() => navigate('/listen')}
                   onOpen={() => isOpen(song) ? navigate('/listen') : open(song)} onRename={(title) => rename(song, title)} onDelete={() => remove(song)} />
               ))}
             </ul>

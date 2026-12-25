@@ -109,6 +109,7 @@ export interface Settings {
   chord_shapes: boolean // all of a chord's fingerings instead of the star chart
   left_handed: boolean
   simple_guitar: boolean
+  simple_songs: boolean // a list instead of the constellations
 }
 
 export interface AnalyzeResponse {

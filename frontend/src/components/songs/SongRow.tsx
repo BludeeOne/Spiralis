@@ -1,12 +1,17 @@
-/** SongRow.tsx — one saved song: press it to open it, or rename or delete it */
-import { useState, type FormEvent } from 'react'
+/** SongRow.tsx — one saved song, as a constellation or, simplified, as a row of the list.
+    Press the row to open it. The constellation first shows what you can do with it, to keep the sky clear */
+import { useRef, useState, type FormEvent } from 'react'
 
 import { readKeyName } from '../../session/keyName'
+import { useDismiss } from '../../session/useDismiss'
 import type { SavedSong } from '../../types'
 import { chordMood } from '../listen/dialLayout'
+import { SongStars } from './SongStars'
 
 interface Props {
   song: SavedSong
+  simple: boolean
+  current: boolean // it's the one on the Listen page
   unsaved: string | null // the song that opening this one would replace
   onOpen: () => void
   onKeep: () => void // go back to the unsaved one
@@ -23,11 +28,15 @@ function dayName(iso: string) {
   return day.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year })
 }
 
-export function SongRow({ song, unsaved, onOpen, onKeep, onRename, onDelete }: Props) {
-  const [asking, setAsking] = useState<'open' | 'rename' | 'delete' | null>(null)
+export function SongRow({ song, simple, current, unsaved, onOpen, onKeep, onRename, onDelete }: Props) {
+  const [asking, setAsking] = useState<'pick' | 'open' | 'rename' | 'delete' | null>(null)
   const [title, setTitle] = useState('')
   const key = readKeyName(song.key_name)
   const done = () => setAsking(null)
+
+  const row = useRef<HTMLLIElement>(null)
+  useDismiss(!simple && asking !== null, done, row)
+  const open = () => unsaved === null ? onOpen() : setAsking('open')
 
   const rename = (e: FormEvent) => {
     e.preventDefault()
@@ -36,7 +45,7 @@ export function SongRow({ song, unsaved, onOpen, onKeep, onRename, onDelete }: P
   }
 
   return (
-    <li className="song-row">
+    <li ref={row} className={`saved-song ${simple ? 'song-row' : 'song-star'}${current ? ' current' : ''}`}>
       <div className="song-row-name">
         {asking === 'rename' ? (
           <form onSubmit={rename} onKeyDown={(e) => { if (e.key === 'Escape') done() }}>
@@ -45,15 +54,17 @@ export function SongRow({ song, unsaved, onOpen, onKeep, onRename, onDelete }: P
             <button type="button" onClick={done}>Cancel</button>
           </form>
         ) : (
-          // the button reaches over the whole row, see songs.css
-          <h2><button type="button" className="song-open" onClick={() => unsaved === null ? onOpen() : setAsking('open')}>{song.title}</button></h2>
+          // the button reaches over the whole song, see songs.css
+          <h2><button type="button" className="song-open" aria-expanded={simple ? undefined : asking !== null} onClick={simple ? open : () => setAsking(asking ? null : 'pick')}>{song.title}</button></h2>
         )}
-        <p>{[song.key_name, song.capo && song.guitar !== 'piano' ? `Capo ${song.capo}` : null, dayName(song.updated_at)].filter(Boolean).join(', ')}</p>
+        <p>{[song.key_name, song.capo && song.guitar !== 'piano' ? `Capo ${song.capo}` : null, current ? 'Open now' : dayName(song.updated_at)].filter(Boolean).join(', ')}</p>
       </div>
 
-      <ol className="song-row-chords" aria-label="Chords">
-        {song.chords.map((chord, i) => <li key={i} className={`mood-${(key && chordMood(chord, key)) ?? 'borrowed'}`}>{chord.name}</li>)}
-      </ol>
+      {simple ? (
+        <ol className="song-row-chords" aria-label="Chords">
+          {song.chords.map((chord, i) => <li key={i} className={`mood-${(key && chordMood(chord, key)) ?? 'borrowed'}`}>{chord.name}</li>)}
+        </ol>
+      ) : <SongStars song={song} songKey={key} />}
 
       {asking === 'open' ? (
         <div className="song-row-ask" role="alert">
@@ -68,8 +79,9 @@ export function SongRow({ song, unsaved, onOpen, onKeep, onRename, onDelete }: P
           <button type="button" className="song-row-yes" onClick={onDelete}>Delete</button>
           <button type="button" onClick={done}>Keep it</button>
         </div>
-      ) : asking === null && (
+      ) : asking !== 'rename' && (simple || asking === 'pick') && (
         <div className="song-row-actions">
+          {!simple && <button type="button" className="song-row-yes" aria-label={`Open ${song.title}`} onClick={open}>Open</button>}
           <button type="button" aria-label={`Rename ${song.title}`} onClick={() => { setTitle(song.title); setAsking('rename') }}>Rename</button>
           <button type="button" aria-label={`Delete ${song.title}`} onClick={() => setAsking('delete')}>Delete</button>
         </div>

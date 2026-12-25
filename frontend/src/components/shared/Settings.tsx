@@ -8,6 +8,7 @@ import { ChangePassword } from './ChangePassword'
 
 const LABELS: [keyof Choices, string][] = [
   ['simple_guitar', 'Simplify instrument'],
+  ['simple_songs', 'Simplify your songs'],
   ['left_handed', 'Left-handed'],
 ]
 
