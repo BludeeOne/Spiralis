@@ -259,17 +259,17 @@ python -m tests.chord_report
 
 ### Current results
 
-**91% exact chord accuracy** across 133 strong strums.
+**90% exact chord accuracy** across 133 strong strums. 3 are named wrong, and 10 get no name because they don't sound enough like a chord.
 
 | Chord | Accuracy |
 |---|---:|
 | C | 100% |
-| A | 94% |
 | G | 94% |
+| A | 90% |
 | E | 85% |
 | D | 83% |
 
-Most of the misses are in the first few strums of a recording, where it hears the guitar being handled. All five recordings are major chords, so 7ths and other richer chords are less certain.
+Most of the strums with no name are in the first few of a recording, where it hears the guitar being handled. All five recordings are major chords, so 7ths and other richer chords are less certain.
 
 There's still room to improve, especially with certain chord shapes and ringing overtones, but real test recordings is a big help in fine tuning
 

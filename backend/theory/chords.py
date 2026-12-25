@@ -128,16 +128,22 @@ HARMONIC_DECAY = 0.75
 EXTRA_TONE_COST = 0.03
 BASS_BONUS = 0.03
 
+# a sound that matches no chord this well is handling noise, a voice or a knock
+MIN_MATCH = 0.83
+# a single string already sounds a bit like a major chord because of its overtones,
+# so it counts as one note when that fits better than any chord by this much
+ONE_NOTE_LEAD = 0.05
+
 # where each overtone lands in semitones above the original note
 # k=1 is the note, 2 is an octave, 3 is an octave and fifth, etc
 _OVERTONE_STEPS = [round(12 * math.log2(k)) % 12 for k in range(1, HARMONICS + 1)]
 
 
-def _template(root: int, suffix: str) -> list[float]:
-    """build the expected chroma for a chord including its overtones"""
+def _template(root: int, intervals: tuple[int, ...]) -> list[float]:
+    """build the expected chroma for some notes including their overtones"""
     t = [0.0] * 12
 
-    for interval in CHORD_TYPES[suffix]:
+    for interval in intervals:
         note = (root + interval) % 12
 
         for k, step in enumerate(_OVERTONE_STEPS):
@@ -156,11 +162,12 @@ def _cosine(a, b) -> float:
 
 
 # build all chord templates once
-_TEMPLATES = {(r, s): _template(r, s) for r in range(12) for s in CHORD_TYPES}
+_TEMPLATES = {(r, s): _template(r, CHORD_TYPES[s]) for r in range(12) for s in CHORD_TYPES}
+_ONE_NOTE = [_template(r, (0,)) for r in range(12)]
 
 
 def identify_chroma(chroma, bass: int | None = None) -> tuple[int, str, float] | None:
-    """find the closest matching chord from a 12-bin chroma array"""
+    """find the closest matching chord from a 12-bin chroma array, or None if it isn't one"""
     if chroma is None or len(chroma) != 12 or max(chroma) <= 0:
         return None
 
@@ -175,6 +182,11 @@ def identify_chroma(chroma, bass: int | None = None) -> tuple[int, str, float] |
 
         if score > best_score:
             best, best_score = (root, suffix), score
+
+    one_note = max(_cosine(chroma, template) for template in _ONE_NOTE)
+
+    if best_score < MIN_MATCH or one_note > best_score + ONE_NOTE_LEAD:
+        return None
 
     return (*best, best_score)
 
