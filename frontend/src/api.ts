@@ -3,7 +3,7 @@
  * AnalyzeResponse. The Vite dev server proxies /api to FastAPI on :8000.
  */
 import type { Style } from './session/styles'
-import type { AnalyzeResponse, ChordShape, HistoryItem, ScaleResponse, Suggestion, TypedResponse, User } from './types'
+import type { AnalyzeResponse, ChordShape, HistoryItem, ScaleResponse, Settings, Suggestion, TypedResponse, User } from './types'
 
 //turns a FastAPI error into a sentence, for login and typed chords
 function getErrorMessage(detail: unknown): string {
@@ -66,6 +66,22 @@ export async function getShapes(root: number, suffix: string): Promise<ChordShap
   const res = await fetch(`/api/fingerings?root=${root}&suffix=${encodeURIComponent(suffix)}`)
   if (!res.ok) throw new Error(`The backend returned ${res.status}. Check the uvicorn terminal for the traceback.`)
   return (await res.json()).shapes
+}
+
+/** The account's saved choices, or null before the first save. */
+export async function getSettings(): Promise<Settings | null> {
+    const res = await fetch('/api/settings')
+    if (!res.ok) throw new Error('Could not load your settings.')
+    return res.json()
+}
+
+export async function saveSettings(settings: Settings): Promise<void> {
+    const res = await fetch('/api/settings', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(settings),
+    })
+    if (!res.ok) throw new Error('Could not save your settings to your account.')
 }
 
 /** Who is signed in, or null. */

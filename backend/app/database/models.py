@@ -1,17 +1,18 @@
 """
 models.py — defines the database tables for Spiralis
 
-This file contains the three main tables used by the application:
+This file contains the four main tables used by the application:
 
     User       stores account information, including the hashed password
     AuthToken  keeps track of logged-in browsers and when their sessions expire
     Song       stores saved songs, including chords, key, BPM, and notes
+    Settings   stores a user's choices for the page, like left-handed
 
 Each user can have multiple login tokens and saved songs. Both are
 connected back to the user through a foreign key.
 
-When a user is deleted, their tokens and saved songs are deleted with
-them as well.
+When a user is deleted, their tokens, saved songs and settings are deleted
+with them as well.
 """
 
 from datetime import datetime, timezone
@@ -45,6 +46,8 @@ class User(Base):
         cascade="all, delete-orphan"
     )
 
+    settings: Mapped["Settings | None"] = relationship(cascade="all, delete-orphan")
+
 
 class AuthToken(Base):
     __tablename__ = "auth_tokens"
@@ -77,3 +80,11 @@ class Song(Base):
     )
 
     user: Mapped[User] = relationship(back_populates="songs")
+
+
+class Settings(Base):
+    __tablename__ = "settings"
+
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    # json, because create_all() can't add a column for a new setting to an existing table
+    choices: Mapped[dict] = mapped_column(JSON)

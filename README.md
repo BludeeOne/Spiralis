@@ -155,8 +155,10 @@ Guitar / microphone
 │        └── fingerings.py         fretboard positions      │
 │                                                           │
 │  routes/auth.py: accounts (signup, login, logout, me)     │
+│  routes/settings.py: the choices an account remembers     │
 │  security.py: bcrypt hashing + hashed session tokens      │
-│  database/: SQLAlchemy models (users, sessions, songs)    │
+│  database/: SQLAlchemy models (users, sessions, songs,    │
+│    settings)                                              │
 └───────┬───────────────────────────────────────────────────┘
         │ JSON
 ┌───────-───────────────────────────────────────────────────┐
@@ -177,6 +179,7 @@ Guitar / microphone
 | `POST` | `/api/auth/signup` · `/login` · `/logout` | Account creation and authentication |
 | `GET` | `/api/auth/me` | Check the current session |
 | `POST` | `/api/auth/password` | Change password (signs out every other session) |
+| `GET` · `PUT` | `/api/settings` | The signed-in user's saved settings: left-handed and the simplified looks |
 | `GET` | `/health` | Backend health check |
 
 ---
@@ -187,7 +190,7 @@ Guitar / microphone
 backend/
   app/
     main.py              app setup, CORS, routers
-    routes/              analyze.py (audio + scales), auth.py (accounts)
+    routes/              analyze.py (audio + scales), auth.py (accounts), settings.py
     audio/detection.py   Essentia signal processing
     theory_bridge.py     detection output → theory engine
     security.py          password hashing, sessions
