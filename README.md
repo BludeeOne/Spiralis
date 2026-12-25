@@ -139,7 +139,7 @@ The basic pipeline is:
 
 **Guitar -> Audio Processing -> Pitch Information -> Music Theory -> Results**
 
-Spiralis takes the sound from your guitar, converts it into numerical data, and passes that data through the theory engine. The backend figures out what the numbers mean musically and sends the results back to the frontend.
+Spiralis takes the sound from your guitar, converts it into numerical data in the browser, and passes that data to the theory engine. The backend figures out what the numbers mean musically and sends the results back to the frontend.
 
 Here's how the pieces connect:
 
@@ -157,21 +157,18 @@ Guitar / microphone
 │    │   envelope; a +6 dB jump = a strum                   │
 │    │     "strum" chunk:  ~450 ms of ringing chord         │
 │    │     "listen" chunk: sliding window, live feed        │
-│    └── audio/wav.ts encodes each chunk as WAV             │
+│    └── audio/chroma.ts: SIGNAL → NUMBERS                  │
+│          window → FFT → peaks → 12 notes + bass           │
+│          Still just numbers 0–11. No note names yet.      │
 │  audio/pitch.ts: in-browser pitch for the tuner           │
 └───────┬───────────────────────────────────────────────────┘
-        │ POST /api/analyze  (WAV + recent chord history)
+        │ POST /api/heard  (the notes + recent chord history)
 ┌───────-───────────────────────────────────────────────────┐
 │ BACKEND: FastAPI + Uvicorn (:8000)                        │
 │                                                           │
 │  routes/analyze.py: the conductor                         │
 │                                                           │
-│   1. audio/detection.py: SIGNAL → NUMBERS (Essentia)      │
-│        decode → Blackman-Harris window → FFT              │
-│        → spectral peaks → HPCP chroma (12 bins, C = 0)    │
-│        Still just numbers 0–11. No note names yet.        │
-│                                                           │
-│   2. theory_bridge.py: NUMBERS → MEANING                  │
+│   theory_bridge.py: NUMBERS → MEANING                     │
 │        the only door into theory/                         │
 │        ├── notes.py              pitch class ↔ spelling   │
 │        ├── chords.py             chroma → chord name      │
@@ -201,8 +198,8 @@ Guitar / microphone
 
 | Method | Route | Purpose |
 |---|---|---|
-| `POST` | `/api/analyze` | Audio chunk in → notes, chord, key, numerals, suggestions, scales, and BPM |
-| `POST` | `/api/chords` | Typed chords and the chord history in → the same response as `/api/analyze` |
+| `POST` | `/api/heard` | The notes heard in a piece of sound → chord, key, numerals, suggestions and scales |
+| `POST` | `/api/chords` | Typed chords and the chord history in → the same response as `/api/heard` |
 | `GET` | `/api/scale?root=&mode=` | Returns scale pitch classes and fret positions across every string |
 | `POST` | `/api/auth/signup` · `/login` · `/logout` | Account creation and authentication |
 | `GET` | `/api/auth/me` | Check the current session |
@@ -237,7 +234,7 @@ frontend/src/
     listen/              one file per Listen panel, plus Fretboard, Tuner, Timeline
     songs/               a row of the Your songs page
     shared/              NavBar, Settings (used by more than one page)
-  audio/                 useMic.ts, wav.ts, pitch.ts
+  audio/                 useMic.ts, chroma.ts (notes in a sound), pitch.ts
   session/               useSession.ts (current chord, key, history), scalePick.ts (fretboard scales),
                          intervals.ts (fretboard highlights)
   api.ts · types.ts · styles.css

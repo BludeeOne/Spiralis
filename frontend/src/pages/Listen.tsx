@@ -5,7 +5,8 @@
 import { useCallback, useRef, useState, useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
 
-import { addTyped, analyze, getScale } from '../api'
+import { addTyped, getScale, nameHeard } from '../api'
+import type { Heard } from '../audio/chroma'
 import { useMic, type ChunkInfo } from '../audio/useMic'
 import { usePicked } from '../audio/usePicked'
 import { useScaleExample } from '../audio/useScaleExample'
@@ -66,7 +67,7 @@ export default function Listen() {
 
   const listenBusy = useRef(false)
   const strumBusy = useRef(false)
-  const queuedStrum = useRef<Blob | null>(null)
+  const queuedStrum = useRef<Heard | null>(null)
 
   const report = useCallback((err: unknown) => setBackendError(describe(err)), [])
   const [settings, changeSetting] = useSettings(report)
@@ -110,12 +111,12 @@ export default function Listen() {
       }, [tonic, mode, scalePick, report])
 
   // listen chunks: dropped while one is in flight (the next is only 0.5 s away)
-  const sendListen = useCallback(async (wav: Blob) => {
+  const sendListen = useCallback(async (notes: Heard | null) => {
     if (listenBusy.current) return
     listenBusy.current = true
 
     try {
-      setHeard(await analyze(wav, historyRef.current, styleRef.current))
+      setHeard(await nameHeard(notes, historyRef.current, styleRef.current))
       setBackendError(null)
     } catch (err) {
       report(err)
@@ -126,19 +127,19 @@ export default function Listen() {
 
   // strum chunks: never dropped. If one
   // is queued and sent right after, so quick changes all make it in order
-  const sendStrum = useCallback(async (wav: Blob) => {
+  const sendStrum = useCallback(async (notes: Heard) => {
     if (strumBusy.current) {
-      queuedStrum.current = wav
+      queuedStrum.current = notes
       return
     }
     strumBusy.current = true
 
-    let next: Blob | null = wav
+    let next: Heard | null = notes
     while (next) {
       const strum = next
       try {
         await takeTurn(async () => {
-          const res = await analyze(strum, historyRef.current, styleRef.current)
+          const res = await nameHeard(strum, historyRef.current, styleRef.current)
           setHeard(res)
 
           // a strum that didn't resolve to a chord leaves the last one on screen
@@ -205,9 +206,9 @@ export default function Listen() {
     if (history.length) rework((chords) => chords)
   }
 
-  const onChunk = useCallback((wav: Blob, info: ChunkInfo) => {
-    if (info.kind === 'strum' && (info.strong || COMMIT_WEAK)) sendStrum(wav)
-    else sendListen(wav)
+  const onChunk = useCallback((notes: Heard | null, info: ChunkInfo) => {
+    if (notes && info.kind === 'strum' && (info.strong || COMMIT_WEAK)) sendStrum(notes)
+    else sendListen(notes)
   }, [sendListen, sendStrum])
 
   const example = useScaleExample(piano)
