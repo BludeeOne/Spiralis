@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { Cable } from '../components/home/Cable'
 import { Drum } from '../components/home/Drum'
 import { Haze } from '../components/home/Haze'
+import { Opening } from '../components/home/Opening'
 import { Score } from '../components/home/Score'
 import { StarField } from '../components/home/StarField'
 import { Waves } from '../components/home/Waves'
@@ -15,6 +16,8 @@ export function Home() {
 
     return (
         <div className="home">
+            <Opening />
+
             <header className="home-section home-hero">
                 <StarField />
                 <Haze />

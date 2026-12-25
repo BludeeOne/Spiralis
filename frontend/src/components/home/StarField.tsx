@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { openingSky } from './openingState'
 import { playWhileVisible } from './playWhileVisible'
 import { COLORS, createSky, DUST_LEVELS, type Dust, type Star } from './sky'
 
@@ -55,7 +56,7 @@ export function StarField() {
         }
 
         return playWhileVisible(canvas, {
-            frameGap: () => 32,
+            frameGap: () => (openingSky.open < 1 ? 16 : 32),
             resize: () => {
                 const pixelRatio = Math.min(window.devicePixelRatio || 1, 2)
 
@@ -74,31 +75,35 @@ export function StarField() {
                 stars = sky.stars
             },
             draw: (seconds) => {
-                // Slowly turn the field around the spiral.
-                const turn = -seconds * TURN_SPEED
+                // Slowly turn the field around the spiral. While the page opens, it unwinds
+                // outward from the spiral and brightens as the haze clears.
+                const turn = -seconds * TURN_SPEED + (1 - openingSky.open) * 0.8
+                const spread = 0.5 + openingSky.open * 0.5
+                const shine = 0.35 + openingSky.cleared * 0.65
 
                 context.clearRect(0, 0, width, height)
 
                 context.save()
                 context.translate(centerX, centerY)
                 context.rotate(turn)
+                context.scale(spread, spread)
                 dustLayers.forEach(({ path, brightness, color }) => {
-                    context.globalAlpha = brightness
+                    context.globalAlpha = brightness * shine
                     context.fillStyle = color
                     context.fill(path)
                 })
                 context.restore()
 
                 stars.forEach((star) => {
-                    const x = centerX + Math.cos(star.angle + turn) * star.radius
-                    const y = centerY + Math.sin(star.angle + turn) * star.radius
+                    const x = centerX + Math.cos(star.angle + turn) * star.radius * spread
+                    const y = centerY + Math.sin(star.angle + turn) * star.radius * spread
 
                     if (x < -20 || x > width + 20 || y < -20 || y > height + 20) return
 
                     const twinkle = (Math.sin(seconds * star.speed + star.phase) + 1) / 2
                     const quiet = quietBehindWords(x, y)
 
-                    context.globalAlpha = star.brightness * (0.45 + twinkle * 0.55) * quiet
+                    context.globalAlpha = star.brightness * (0.45 + twinkle * 0.55) * quiet * shine
                     context.fillStyle = star.color
                     context.beginPath()
                     context.arc(x, y, star.size, 0, Math.PI * 2)

@@ -47,7 +47,8 @@ const createProgram = (gl: WebGLRenderingContext, fragmentShader: string) => {
 
 // Fills a canvas with a fragment shader, which can use everything in SHARED
 // and declares what else it needs: `uniform vec3 points[n]`, with x, y and strength for each
-// spot that reacts, or `uniform sampler2D field`, a small picture sent with setField.
+// spot that reacts, `uniform float`s, each sent with setNumber,
+// or `uniform sampler2D field`, a small picture sent with setField.
 // Returns null where WebGL is not available.
 export const createShader = (canvas: HTMLCanvasElement, fragmentShader: string) => {
     const gl = canvas.getContext('webgl', { antialias: false })
@@ -82,6 +83,7 @@ export const createShader = (canvas: HTMLCanvasElement, fragmentShader: string) 
             gl.uniform2f(sizeUniform, canvas.width, canvas.height)
             gl.uniform1f(scaleUniform, canvas.width / canvas.offsetWidth)
         },
+        setNumber: (name: string, value: number) => gl.uniform1f(gl.getUniformLocation(program, name), value),
         setField: (width: number, height: number, pixels: Uint8Array) => {
             if (!field) {
                 field = gl.createTexture()
