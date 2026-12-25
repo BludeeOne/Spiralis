@@ -99,6 +99,7 @@ export interface SavedSong {
 
 // the choices an account remembers
 export interface Settings {
+  chord_shapes: boolean // all of a chord's fingerings instead of the star chart
   left_handed: boolean
   simple_guitar: boolean
 }

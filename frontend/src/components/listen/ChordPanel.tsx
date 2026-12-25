@@ -17,6 +17,7 @@ interface Props {
   keyInfo: KeyInfo | null // the chord's color says what it is to the key
   selected: HistoryItem | null
   listening: boolean
+  stars: boolean // there are some to tap
   pending: boolean
   piano: boolean // keys instead of a guitar's neck
   capo: number
@@ -25,7 +26,7 @@ interface Props {
   onHear: (notes: WalkNote[]) => void
 }
 
-export function ChordPanel({ live, notes, keyInfo, selected, listening, pending, piano, capo, frets, leftHanded, onHear }: Props) {
+export function ChordPanel({ live, notes, keyInfo, selected, listening, stars, pending, piano, capo, frets, leftHanded, onHear }: Props) {
   const phone = usePhone() // typing is in the settings there, and the notes say what they are to the chord
   const chord = selected ?? live
   const tones = phone && chord ? chordTones(chord) : undefined
@@ -53,7 +54,7 @@ export function ChordPanel({ live, notes, keyInfo, selected, listening, pending,
         //show what was heard instead of falling back to "Listening…"
         <p className="chord-name notes-only" key={notes.join()}>{notes.join(' ')}</p>
       ) : (
-        <p className="empty">{listening ? 'Listening…' : `Start listening and strum, or ${phone ? 'tap a star' : 'type a chord'}`}</p>
+        <p className="empty">{listening ? 'Listening…' : `Start listening and strum, or ${!phone ? 'type a chord' : stars ? 'tap a star' : 'type a chord in the settings'}`}</p>
       )}
     </section>
   )

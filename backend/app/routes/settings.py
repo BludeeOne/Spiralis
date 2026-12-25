@@ -22,6 +22,7 @@ router = APIRouter(prefix="/api/settings", tags=["settings"])
 
 class Choices(BaseModel):
     # the defaults fill in for a setting that is newer than the last save
+    chord_shapes: bool = False
     left_handed: bool = False
     simple_guitar: bool = False
 
