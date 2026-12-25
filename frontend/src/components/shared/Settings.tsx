@@ -17,10 +17,11 @@ interface Props {
   settings: Choices
   onChange: (name: keyof Choices, on: boolean) => void
   onError: (err: unknown) => void
+  onTour?: () => void // on the page that has one
   children?: ReactNode // what else a page keeps in here
 }
 
-export function Settings({ settings, onChange, onError, children }: Props) {
+export function Settings({ settings, onChange, onError, onTour, children }: Props) {
   const { user, logout } = useAccount()
   const sheet = useRef<HTMLDialogElement>(null)
   const [timesClosed, setTimesClosed] = useState(0)
@@ -50,6 +51,7 @@ export function Settings({ settings, onChange, onError, children }: Props) {
               <input type="checkbox" role="switch" checked={settings[name]} onChange={(e) => onChange(name, e.target.checked)} />
             </label>
           ))}
+          {onTour && <button type="button" className="settings-account" onClick={() => { close(); onTour() }}>Show me around</button>}
           {/* on a computer your name in the header leads there */}
           {user && pathname !== '/songs' && <Link to="/songs" className="settings-account settings-songs">Your songs</Link>}
           {/* the key empties the form when the sheet closes */}

@@ -3,7 +3,7 @@
 **/
 
 import { useCallback, useRef, useState, useEffect } from 'react'
-import { useLocation } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 
 import { addTyped, getScale, nameHeard } from '../api'
 import type { Heard } from '../audio/chroma'
@@ -205,10 +205,17 @@ export default function Listen() {
 
   // for someone new: a browser that hasn't shown it, and no song on the page
   const [touring, setTouring] = useState(() => !tourSeen() && !history.length)
+  const practice = useRef(true) // the tour's one star goes away again, a song that was there stays
+  const navigate = useNavigate()
+  const startTour = () => {
+    practice.current = !history.length
+    if (phone) navigate({ hash: 'chart' }, { replace: true })
+    setTouring(true)
+  }
   const endTour = () => {
     rememberTour()
     setTouring(false)
-    if (historyRef.current.length === 1) clearSong() // only the star the tour asked for, not a song
+    if (practice.current && historyRef.current.length === 1) clearSong()
   }
 
   const removeChord = (i: number) => {
@@ -273,7 +280,7 @@ export default function Listen() {
           <div className="listen-tools">
             <ListenButton listening={mic.listening} paused={example.ringing} level={mic.level} bpm={mic.bpm}
               onToggle={mic.listening ? mic.stop : mic.start} />
-            <Settings settings={settings} onChange={changeSetting} onError={report}>{phone && songSoFar}</Settings>
+            <Settings settings={settings} onChange={changeSetting} onError={report} onTour={startTour}>{phone && songSoFar}</Settings>
           </div>
 
           {alert && <p className="alert" role="alert">{alert}</p>}
@@ -331,7 +338,7 @@ export default function Listen() {
       </section>
 
       <PhoneTabs current={tab} />
-      {touring && <Tour keyInfo={history.length ? committed?.key ?? null : null} tab={tab}
+      {touring && <Tour keyInfo={history.length ? committed?.key ?? null : null} piano={piano} tab={tab}
         settings={settings} onSetting={changeSetting} listening={mic.listening} onEnd={endTour} />}
     </main>
   )
