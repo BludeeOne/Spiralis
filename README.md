@@ -177,7 +177,8 @@ Guitar / microphone
 │        ├── scales.py             modes and scales         │
 │        ├── circle_of_fifths.py   keys and neighbors       │
 │        ├── progressions.py       key, numerals, next      │
-│        └── fingerings.py         fretboard positions      │
+│        ├── fingerings.py         fretboard positions      │
+│        └── keyboard.py           piano keys and hands     │
 │                                                           │
 │  routes/auth.py: accounts (signup, login, logout, me)     │
 │  routes/settings.py: the choices an account remembers     │

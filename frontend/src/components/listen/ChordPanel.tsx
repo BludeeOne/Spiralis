@@ -1,7 +1,11 @@
 /** ChordPanel.tsx — the chord currently sounding, or the one picked in the song, and how to finger it */
-import type { ChordInfo, HistoryItem, KeyInfo } from '../../types'
+import { slashBass } from '../../session/chordShape'
 import type { WalkNote } from '../../session/scaleWalk'
+import { lowestKey, useKeyShapes } from '../../session/useKeyShapes'
+import type { ChordInfo, HistoryItem, KeyInfo } from '../../types'
 import { Pending } from '../shared/Pending'
+import { ChordKeys } from './ChordKeys'
+import { ChordName } from './ChordName'
 import { ChordShapes } from './ChordShapes'
 import { chordMood } from './dialLayout'
 
@@ -12,13 +16,14 @@ interface Props {
   selected: HistoryItem | null
   listening: boolean
   pending: boolean
+  piano: boolean // keys instead of a guitar's neck
   capo: number
   frets: number
   leftHanded: boolean
   onHear: (notes: WalkNote[]) => void
 }
 
-export function ChordPanel({ live, notes, keyInfo, selected, listening, pending, capo, frets, leftHanded, onHear }: Props) {
+export function ChordPanel({ live, notes, keyInfo, selected, listening, pending, piano, capo, frets, leftHanded, onHear }: Props) {
   const chord = selected ?? live
   const title = selected ? 'From your song' : 'Playing now'
   const mood = chord && keyInfo && (chordMood(chord, keyInfo) ?? 'borrowed')
@@ -28,7 +33,9 @@ export function ChordPanel({ live, notes, keyInfo, selected, listening, pending,
       <h2>{title}</h2>
       {chord ? (
         <>
-          <ChordShapes key={`${chord.root}${chord.suffix} ${capo}`} name={chord.name} root={chord.root} suffix={chord.suffix} capo={capo} frets={frets} leftHanded={leftHanded} onHear={onHear} />
+          {piano
+            ? <PianoChord key={`${chord.root}${chord.suffix}`} chord={chord} />
+            : <ChordShapes key={`${chord.root}${chord.suffix} ${capo}`} name={chord.name} root={chord.root} suffix={chord.suffix} capo={capo} frets={frets} leftHanded={leftHanded} onHear={onHear} />}
           {!selected && notes.length > 0 && <div className="now-notes"><h3>Notes</h3><p>{notes.join(' ')}</p></div>}
         </>
       ) : pending && notes.length ? (
@@ -41,5 +48,15 @@ export function ChordPanel({ live, notes, keyInfo, selected, listening, pending,
         <p className="empty">{listening ? 'Listening…' : 'Start listening and strum, or type a chord'}</p>
       )}
     </section>
+  )
+}
+
+function PianoChord({ chord: { name, root, suffix } }: { chord: ChordInfo | HistoryItem }) {
+  const { shapes, at, setAt } = useKeyShapes(root, suffix)
+  return (
+    <>
+      <ChordName name={name} basses={shapes.map((shape) => slashBass(name, root, lowestKey(shape) % 12))} at={at} />
+      <ChordKeys shapes={shapes} at={at} onAt={setAt} root={root} name={name} />
+    </>
   )
 }

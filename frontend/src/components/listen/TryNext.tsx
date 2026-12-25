@@ -6,10 +6,12 @@ import { useState, type RefObject } from 'react'
 import { slashBass } from '../../session/chordShape'
 import { strumNotes, type WalkNote } from '../../session/scaleWalk'
 import { STYLES, type Style } from '../../session/styles'
+import { useKeyShapes } from '../../session/useKeyShapes'
 import { usePhone } from '../../session/usePhone'
 import { useShapes } from '../../session/useShapes'
 import type { ChordShape, KeyInfo, Suggestion } from '../../types'
 import { ChordDiagram } from './ChordDiagram'
+import { ChordKeys } from './ChordKeys'
 import { chordMood } from './dialLayout'
 
 const SHAPES_EACH = [0, 4, 3, 2] // by how many chords share the row
@@ -22,6 +24,7 @@ interface Neck {
 }
 
 interface Props extends Neck {
+  piano: boolean // keys instead of a guitar's neck
   suggestions: Suggestion[]
   keyInfo: KeyInfo | null
   style: Style | null // null is any style
@@ -31,7 +34,7 @@ interface Props extends Neck {
   onAdd: (name: string) => void
 }
 
-export function TryNext({ suggestions, keyInfo, style, styleButton, stylesOpen, onStyles, onAdd, ...neck }: Props) {
+export function TryNext({ suggestions, keyInfo, style, styleButton, stylesOpen, onStyles, onAdd, piano, ...neck }: Props) {
   const phone = usePhone()
 
   return (
@@ -43,11 +46,11 @@ export function TryNext({ suggestions, keyInfo, style, styleButton, stylesOpen, 
         </button>
       </div>
       {suggestions.length ? (
-        <ul className="try-chords">
+        <ul className={piano ? 'try-chords on-piano' : 'try-chords'}>
           {suggestions.map((chord) => (
             <li key={`${chord.name} ${neck.capo}`} className={`mood-${(keyInfo && chordMood(chord, keyInfo)) ?? 'borrowed'}`}>
               <button type="button" className="try-add" aria-label={`Add ${chord.name}`} onClick={() => onAdd(chord.name)}>{chord.name}</button>
-              {phone ? <TryTurn chord={chord} {...neck} /> : <TryShapes chord={chord} count={SHAPES_EACH[suggestions.length] ?? 2} {...neck} />}
+              {piano ? <TryKeys chord={chord} /> : phone ? <TryTurn chord={chord} {...neck} /> : <TryShapes chord={chord} count={SHAPES_EACH[suggestions.length] ?? 2} {...neck} />}
             </li>
           ))}
         </ul>
@@ -66,6 +69,11 @@ function TryShapes({ chord, count, capo, frets, leftHanded, onHear }: Neck & { c
       </button>
     )
   })
+}
+
+function TryKeys({ chord: { name, root, suffix } }: { chord: Suggestion }) {
+  const { shapes, at, setAt } = useKeyShapes(root, suffix)
+  return <ChordKeys shapes={shapes} at={at} onAt={setAt} root={root} name={name} />
 }
 
 /** On a phone: one fingering, with arrows to the others. */

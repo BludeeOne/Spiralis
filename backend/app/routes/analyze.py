@@ -343,6 +343,15 @@ def chord_fingerings(root: int, suffix: str = ""):
     return {"root": root % 12, "suffix": suffix, "shapes": theory_bridge.chord_shapes(root, suffix)}
 
 
+@router.get("/keyboards")
+def chord_keyboards(root: int, suffix: str = ""):
+    """return ways to play a chord on the piano"""
+    if suffix not in chords.CHORD_TYPES:
+        raise HTTPException(422, f"Invalid chord type: {suffix}")
+
+    return {"root": root % 12, "suffix": suffix, "shapes": theory_bridge.chord_keys(root, suffix)}
+
+
 @router.get("/progressions")
 def style_progressions(style: str, tonic: int, mode: str):
     """return the progressions of a style, as chords in a key"""
