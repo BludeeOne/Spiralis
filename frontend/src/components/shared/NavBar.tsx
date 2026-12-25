@@ -1,5 +1,6 @@
 
 import { Link, useLocation } from 'react-router-dom'
+import { AccountLink } from './AccountLink'
 
 export function NavBar() {
     // these pages have their own look, see home.css and listen.css
@@ -10,7 +11,7 @@ export function NavBar() {
             <Link to="/" className="nav-logo">Spiralis</Link>
 
             <div className="nav-links">
-                <Link to="/login" className="cta">Sign in</Link>
+                <AccountLink className="cta account-link" />
             </div>
         </nav>
     )

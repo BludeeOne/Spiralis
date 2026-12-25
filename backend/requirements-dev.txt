@@ -1,2 +1,8 @@
-# Test tools. The theory tests need only these, not requirements.txt.
+# Test tools, and what the account tests import. No audio stack, so not requirements.txt.
+# Keep the versions of bcrypt, fastapi, SQLAlchemy and starlette the same as there.
 pytest==9.2.0
+bcrypt==5.0.0
+fastapi==0.141.1
+SQLAlchemy==2.1.8
+starlette==1.7.0
+httpx2==2.18.2
