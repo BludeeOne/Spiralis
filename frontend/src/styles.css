@@ -32,17 +32,10 @@ button:disabled { opacity: .35; cursor: default; }
 :focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
 code { font-size: .9em; color: var(--text); }
 
-.app {
-  max-width: 1180px;
-  margin: 0 auto;
-  padding: 80px clamp(16px, 4vw, 40px) 48px;
-}
-
 .ghost { background: none; border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; font-size: .88rem; }
 
 .alert { background: rgb(224 128 110 / .12); border-left: 3px solid var(--coral); padding: 10px 14px; margin: 0 0 16px; border-radius: 4px; }
 
-.sub { margin: 0; color: var(--muted); }
 .empty { color: var(--muted); margin: 0; }
 .pending { margin: 0; color: var(--coral); font-size: .9rem; }
 
@@ -153,68 +146,4 @@ section[id] {scroll-margin-top: 90px;}
     font: 12.75px 'Homemade Apple', cursive;
     fill: #33240f;
     text-anchor: middle;
-}
-
-/********login stuff********/
-.auth-panel {
-  max-width: 380px;
-  margin: 40px auto;
-}
-
-.auth-panel h1 {
-  font: 500 2rem var(--display);
-  margin-bottom: 4px;
-}
-
-.auth-panel form {
-  display: flex;
-  flex-direction: column;
-  margin-top: 24px;
-}
-
-.auth-panel label {
-  margin: 12px 0 6px;
-  color: var(--muted);
-  font-size: .9rem;
-}
-
-.auth-panel input {
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  padding: 12px 14px;
-  color: var(--text);
-  font: inherit;
-}
-
-.auth-submit {
-  margin-top: 24px;
-  background: transparent;
-  cursor: pointer;
-  font: inherit;
-}
-
-.auth-toggle {
-  margin-top: 20px;
-  padding: 0;
-  background: none;
-  border: none;
-  color: var(--muted);
-  font-size: .9rem;
-}
-
-.auth-toggle:hover {
-  color: var(--text);
-}
-
-.auth-error {
-  color: var(--coral);
-  font-size: .9rem;
-  margin: 12px 0 0;
-  line-height: 1.5;
-}
-.auth-hint {
-  color: var(--muted);
-  font-size: .8rem;
-  margin: 5px 0 0;
 }

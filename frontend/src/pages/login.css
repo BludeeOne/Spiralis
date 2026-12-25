@@ -1,0 +1,33 @@
+/* login.css - the sign-in page: the welcome screen's haze and spiral, with the form on its dark side. Colors and type come from home.css */
+.sign-in { position: relative; isolation: isolate; box-sizing: border-box; min-height: 100svh; display: flex; align-items: center; padding: 84px 20px 130px max(64px, calc(50vw - 526px)); }
+.sign-in form { width: 420px; display: flex; flex-direction: column; gap: 14px; }
+.sign-in h1 { margin-bottom: 18px; font-size: 58px; line-height: 1; white-space: nowrap; }
+
+/* a black pill like the welcome screen's button, with its label inside: readable wherever the haze is */
+.sign-in label { padding: 11px 26px 9px; border-radius: 32px; background: var(--black); box-shadow: inset 0 0 0 1.5px #6d3a3f; color: #d9b6ae; font: 600 14px/1.3 var(--body); cursor: text; }
+.sign-in label:focus-within { box-shadow: inset 0 0 0 2.5px var(--marigold); }
+.sign-in input { display: block; box-sizing: border-box; width: 100%; padding: 0; border: 0; outline: 0; background: none; color: var(--cream); font: 500 19px/1.5 var(--body); }
+/* a password manager paints what it fills in: this keeps the pill black and the text cream */
+.sign-in input:autofill { -webkit-text-fill-color: var(--cream); box-shadow: inset 0 0 0 40px var(--black); }
+
+.sign-in .sign-in-error { padding: 12px 26px; border-radius: 24px; background: var(--black); box-shadow: inset 0 0 0 1.5px #ff7458; font-weight: 500; line-height: 1.4; }
+.sign-in-submit { height: 62px; margin-top: 6px; border: 0; border-radius: 31px; background: var(--marigold); color: var(--oxblood); font: 400 19px/1 var(--poster); transition: background-color .15s, transform .15s; }
+.sign-in-submit:hover { background: var(--cream); }
+.sign-in-submit:active { transform: scale(.98); }
+.sign-in-switch { align-self: center; padding: 0 20px; border: 0; border-radius: 22px; background: var(--black); color: var(--cream); font: 500 16px/44px var(--body); }
+.sign-in-switch span { font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+.sign-in-switch:hover span { color: var(--marigold); }
+.sign-in button:focus-visible { outline: 3px solid var(--cream); outline-offset: 3px; }
+
+/* the form under the spiral instead of beside it: the same width as in HazeSpiral.tsx */
+@media (max-width: 900px) {
+  .sign-in { align-items: flex-end; justify-content: center; padding: 36svh 20px max(20px, 4svh); }
+  .sign-in form { max-width: 100%; gap: 12px; }
+  .sign-in h1 { margin-bottom: 8px; font-size: min(40px, 10.4vw); text-align: center; }
+  .sign-in label { box-shadow: none; }
+  .sign-in-switch { background: none; color: var(--oxblood); }
+  .sign-in-switch:hover span { color: inherit; }
+}
+/* the welcome screen has no header, but this page needs a way back to it */
+@media (max-width: 700px) { .nav.nav-login { display: flex; } }
+@media (prefers-reduced-motion: reduce) { .sign-in-submit { transition: none; } .sign-in-submit:active { transform: none; } }
