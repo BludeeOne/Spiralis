@@ -37,6 +37,7 @@ rejects longer passwords rather than silently ignoring the extra bytes.
 
 import hashlib
 import math
+import os
 import secrets
 from datetime import datetime, timedelta, timezone
 
@@ -50,6 +51,13 @@ from app.database.models import AuthToken, Guesses, User
 
 COOKIE_NAME = "spiralis_session"
 SESSION_DAYS = 30
+
+# Send the session cookie only over https when this is set. It stays off by
+# default so local dev over plain http, and `npm run phone` (an https page that
+# proxies to the backend over http), keep working. Set SPIRALIS_SECURE_COOKIES=1
+# in production, where the site is served over https, so the login cookie is
+# never sent in the clear.
+SECURE_COOKIES = os.getenv("SPIRALIS_SECURE_COOKIES", "").strip().lower() in {"1", "true", "yes", "on"}
 MAX_PASSWORD_BYTES = 72
 MAX_GUESSES = 3
 GUESS_WAIT = timedelta(minutes=15)
