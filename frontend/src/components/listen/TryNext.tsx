@@ -10,9 +10,9 @@ import { useKeyShapes } from '../../session/useKeyShapes'
 import { usePhone } from '../../session/usePhone'
 import { useShapes } from '../../session/useShapes'
 import type { ChordShape, KeyInfo, Suggestion } from '../../types'
-import { ChordDiagram } from './ChordDiagram'
 import { ChordKeys } from './ChordKeys'
 import { chordMood } from './dialLayout'
+import { HearShape } from './HearShape'
 
 const SHAPES_EACH = [0, 4, 3, 2] // by how many chords share the row
 
@@ -60,15 +60,9 @@ export function TryNext({ suggestions, keyInfo, style, styleButton, stylesOpen, 
 }
 
 function TryShapes({ chord, count, capo, frets, leftHanded, onHear }: Neck & { chord: Suggestion; count: number }) {
-  return useShapes(chord.root, chord.suffix, capo, frets).slice(0, count).map((shape, i) => {
-    const bass = bassOf(chord, shape, capo)
-    return (
-      <button key={i} type="button" className="try-shape" title="Hear it" onClick={() => onHear(strumNotes(shape, capo))}>
-        <ChordDiagram shape={shape} root={chord.root} capo={capo} leftHanded={leftHanded} />
-        {bass && <span>{chord.name + bass}</span>}
-      </button>
-    )
-  })
+  return useShapes(chord.root, chord.suffix, capo, frets).slice(0, count).map((shape, i) => (
+    <HearShape key={i} shape={shape} root={chord.root} capo={capo} leftHanded={leftHanded} bass={bassOf(chord, shape, capo)} onHear={onHear} />
+  ))
 }
 
 function TryKeys({ chord: { name, root, suffix }, onHear }: Pick<Neck, 'onHear'> & { chord: Suggestion }) {
@@ -84,22 +78,17 @@ function TryTurn({ chord, capo, frets, leftHanded, onHear }: Neck & { chord: Sug
   const i = Math.min(at, shapes.length - 1) // a shorter neck can leave out the one on screen
   const shape = shapes[i]
   if (!shape) return null
-  const bass = bassOf(chord, shape, capo)
-
   return (
-    <>
-      <button type="button" className="try-shape" title="Hear it" onClick={() => onHear(strumNotes(shape, capo))}>
-        <ChordDiagram key={i} shape={shape} root={chord.root} capo={capo} leftHanded={leftHanded} />
-      </button>
-      <div className="try-turn">
-        <button type="button" onClick={() => setAt(i - 1)} disabled={i === 0} aria-label={`Previous ${chord.name} fingering`}>←</button>
-        <span aria-live="polite">{bass ? chord.name + bass : `${i + 1} of ${shapes.length}`}</span>
-        <button type="button" onClick={() => setAt(i + 1)} disabled={i === shapes.length - 1} aria-label={`Next ${chord.name} fingering`}>→</button>
-      </div>
-    </>
+    <div className="try-turn">
+      <HearShape key={i} shape={shape} root={chord.root} capo={capo} leftHanded={leftHanded} bass={bassOf(chord, shape, capo)} onHear={onHear} />
+      <button type="button" className="shape-arrow" onClick={() => setAt(i - 1)} disabled={i === 0} aria-label={`Previous ${chord.name} fingering`}>←</button>
+      <button type="button" className="shape-arrow next" onClick={() => setAt(i + 1)} disabled={i === shapes.length - 1} aria-label={`Next ${chord.name} fingering`}>→</button>
+    </div>
   )
 }
 
-/** With another note at the bottom it's no longer the plain chord: /E for a C with a low E. */
-const bassOf = (chord: Suggestion, shape: ChordShape, capo: number) =>
-  slashBass(chord.name, chord.root, strumNotes(shape, capo)[0].midi % 12)
+/** With another note at the bottom it's no longer the plain chord: C/E for a C with a low E. */
+function bassOf(chord: Suggestion, shape: ChordShape, capo: number): string | undefined {
+  const bass = slashBass(chord.name, chord.root, strumNotes(shape, capo)[0].midi % 12)
+  return bass ? chord.name + bass : undefined
+}

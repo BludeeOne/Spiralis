@@ -6,8 +6,8 @@ import type { ChordTone } from '../../session/chordTones'
 import { strumNotes, type WalkNote } from '../../session/scaleWalk'
 import { useShapes } from '../../session/useShapes'
 import type { PitchClass } from '../../types'
-import { ChordDiagram } from './ChordDiagram'
 import { ChordName } from './ChordName'
+import { HearShape } from './HearShape'
 
 interface Props {
   name: string
@@ -36,16 +36,12 @@ export function ChordShapes({ name, root, suffix, capo, frets, leftHanded, tones
       <ChordName name={name} basses={basses} at={i} />
       <div className="chord-shapes">
         {shape && (
-          <button type="button" className="chord-hear" onClick={() => onHear(strumNotes(shape, capo))}>
-            <ChordDiagram key={i} shape={shape} root={root} capo={capo} leftHanded={leftHanded} tones={tones} />
-            <svg className="chord-hear-icon" viewBox="0 0 12 12" role="img" aria-label="Hear it"><path d="M2,0l10,6 -10,6Z" /></svg>
-          </button>
+          <HearShape key={i} shape={shape} root={root} capo={capo} leftHanded={leftHanded} tones={tones} onHear={onHear} />
         )}
         {several && (
           <>
-            <button onClick={() => setAt(i - 1)} disabled={i === 0} aria-label="Previous fingering">←</button>
-            <button onClick={() => setAt(i + 1)} disabled={i === fitting.length - 1} aria-label="Next fingering">→</button>
-            <p aria-live="polite">{i + 1} of {fitting.length}</p>
+            <button type="button" className="shape-arrow" onClick={() => setAt(i - 1)} disabled={i === 0} aria-label="Previous fingering">←</button>
+            <button type="button" className="shape-arrow next" onClick={() => setAt(i + 1)} disabled={i === fitting.length - 1} aria-label="Next fingering">→</button>
           </>
         )}
       </div>

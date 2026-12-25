@@ -111,13 +111,15 @@ body:has(.listen) { background: #0b090c; }
 
 .chord-shapes { order: 2; margin-left: auto; display: grid; grid-template-columns: 32px 158px 32px; align-items: center; min-height: 166px; }
 /* all in one row whatever order they come in, so the diagram stays first for screen readers */
-.chord-shapes > :not(p) { grid-row: 1; }
-.chord-shapes > button:not(.chord-hear) { width: 32px; height: 32px; padding: 0; border: 0; background: none; color: var(--cream); font-size: 20px; }
-.chord-shapes > button:not(.chord-hear):hover:enabled { color: var(--gold); }
-.chord-shapes p { grid-column: 2; margin: 0; text-align: center; color: var(--muted); font-size: .88rem; }
-.chord-hear { grid-column: 2; position: relative; padding: 0; border: 0; background: none; }
-.chord-hear-icon { position: absolute; left: -12px; bottom: 2px; box-sizing: border-box; width: 28px; height: 28px; padding: 6px 5px 6px 7px; border: 2px solid var(--mood); border-radius: 50%; background: var(--black); fill: var(--mood); }
-.chord-hear:hover .chord-hear-icon { background: var(--mood); fill: var(--ink); }
+.chord-shapes > * { grid-row: 1; }
+.chord-shapes > .hear-shape { grid-column: 2; }
+.shape-arrow { width: 32px; height: 32px; padding: 0; border: 0; background: none; color: var(--cream); font-size: 20px; }
+.shape-arrow:hover:enabled { color: var(--gold); }
+/* a fingering, with its play button under it */
+.hear-shape { min-width: 0; padding: 0 0 4px; border: 0; border-radius: 10px; background: none; }
+.hear-shape-play { display: flex; justify-content: center; align-items: center; gap: 8px; margin-top: -3px; color: var(--mood); font: 600 17px/1 var(--display); }
+.hear-shape-play svg { flex: none; box-sizing: border-box; width: 28px; height: 28px; padding: 6px 5px 6px 7px; border: 2px solid; border-radius: 50%; fill: currentColor; }
+.hear-shape:hover svg:not(.chord-diagram) { border-color: var(--mood); background: var(--mood); fill: var(--ink); }
 .chord-diagram { display: block; width: 100%; color: var(--mood); animation: land .28s ease-out; }
 .chord-diagram text { font: 600 11px var(--body); fill: var(--muted); text-anchor: middle; dominant-baseline: central; }
 .chord-diagram .chord-diagram-capo { fill: var(--text); }
@@ -220,8 +222,7 @@ body:has(.listen) { background: #0b090c; }
 }
 .try-add:hover { transform: scale(1.08); }
 .try-add:focus-visible { outline: 3px solid var(--cream); outline-offset: 3px; }
-.try-shape { flex: 0 1 158px; min-width: 0; padding: 0 0 4px; border: 0; border-radius: 10px; background: none; }
-.try-shape:hover { background: rgb(255 255 255 / .07); }
+.try-chords .hear-shape { flex: 0 1 158px; }
 .try-chords.on-piano li { align-items: center; }
 .try-chords.on-piano .try-add { margin-block: 0; }
 .try-chords.on-piano .chord-turn { flex: 1; min-height: 128px; }
@@ -235,7 +236,6 @@ body:has(.listen) { background: #0b090c; }
   .on-piano:has(li:nth-child(3)) .chord-keys-hear { grid-area: 2 / 1 / 3 / 4; }
 }
 @media (max-width: 1000px) { .try-chords.on-piano { grid-auto-flow: row; } }
-.try-shape span { display: block; font: 600 17px/1 var(--display); color: var(--mood); }
 
 @media (max-width: 1280px) {
   .board { grid-template-columns: minmax(0, 1fr); grid-template-areas: "sky" "now" "suggest"; }
@@ -250,7 +250,7 @@ body:has(.listen) { background: #0b090c; }
   .now-notes h3 { display: none; }
   .now-notes p { font-size: 23px; }
   .chord-shapes { grid-area: 1 / 2 / 3 / 3; grid-template-columns: 44px 146px 44px; }
-  .chord-shapes > button:not(.chord-hear) { width: 44px; height: 44px; }
+  .shape-arrow { width: 44px; height: 44px; }
   .now-chord > .empty { grid-column: 1 / -1; }
   .now-chord .chord-turn { grid-area: 3 / 1 / 4 / 3; }
 }
@@ -262,10 +262,10 @@ body:has(.listen) { background: #0b090c; }
 }
 /* three chords share its row with one fingering each */
 @media (min-width: 701px) and (max-width: 1000px) {
-  .try-chords:has(li:nth-child(3)) .try-shape:nth-of-type(n+3) { display: none; }
+  .try-chords:has(li:nth-child(3)) .hear-shape:nth-of-type(n+3) { display: none; }
 }
 @media (max-width: 1000px) {
-  .try-shape:nth-of-type(n+4) { display: none; } /* two are left, after the chord's own button */
+  .hear-shape:nth-of-type(n+4) { display: none; } /* two are left, after the chord's own button */
 }
 @media (max-width: 700px) {
   .now-key { min-height: 0; padding: 4px 0 10px; }
