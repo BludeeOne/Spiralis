@@ -9,7 +9,7 @@ import { ChangePassword } from './ChangePassword'
 
 const LABELS: [keyof Choices, string][] = [
   ['simple_theory', 'Simplify theory'],
-  ['simple_guitar', 'Simplify guitar'],
+  ['simple_guitar', 'Simplify instrument'],
   ['left_handed', 'Left-handed'],
 ]
 

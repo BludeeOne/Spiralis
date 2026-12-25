@@ -49,12 +49,12 @@ export function backOf(midi: number): { from: number; to: number } {
   return { from: before === undefined ? x : before + BLACK_W, to: blackAt(midi + 1) ?? x + KEY_W }
 }
 
-/** The first white key to show so that all of these are on screen, moving no further than it has to. */
-export function startFor(start: number, midis: number[]): number {
+/** The first white key to show so that all of these are on screen, moving no further than it has to. `spare` is how many more to leave beside them. */
+export function startFor(start: number, midis: number[], spare = 0): number {
   if (!midis.length) return start
   const place = (midi: number) => whites.findLastIndex((key) => key.midi <= midi)
-  const lowest = place(Math.min(...midis))
-  const highest = place(Math.max(...midis)) + 2 // a black key hangs over the next white one
+  const lowest = place(Math.min(...midis)) - spare
+  const highest = place(Math.max(...midis)) + 2 + spare // a black key hangs over the next white one
   if (lowest < start) return clampStart(lowest)
   return clampStart(Math.max(start, highest - SHOWN))
 }

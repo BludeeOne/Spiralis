@@ -440,7 +440,7 @@ body:has(.listen) { background: #0b090c; }
 .neck-space .shout { position: absolute; inset: 0; pointer-events: none; transition: opacity .3s; }
 .shout.hidden { opacity: 0; }
 .shout text { font-family: 'Bangers', cursive; stroke: var(--ink); stroke-linejoin: round; paint-order: stroke; }
-@media (max-width: 800px) { .neck-space .shout { display: none; } }
+@media (max-width: 800px) { .shout { display: none; } }
 /* the box under the neck stops short of the word, and takes two rows if it has to */
 @media (min-width: 801px) { .guitar-box { max-width: calc(63vw - 12px - max(var(--gutter), 50vw - 671px)); } }
 .fretboard-wood { fill: var(--wood); stroke: var(--ink); stroke-width: 3.4; }
@@ -452,10 +452,33 @@ body:has(.listen) { background: #0b090c; }
 .fretboard-capo { font: 700 13px var(--button); }
 
 /* The piano's keys. One outside the scale is dark gray, with its letter still there to read. */
+/* The sea around it: bands that roll slowly down, with dots over them */
 .guitar-space.piano-space { background: #0b475d; }
-.piano { --left-hand: #58c4ff; --right-hand: #5cf0a5; display: flow-root; margin-top: calc(104 / 1342 * 100% - 14px); border-radius: 14px; background: var(--ink); }
-/* the light goes 104 of the picture's 1342 units above the piano, so there is room for it under the controls. Only the keys themselves can be clicked */
-.piano-keys { margin-top: calc(-104 / 1342 * 100%); pointer-events: none; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; } /* the small piano is its scrollbar */
+.piano-space::before { inset: -116px 0 0; background: url('/listen/sea.svg') 0 0 / 100% 116px; animation: sea-roll 26s linear infinite; }
+.piano-space::after { inset: 0; opacity: .75; background: radial-gradient(circle at center, #062f40 2.3px, transparent 2.8px) 0 0 / 13px 13px; }
+@keyframes sea-roll { to { transform: translateY(116px); } }
+.piano-space .caption-box { z-index: 1; }
+/* The grand piano runs from one side of the window to the other, and a little past them because it is tilted.
+   --u is one unit of the keys' picture. */
+.piano-stage { --past: 24px; --u: calc((100vw + 2 * var(--past)) / 1342); position: relative; width: 100vw; margin: 0 calc(50% - 50vw); padding: calc(74 * var(--u)) 0 calc(24 * var(--u)); }
+.piano-inside { position: absolute; left: 0; top: calc(74 * var(--u) - 100vw * 296 / 1470); width: 100%; overflow: visible; pointer-events: none; }
+.piano-stage .shout { position: absolute; left: 0; bottom: calc(100vw * -124 / 1470); width: 100%; overflow: visible; pointer-events: none; }
+.guitar-space.piano-space:not(.simple) { padding-bottom: max(64px, 6vw); }
+.piano-name { position: absolute; top: calc(12 * var(--u)); left: 50%; translate: -50%; font: 400 calc(36 * var(--u))/1.2 var(--brush); color: var(--gold); }
+/* the arrows stay on the window */
+.piano-stage .piano-move { padding-inline: calc(var(--past) + var(--gutter)); }
+.piano-shine, .piano-shade { stroke-width: 4; }
+.piano-white .piano-shine { stroke: #fff; opacity: .6; }
+.piano-white .piano-shade { stroke: #4a3a20; opacity: .2; }
+.piano-black .piano-shadow { fill: var(--ink); stroke: none; opacity: .3; }
+.piano { --left-hand: #58c4ff; --right-hand: #5cf0a5; display: flow-root; }
+.piano-stage .piano {
+  position: relative; margin: 0 calc(-1 * var(--past)); padding-top: calc(68 * var(--u)); transform: rotate(-2.6deg);
+  /* a line of light along the edge, and red felt behind the keys */
+  background: linear-gradient(#6a5b86 0 0) 0 calc(5 * var(--u)) / 100% calc(4 * var(--u)) no-repeat, linear-gradient(#d3202f 0 0) 0 calc(64 * var(--u)) / 100% calc(16 * var(--u)) no-repeat, var(--ink);
+}
+/* the light goes 172 of the picture's 1342 units above the frame of the keys. Only the keys themselves can be clicked */
+.piano-keys { position: relative; margin-top: calc(-172 / 1342 * 100%); pointer-events: none; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; } /* the small piano is its scrollbar */
 .piano-keys::-webkit-scrollbar { display: none; }
 .piano-keys svg { display: block; }
 .piano text { fill: var(--ink); font: 600 24px var(--display); text-anchor: middle; }
@@ -551,7 +574,12 @@ body:has(.listen) { background: #0b090c; }
 .simple .caption-box :focus-visible { outline-color: var(--gold); }
 .simple .caption-box h2, .simple .caption-box h3 { font: 700 22px/38px var(--body); letter-spacing: -.02em; }
 .simple .caption-box h2 { font-size: 36px; }
-.simple .neck-space { width: auto; margin: 0; }
+.simple .neck-space, .simple .piano-stage { width: auto; margin: 0; }
+.simple.piano-space::before { animation: none; }
+.simple .piano-stage { padding: calc(104 / 1342 * 100% - 14px) 0 0; }
+.simple .piano { margin: 0; padding: 0; border-radius: 14px; background: var(--ink); transform: none; }
+.simple .piano-stage .piano-move { padding-inline: 12px; }
+.simple .piano-keys { margin-top: calc(-104 / 1342 * 100%); }
 .simple .guitar-box { max-width: none; }
 .simple .fretboard {
   --ink: var(--black); --fret: #5a5166; --inlay: #2c2634; --string: #fff3dc;
