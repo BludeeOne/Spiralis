@@ -33,56 +33,70 @@ Each source file starts with a header explaining the science or logic behind it.
 
 ## Running Spiralis locally
 
-You'll need **two terminals**: one for the backend and one for the frontend. Both need to be running for the application to work.
+You'll need **two terminals**, both starting in the `Spiralis` folder: one for the backend and one for the frontend. Both need to stay open while you use the site.
 
-### Backend: FastAPI on `:8000`
+### First time only
 
-First, set up the Python environment:
+You need [Node.js](https://nodejs.org) 22.18 or newer and **Python 3.11** (newer versions can't install the backend's packages). `requirements.txt` is written for an Apple Silicon Mac on macOS 15 or newer. With [Homebrew](https://brew.sh), `brew install python@3.11` gets you the right Python.
+
+Backend:
 
 ```bash
-#downloading venv and requirments.txt only needs to happen once!
 cd backend
-python3 -m venv .venv 
-source .venv/bin/activate        # Windows: .venv\Scripts\activate
+python3.11 -m venv venv
+source venv/bin/activate
 pip install -r requirements.txt
-uvicorn app.main:app --reload
 ```
 
-After the initial setup, you can start the backend with:
-
-```bash
-cd backend
-source .venv/bin/activate
-uvicorn app.main:app --reload
-```
-
-To run the theory and account tests (from `backend/`, with the venv active):
-
-```bash
-pip install -r requirements-dev.txt   # once
-pytest
-```
-
-The SQLite database (`backend/app/spiralis.db`) is created automatically on the first run and is git-ignored. To use a different database, set `SPIRALIS_DB_URL`.
-
-### Frontend: Vite on `:5173`
-
-Open a second terminal:
+Frontend:
 
 ```bash
 cd frontend
 npm install
-npm run dev
 ```
 
-After initial setup, you can just run 
+### Every time
+
+**Terminal 1, the backend:**
+
 ```bash
+cd backend
+source venv/bin/activate
+uvicorn app.main:app --reload
+```
+
+**Terminal 2, the frontend:**
+
+```bash
+cd frontend
 npm run dev
 ```
 
-Open **http://localhost:5173** in your browser.
+Then open **http://localhost:5173** in your browser. Press Ctrl+C in a terminal to stop that half.
 
-Vite forwards `/api` requests to the backend, so make sure both terminals are running.
+### After a `git pull`
+
+New code can need new packages, so install them before starting. It only takes a moment when nothing changed.
+
+```bash
+cd backend
+source venv/bin/activate
+pip install -r requirements.txt
+cd ../frontend
+npm install
+```
+
+If the site was running while you pulled, stop both terminals and start them again.
+
+### If something goes wrong
+
+| What you see | What to do |
+|---|---|
+| `Cannot find package '...'` from `npm run dev` | Run `npm install` in `frontend/`, then try again. |
+| `ModuleNotFoundError` or `command not found: uvicorn` | Run `source venv/bin/activate` in `backend/`. If it still fails, run `pip install -r requirements.txt`. |
+| The page opens but listening, chords, or sign in fail | The backend isn't running. Check terminal 1. |
+
+The SQLite database (`backend/app/spiralis.db`) is created automatically on the first run and is git-ignored. To use a different database, set `SPIRALIS_DB_URL`.
 
 ### On your phone
 
@@ -97,12 +111,21 @@ Open the `https://` address it prints next to **Network** in the phone's browser
 
 This serves a finished build, so run it again after changing code. Anyone on the same Wi-Fi can open the address while it runs. Press Ctrl+C to stop it.
 
-Before opening a PR, run these from `frontend/`:
+### Before opening a PR
+
+From `frontend/`:
 
 ```bash
 npm run lint       # ESLint
 npm run typecheck  # tsc --noEmit
-npm test           # unit tests, needs Node 22.18 or newer
+npm test           # unit tests
+```
+
+From `backend/`, with the venv active:
+
+```bash
+pip install -r requirements-dev.txt   # once
+pytest                                # theory and account tests
 ```
 
 ---
@@ -221,7 +244,7 @@ Run it with:
 
 ```bash
 cd backend
-source .venv/bin/activate
+source venv/bin/activate
 python -m tests.chord_report
 ```
 
