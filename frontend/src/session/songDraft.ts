@@ -2,7 +2,7 @@
  * songDraft.ts — the song on the Listen page, kept in this tab. It is still
  * there after a refresh, a look at another page or the trip to sign in
  */
-import type { HistoryItem } from '../types'
+import type { HistoryItem, SavedSong } from '../types'
 import type { GuitarName } from './guitars'
 import type { Style } from './styles'
 
@@ -25,6 +25,15 @@ const STORAGE_KEY = 'song-draft'
 /** Two songs with the same fingerprint have nothing to save between them. */
 export const fingerprint = ({ title, chords, style, guitar, capo }: SongContent) =>
   JSON.stringify([title.trim(), chords.map(({ name }) => name), style, guitar, capo])
+
+/** Whether this account already has the song as it is now. */
+export const isSavedBy = (draft: SongDraft, userId: number) => draft.owner === userId && draft.saved === fingerprint(draft)
+
+/** A saved song, ready for the Listen page. */
+export function draftOf({ id, title, chords, style, guitar, capo }: SavedSong, userId: number): SongDraft {
+  const content = { title, chords, style, guitar, capo }
+  return { ...content, id, owner: userId, saved: fingerprint(content) }
+}
 
 /** What was kept, or null if it isn't a song. */
 export function parseDraft(text: string | null): SongDraft | null {

@@ -187,9 +187,6 @@ section[id] {scroll-margin-top: 90px;}
   font: inherit;
 }
 
-.auth-panel > .auth-submit { width: 100%; }
-.auth-panel h1 { overflow-wrap: anywhere; }
-
 .auth-submit {
   margin-top: 24px;
   background: transparent;

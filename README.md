@@ -18,7 +18,8 @@ Each source file starts with a header explaining the science or logic behind it.
 |---|---|
 | **Home** (`/`) | An animated Circle of Fifths, with major keys in gold, relative minors in blue, and diminished chords in red. The whole visual spins in over a star field. |
 | **Listen** (`/listen`) | The main workspace. Play guitar into your mic and see detected chords, keys, Roman-numeral progressions, next-chord suggestions, BPM, a tuner, fitting scales, and a fretboard showing the current key. |
-| **Sign in** (`/login`) | Create an account, sign in or sign out. The header shows who is signed in. Passwords are bcrypt-hashed, and sessions are handled through an httpOnly cookie. |
+| **Your songs** (`/songs`) | The songs saved to your account: open one on the Listen page, rename it or delete it. Your name in the header leads here. |
+| **Sign in** (`/login`) | Create an account or sign in. Signing out is in the Listen page's settings. The header shows who is signed in. Passwords are bcrypt-hashed, and sessions are handled through an httpOnly cookie. |
 
 ![The Listen board mid-session](docs/screenshots/listen.jpg)
 
@@ -179,7 +180,7 @@ Guitar / microphone
 │                                                           │
 │  routes/auth.py: accounts (signup, login, logout, me)     │
 │  routes/settings.py: the choices an account remembers     │
-│  routes/songs.py: saves an account's songs                │
+│  routes/songs.py: an account's saved songs                 │
 │  security.py: bcrypt hashing + hashed session tokens      │
 │  database/: SQLAlchemy models (users, sessions, songs,    │
 │    settings)                                              │
@@ -204,7 +205,8 @@ Guitar / microphone
 | `GET` | `/api/auth/me` | Check the current session |
 | `POST` | `/api/auth/password` | Change password (signs out every other session) |
 | `GET` · `PUT` | `/api/settings` | The signed-in user's saved settings: left-handed and the simplified looks |
-| `POST` · `PUT` | `/api/songs` · `/api/songs/{id}` | Save a new song, or save over one of yours |
+| `GET` · `POST` | `/api/songs` | List your saved songs, or save a new one |
+| `PUT` · `DELETE` | `/api/songs/{id}` | Save over one of your songs, or delete it |
 | `GET` | `/health` | Backend health check |
 
 ---
@@ -225,11 +227,12 @@ backend/
     audio/               recorded test chords (A, C, D, E, G)
     chord_report.py      grades detection against the recordings
 frontend/src/
-  pages/                 Home.tsx, Listen.tsx, login.tsx
+  pages/                 Home.tsx, Listen.tsx, Songs.tsx, login.tsx
   components/
     home/                CircleOfFifths, StarField
     listen/              one file per Listen panel, plus Fretboard, Tuner, Timeline
-    shared/              Panel, NavBar (used by more than one page)
+    songs/               a row of the Your songs page
+    shared/              NavBar, Settings (used by more than one page)
   audio/                 useMic.ts, wav.ts, pitch.ts
   session/               useSession.ts (current chord, key, history), scalePick.ts (fretboard scales),
                          intervals.ts (fretboard highlights)

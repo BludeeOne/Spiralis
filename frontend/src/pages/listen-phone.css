@@ -31,6 +31,7 @@
   .settings { position: static; }
   .settings-button { color: var(--muted); }
   .settings-sheet { inset: 0; width: 100%; max-width: none; margin: auto 0 0; border-width: 2px 0 0; border-radius: 20px 20px 0 0; }
+  .settings-sheet .settings-songs { display: flex; }
   .settings-sheet::backdrop { background: rgb(0 0 0 / .55); }
 
   /* the fretboard: two short rows of controls, then the neck, from its tuning letters on */

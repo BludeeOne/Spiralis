@@ -1,0 +1,99 @@
+/** Songs.tsx — your saved songs. Opening one makes it the Listen page's song */
+import { useCallback, useEffect, useState } from 'react'
+import { Link, Navigate, useNavigate } from 'react-router-dom'
+
+import { deleteSong, getSongs, saveSong } from '../api'
+import { Settings } from '../components/shared/Settings'
+import { SongRow } from '../components/songs/SongRow'
+import { useAccount } from '../session/account'
+import { draftOf, isSavedBy, readDraft, writeDraft } from '../session/songDraft'
+import { useSettings } from '../session/useSettings'
+import type { SavedSong } from '../types'
+import './listen.css'
+import './listen-phone.css'
+import './songs.css'
+
+export default function Songs() {
+  const { user } = useAccount()
+  const navigate = useNavigate()
+  const [songs, setSongs] = useState<SavedSong[] | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const report = useCallback((err: unknown) => {
+    setError(err instanceof TypeError || !(err instanceof Error) ? 'Can’t reach the backend. Check that it is running, then try again.' : err.message)
+  }, [])
+  const [settings, changeSetting] = useSettings(report)
+  const [draft, setDraft] = useState(readDraft)
+
+  const userId = user?.id
+  useEffect(() => {
+    if (userId === undefined) return
+    let stale = false
+    getSongs().then((found) => { if (!stale) setSongs(found) }, (err) => { if (!stale) report(err) })
+    return () => { stale = true }
+  }, [userId, report])
+
+  if (user === undefined) return null
+  if (!user) return <Navigate to="/login" state={{ from: '/songs' }} replace />
+
+  const keepDraft = (next: NonNullable<typeof draft>) => {
+    writeDraft(next)
+    setDraft(next)
+  }
+  const isOpen = (song: SavedSong) => draft?.id === song.id && draft.owner === user.id
+  const unsaved = draft?.chords.length && !isSavedBy(draft, user.id) ? draft.title.trim() || 'Your song' : null
+
+  const open = (song: SavedSong) => {
+    writeDraft(draftOf(song, user.id))
+    navigate('/listen')
+  }
+
+  const rename = async (song: SavedSong, title: string) => {
+    try {
+      const renamed = await saveSong(song.id, { ...song, title })
+      setSongs((now) => now && now.map((other) => other.id === song.id ? renamed : other))
+      // the Listen page has it open: it gets the name too, and keeps any change of its own
+      if (draft && isOpen(song)) keepDraft(isSavedBy(draft, user.id) ? draftOf(renamed, user.id) : { ...draft, title })
+      setError(null)
+    } catch (err) {
+      report(err)
+    }
+  }
+
+  const remove = async (song: SavedSong) => {
+    try {
+      await deleteSong(song.id)
+      setSongs((now) => now && now.filter((other) => other.id !== song.id))
+      // still on the Listen page, but no longer saved
+      if (draft && isOpen(song)) keepDraft({ ...draft, id: null, owner: null, saved: null })
+      setError(null)
+    } catch (err) {
+      report(err)
+    }
+  }
+
+  return (
+    <main className="listen songs-page">
+      <section className={settings.simple_theory ? 'theory-space simple' : 'theory-space'}>
+        <div className="listen-inner">
+          <div className="listen-tools"><Settings settings={settings} onChange={changeSetting} onError={report} /></div>
+          <header className="songs-header">
+            <h1>Your songs</h1>
+            <Link to="/listen">Back to Listen</Link>
+          </header>
+
+          {error && <p className="alert" role="alert">{error}</p>}
+          {songs?.length === 0 && <p className="empty">Nothing saved yet. Add chords on the Listen page, then press Save.</p>}
+
+          {!!songs?.length && (
+            <ul className="songs-list">
+              {songs.map((song) => (
+                <SongRow key={song.id} song={song} unsaved={isOpen(song) ? null : unsaved} onKeep={() => navigate('/listen')}
+                  onOpen={() => isOpen(song) ? navigate('/listen') : open(song)} onRename={(title) => rename(song, title)} onDelete={() => remove(song)} />
+              ))}
+            </ul>
+          )}
+        </div>
+      </section>
+    </main>
+  )
+}

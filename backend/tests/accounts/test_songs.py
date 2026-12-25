@@ -12,6 +12,8 @@ PORCH = {"title": " Porch song ", "chords": [C, AM], "key_name": "C major", "sty
 def test_songs_need_an_account(browser):
     assert browser().post("/api/songs", json=PORCH).status_code == 401
     assert browser().put("/api/songs/1", json=PORCH).status_code == 401
+    assert browser().get("/api/songs").status_code == 401
+    assert browser().delete("/api/songs/1").status_code == 401
 
 
 def test_a_saved_song_keeps_everything(erin, db):
@@ -30,8 +32,28 @@ def test_a_song_without_a_name_is_untitled(erin):
 def test_saving_again_changes_the_same_song(erin, db):
     song_id = erin.post("/api/songs", json=PORCH).json()["id"]
     res = erin.put(f"/api/songs/{song_id}", json=PORCH | {"title": "Porch song 2", "chords": [AM]})
-    assert res.json() == {"id": song_id, "title": "Porch song 2"}
+    assert (res.json()["id"], res.json()["title"]) == (song_id, "Porch song 2")
     assert db.query(Song).one().chords == [AM]
+
+
+def test_the_last_changed_song_is_listed_first(erin):
+    first = erin.post("/api/songs", json=PORCH | {"title": "First"}).json()["id"]
+    erin.post("/api/songs", json=PORCH | {"title": "Second"})
+    assert [song["title"] for song in erin.get("/api/songs").json()] == ["Second", "First"]
+
+    erin.put(f"/api/songs/{first}", json=PORCH | {"title": "First again"})
+    song = erin.get("/api/songs").json()[0]
+    assert song | PORCH == song | {"title": " Porch song "}  # all of the song comes along
+    assert song["title"] == "First again"
+    assert song["updated_at"].endswith("Z")
+
+
+def test_a_deleted_song_is_gone(erin):
+    song_id = erin.post("/api/songs", json=PORCH).json()["id"]
+    erin.post("/api/songs", json=PORCH | {"title": "Stays"})
+    assert erin.delete(f"/api/songs/{song_id}").status_code == 204
+    assert [song["title"] for song in erin.get("/api/songs").json()] == ["Stays"]
+    assert erin.delete(f"/api/songs/{song_id}").status_code == 404
 
 
 def test_another_accounts_song_is_out_of_reach(erin, browser, db):
@@ -39,7 +61,9 @@ def test_another_accounts_song_is_out_of_reach(erin, browser, db):
 
     other = browser()
     other.post("/api/auth/signup", json={"username": "other", "email": "other@example.com", "password": "open-strings"})
+    assert other.get("/api/songs").json() == []
     assert other.put(f"/api/songs/{song_id}", json=PORCH | {"title": "Mine now"}).status_code == 404
+    assert other.delete(f"/api/songs/{song_id}").status_code == 404
     assert db.get(Song, song_id).title == "Porch song"
 
 
