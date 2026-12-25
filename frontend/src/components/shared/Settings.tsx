@@ -1,6 +1,5 @@
 /** Settings.tsx — the choices you make once: they wait in a sheet instead of taking room on the page */
 import { useRef, useState, type ReactNode } from 'react'
-import { Link, useLocation } from 'react-router-dom'
 
 import { useAccount } from '../../session/account'
 import type { Settings as Choices } from '../../types'
@@ -26,7 +25,6 @@ export function Settings({ settings, onChange, onError, onTour, children }: Prop
   const { user, logout } = useAccount()
   const sheet = useRef<HTMLDialogElement>(null)
   const [timesClosed, setTimesClosed] = useState(0)
-  const { pathname } = useLocation()
   const close = () => sheet.current?.close()
 
   return (
@@ -62,8 +60,6 @@ export function Settings({ settings, onChange, onError, onTour, children }: Prop
             </label>
           ))}
           {onTour && <button type="button" className="settings-account" onClick={() => { close(); onTour() }}>Show me around</button>}
-          {/* on a computer your name in the header leads there */}
-          {user && pathname !== '/songs' && <Link to="/songs" className="settings-account settings-songs">Your songs</Link>}
           {/* the key empties the form when the sheet closes */}
           {user && <ChangePassword key={timesClosed} username={user.username} />}
           {user

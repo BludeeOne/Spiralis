@@ -38,9 +38,9 @@
   .song-row-chords { grid-area: 2 / 1 / auto / -1; }
 }
 @media (max-width: 700px) {
-  .songs-page.listen { padding-bottom: 0; }
-  .songs-page .listen-inner { padding-top: 66px; }
-  .songs-header h1 { font-size: 46px; }
+  .songs-page .listen-inner { padding-top: 54px; }
+  .songs-header { margin: 0; }
+  .songs-header a { display: none; }
   .song-row h2, .song-row input { font-size: 25px; }
   .song-row-chords li { min-width: 54px; height: 46px; font-size: 22px; }
   .song-row .song-row-actions { gap: 0 16px; }
