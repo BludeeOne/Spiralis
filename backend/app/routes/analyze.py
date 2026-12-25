@@ -47,6 +47,12 @@ The important thing about this file is that it connects the audio detection
 side to the music theory side without doing all of that work itself.
 
 
+HEARD NOTES
+
+`/api/heard` takes the notes the browser found (frontend/src/audio/chroma.ts)
+instead of audio, so it skips step 1. The Listen page uses this one.
+
+
 TYPED CHORDS
 
 `/api/chords` takes chords as text instead of audio. They skip step 1 and go
@@ -64,13 +70,11 @@ This keeps one bad audio chunk from crashing the entire server
 import json
 import tempfile
 
-import numpy as np
 from fastapi import APIRouter, File, Form, HTTPException, UploadFile
 
 from app import theory_bridge
 from theory import chords, scales
-from app.audio.detection import active_pitch_classes, extract_features
-from app.schemas import TypedChords
+from app.schemas import HeardNotes, TypedChords
 from theory.styles import STYLES
 from theory.typed import read_chords
 
@@ -153,6 +157,10 @@ def _scale_names(scales):
 
 @router.post("/analyze")
 def analyze(audio: UploadFile = File(...), history: str = Form("[]"), style: str | None = Form(None)):
+    # here and not at the top, so everything else in this file works without the audio packages
+    import numpy as np
+    from app.audio.detection import active_pitch_classes, extract_features
+
     _check_style(style)
     hist = _parse_history(history)
 
@@ -189,6 +197,44 @@ def analyze(audio: UploadFile = File(...), history: str = Form("[]"), style: str
     basses = [frame["bass"] for frame in sounding if frame.get("bass") is not None]
     bass = max(set(basses), key=basses.count) if basses else None
 
+    return _name_heard(chroma, pcs, bass, hist, feats["bpm"] or None, style)
+
+
+@router.post("/heard")
+def heard(body: HeardNotes):
+    """name the chord from notes the browser already found in the sound"""
+    _check_style(body.style)
+
+    hist = [h.model_dump() for h in body.history][-MAX_HISTORY:]
+    return _name_heard(body.chroma, body.pcs, body.bass, hist, None, body.style)
+
+
+@router.post("/chords")
+def typed_chords(body: TypedChords):
+    """add typed chords to the history. Empty text just works the history out again"""
+    _check_style(body.style)
+
+    try:
+        typed = read_chords(body.text)
+    except ValueError as e:
+        raise HTTPException(422, str(e)) from e
+
+    hist = [h.model_dump() for h in body.history]
+    hist += [{k: c[k] for k in ("name", "pcs", "root", "suffix")} for c in typed]
+    hist = hist[-MAX_HISTORY:]
+
+    # the last chord counts as the one sounding, with its notes from the root up
+    chord = dict(hist[-1]) if hist else None
+    pcs = sorted(chord["pcs"], key=lambda p: (p - chord["root"]) % 12) if chord else []
+
+    return {
+        **_response(hist, chord, pcs, None, [], body.style),
+        "simplified": [{"typed": c["typed"], "name": c["name"]} for c in typed if c["simplified"]],
+    }
+
+
+def _name_heard(chroma, pcs, bass, hist, bpm, style):
+    """Name the chord, add it to the history if it is a new one, and answer"""
     pending = [
         name for name in BRIDGE
         if not hasattr(theory_bridge, name)
@@ -225,31 +271,7 @@ def analyze(audio: UploadFile = File(...), history: str = Form("[]"), style: str
                     },
                 ][-MAX_HISTORY:]
 
-    return _response(hist, chord, pcs, feats["bpm"] or None, pending, style)
-
-
-@router.post("/chords")
-def typed_chords(body: TypedChords):
-    """add typed chords to the history. Empty text just works the history out again"""
-    _check_style(body.style)
-
-    try:
-        typed = read_chords(body.text)
-    except ValueError as e:
-        raise HTTPException(422, str(e)) from e
-
-    hist = [h.model_dump() for h in body.history]
-    hist += [{k: c[k] for k in ("name", "pcs", "root", "suffix")} for c in typed]
-    hist = hist[-MAX_HISTORY:]
-
-    # the last chord counts as the one sounding, with its notes from the root up
-    chord = dict(hist[-1]) if hist else None
-    pcs = sorted(chord["pcs"], key=lambda p: (p - chord["root"]) % 12) if chord else []
-
-    return {
-        **_response(hist, chord, pcs, None, [], body.style),
-        "simplified": [{"typed": c["typed"], "name": c["name"]} for c in typed if c["simplified"]],
-    }
+    return _response(hist, chord, pcs, bpm, pending, style)
 
 
 def _response(hist, chord, pcs, bpm, pending, style):

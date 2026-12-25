@@ -10,6 +10,8 @@ Conventions
   - `pending` lists theory functions that raised NotImplementedError, so the UI
     can say "waiting on chords.identify" instead of showing blank boxes.
 """
+from typing import Annotated
+
 from pydantic import BaseModel, Field
 
 
@@ -60,6 +62,15 @@ class HistoryItem(BaseModel):
     pcs: list[int]
     root: int
     suffix: str
+
+
+class HeardNotes(BaseModel):
+    #what frontend/src/audio/chroma.ts found in a piece of sound. chroma is null when it was silent
+    chroma: list[Annotated[float, Field(ge=0, le=1)]] | None = Field(min_length=12, max_length=12)
+    pcs: list[Annotated[int, Field(ge=0, le=11)]] = Field(max_length=12)
+    bass: int | None = Field(default=None, ge=0, le=11)
+    history: list[HistoryItem] = Field(default_factory=list)   # the chords so far
+    style: str | None = None
 
 
 class TypedChords(BaseModel):

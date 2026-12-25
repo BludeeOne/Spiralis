@@ -1,7 +1,7 @@
 /**
- * api.ts — POSTs each WAV chunk to /api/analyze and returns the typed
- * AnalyzeResponse. The Vite dev server proxies /api to FastAPI on :8000.
+ * api.ts — every request to the backend. The Vite dev server proxies /api to FastAPI on :8000.
  */
+import type { Heard } from './audio/chroma'
 import type { SongContent } from './session/songDraft'
 import type { Style } from './session/styles'
 import type { AnalyzeResponse, ChordShape, HistoryItem, KeyShape, SavedSong, ScaleResponse, Settings, Suggestion, TypedResponse, User } from './types'
@@ -27,12 +27,13 @@ function getErrorMessage(detail: unknown): string {
 }
 
 
-export async function analyze(wav: Blob, history: HistoryItem[], style: Style | null): Promise<AnalyzeResponse> {
-  const body = new FormData()
-  body.append('audio', wav, 'chunk.wav')
-  body.append('history', JSON.stringify(history.slice(-32)))
-  if (style) body.append('style', style)
-  const res = await fetch('/api/analyze', { method: 'POST', body })
+/** Names the chord from the notes heard in a piece of sound, or null for silence. */
+export async function nameHeard(heard: Heard | null, history: HistoryItem[], style: Style | null): Promise<AnalyzeResponse> {
+  const res = await fetch('/api/heard', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ ...(heard ?? { chroma: null, pcs: [], bass: null }), history: history.slice(-32), style }),
+  })
   if (!res.ok) throw new Error(`The backend returned ${res.status}. Check the uvicorn terminal for the traceback.`)
   return res.json()
 }

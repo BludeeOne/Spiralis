@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { encodeWav } from './wav'
+import { hearNotes, type Heard } from './chroma'
 
 // copies raw mic frames back to the main thread
 const TAP = `class PcmTap extends AudioWorkletProcessor {
@@ -97,12 +97,12 @@ function tempoFrom(times: number[]): number | null {
   return Math.round(bpm)
 }
 
-// opens the mic, feeds the tuner, and sends two kinds of chunks:
+// opens the mic, feeds the tuner, and passes on the notes in two kinds of chunks:
 //   'listen' — sliding window every hopSec (the "thinking" feed)
 //   'strum'  — the ringing chord right after each detected attack
 // while paused it sends nothing, and forgets what it heard once it goes on
 export function useMic(
-  onChunk: (wav: Blob, info: ChunkInfo) => void,
+  onChunk: (heard: Heard | null, info: ChunkInfo) => void,
   paused = false,
   windowSec = 1.5,
   hopSec = 0.5
@@ -237,7 +237,7 @@ export function useMic(
         captureFrom = -1
         normalize(win)
         setLastStrum({ db, strong, at })
-        onChunkRef.current(encodeWav(win, sr), { kind: 'strum', db, strong })
+        onChunkRef.current(hearNotes(win, sr), { kind: 'strum', db, strong })
       }
 
       tap.port.onmessage = (e: MessageEvent<Float32Array>) => {
@@ -323,9 +323,9 @@ export function useMic(
 
         if (!open) return
 
-        // boosts quiet audio, encodes it, and sends it as a 'listen' chunk
+        // boosts quiet audio, finds its notes, and passes them on as a 'listen' chunk
         normalize(win)
-        onChunkRef.current(encodeWav(win, sr), { kind: 'listen' })
+        onChunkRef.current(hearNotes(win, sr), { kind: 'listen' })
       }
 
       setAnalyser(an)
