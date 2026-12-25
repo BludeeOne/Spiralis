@@ -9,13 +9,13 @@ import { addTyped, analyze, getScale } from '../api'
 import { useMic, type ChunkInfo } from '../audio/useMic'
 import { usePicked } from '../audio/usePicked'
 import { useScaleExample } from '../audio/useScaleExample'
-import { GUITARS } from '../session/guitars'
+import { GUITARS, type GuitarName } from '../session/guitars'
 import { scaleName } from '../session/scalePick'
 import { useDismiss } from '../session/useDismiss'
 import { useOnScreen } from '../session/useOnScreen'
 import type { Style } from '../session/styles'
 import { usePhone } from '../session/usePhone'
-import { useSession } from '../session/useSession'
+import { useSession, type ScaleView } from '../session/useSession'
 import { useSettings } from '../session/useSettings'
 import { useSong } from '../session/useSong'
 import type { HistoryItem, PitchClass, ScaleResponse } from '../types'
@@ -25,6 +25,7 @@ import { Dial } from '../components/listen/Dial'
 import { GuitarPicker } from '../components/listen/GuitarPicker'
 import { KeyPanel } from '../components/listen/KeyPanel'
 import { ListenButton } from '../components/listen/ListenButton'
+import { Piano } from '../components/listen/Piano'
 import { PhoneTabs } from '../components/listen/PhoneTabs'
 import { phoneTab } from '../components/listen/phoneTab'
 import { Song } from '../components/listen/Song'
@@ -47,12 +48,21 @@ const describe = (err: unknown) =>
 
 export default function Listen() {
   const {
-    draft, committed, heard, history, historyRef, selected, scalePick, showBorrowed, highlights, guitar, capo, style, styleRef,
-    setHeard, setSelected, setScalePick, setShowBorrowed, setHighlights, pickGuitar, setCapo, pickStyle, commit, reset,
+    draft, committed, heard, history, historyRef, selected, views, instrument, capo: keptCapo, style, styleRef,
+    setHeard, setSelected, changeView, pickInstrument, setCapo, pickStyle, commit, reset,
   } = useSession()
   const [backendError, setBackendError] = useState<string | null>(null)
   const [scale, setScale] = useState<ScaleResponse | null>(null)
   const [keyPcs, setKeyPcs] = useState<PitchClass[]>([])
+
+  // the phone has no piano: a song saved with one opens there on the acoustic
+  const phone = usePhone()
+  const piano = instrument === 'piano' && !phone
+  // until the chords have keyboards of their own, the piano shows them on the acoustic, without a capo
+  const guitar: GuitarName = instrument === 'piano' ? 'acoustic' : instrument
+  const capo = piano ? 0 : Math.min(keptCapo, GUITARS[guitar].maxCapo)
+  const { scalePick, showBorrowed, highlights } = views[piano ? 'piano' : 'guitar']
+  const change = (view: Partial<ScaleView>) => changeView(piano ? 'piano' : 'guitar', view)
 
   const listenBusy = useRef(false)
   const strumBusy = useRef(false)
@@ -178,7 +188,7 @@ export default function Listen() {
     reworked.current = true
   })
 
-  const song = useSong(draft, { chords: history, style, guitar, capo }, committed?.key?.name ?? null)
+  const song = useSong(draft, { chords: history, style, guitar: instrument, capo: keptCapo }, committed?.key?.name ?? null)
 
   const clearSong = () => {
     reset()
@@ -204,7 +214,6 @@ export default function Listen() {
   const mic = useMic(onChunk, example.ringing) // or it would hear the example as your playing
   const pending = new Set((committed ?? heard)?.pending ?? [])
 
-  const phone = usePhone()
   const tab = phoneTab(useLocation().hash)
   const picked = usePicked(phone && tab === 'fretboard' && !example.ringing ? mic.analyser : null, capo, GUITARS[guitar].frets)
   const guitarSpace = useRef<HTMLElement>(null)
@@ -220,7 +229,7 @@ export default function Listen() {
     setStylesOpen(false)
   }, stylePanel, styleButton)
 
-  const guitarPicker = <GuitarPicker guitar={guitar} onGuitar={pickGuitar} />
+  const guitarPicker = <GuitarPicker instrument={piano ? 'piano' : guitar} onInstrument={pickInstrument} />
 
   return (
     <main className="listen" data-tab={tab}>
@@ -243,7 +252,7 @@ export default function Listen() {
               <ChordPanel live={committed?.chord ?? null} notes={heard?.notes ?? []} keyInfo={committed?.key ?? null} listening={mic.listening}
                 selected={selected !== null ? history[selected] ?? null : null} pending={pending.has('identify_chord')}
                 capo={capo} frets={GUITARS[guitar].frets} leftHanded={leftHanded} onHear={example.strum} />
-              <Tuner analyser={example.ringing ? null : mic.analyser} leftHanded={leftHanded} />
+              {!piano && <Tuner analyser={example.ringing ? null : mic.analyser} leftHanded={leftHanded} />}
               <Song history={history} keyInfo={committed?.key ?? null} progression={committed?.progression ?? []} name={committed?.progression_name ?? null}
                 selected={selected} onSelect={setSelected} onAdd={addChords} onRemove={removeChord} onClear={clearSong}
                 title={song.title} onTitle={song.setTitle} saved={song.isSaved} onSave={() => { song.save().then(() => setBackendError(null), report) }} />
@@ -263,13 +272,17 @@ export default function Listen() {
         </div>
       )}
 
-      <section ref={guitarSpace} className={`guitar-space ${guitar}${simpleGuitar ? ' simple' : ''}${guitarSeen ? '' : ' still'}`} aria-label="Guitar">
+      <section ref={guitarSpace} className={`guitar-space ${piano ? 'piano-space' : guitar}${simpleGuitar ? ' simple' : ''}${guitarSeen ? '' : ' still'}`} aria-label={piano ? 'Piano' : 'Guitar'}>
         <img className="torn-edge" src="/listen/torn-edge.webp" alt="" />
         <div className="listen-inner">
-          {committed?.key ? (
-            <Fretboard data={scale} keyMode={committed.key.mode} keyPcs={keyPcs} pick={scalePick} onPick={setScalePick}
-              showBorrowed={showBorrowed} onShowBorrowed={setShowBorrowed}
-              highlights={highlights} onHighlights={setHighlights}
+          {piano ? (
+            <Piano scale={scale} keyInfo={committed?.key ?? null} keyPcs={keyPcs} pick={scalePick} onPick={(pick) => change({ scalePick: pick })}
+              showBorrowed={showBorrowed} onShowBorrowed={(show) => change({ showBorrowed: show })}
+              highlights={highlights} onHighlights={(names) => change({ highlights: names })} />
+          ) : committed?.key ? (
+            <Fretboard data={scale} keyMode={committed.key.mode} keyPcs={keyPcs} pick={scalePick} onPick={(pick) => change({ scalePick: pick })}
+              showBorrowed={showBorrowed} onShowBorrowed={(show) => change({ showBorrowed: show })}
+              highlights={highlights} onHighlights={(names) => change({ highlights: names })}
               guitar={guitar} capo={capo} onCapo={setCapo} leftHanded={leftHanded} simple={simpleGuitar} example={example} picked={picked}>
               {phone && guitarPicker}
             </Fretboard>

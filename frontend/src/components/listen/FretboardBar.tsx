@@ -1,24 +1,30 @@
-/** FretboardBar.tsx — the controls for what the fretboard shows and plays, and what its colors mean */
+/** FretboardBar.tsx — the controls for what the fretboard or the piano shows and plays, and what its colors mean */
 import type { ReactNode } from 'react'
 
-import type { Interval } from '../../session/intervals'
-import { scaleOptions, shownPick, type ScalePick } from '../../session/scalePick'
+import type { Highlight, Interval } from '../../session/intervals'
+import { shownPick, type ScalePick } from '../../session/scalePick'
 import { usePhone } from '../../session/usePhone'
 import { HighlightPicker } from './HighlightPicker'
 
 interface Props {
+  title: string
+  scales: [ScalePick, string][]
   keyMode: string
   pick: ScalePick
   onPick: (pick: ScalePick) => void
-  playing: boolean
-  canPlay: boolean // false when the scale could not be loaded
-  onHear: () => void
-  highlights: Interval[]
+  hear?: {
+    playing: boolean
+    canPlay: boolean // false when the scale could not be loaded
+    onHear: () => void
+  }
+  highlights: Highlight[]
   available: Interval[]
-  onHighlights: (highlights: Interval[]) => void
-  maxCapo: number
-  capo: number // 0 is no capo
-  onCapo: (capo: number) => void
+  onHighlights: (highlights: Highlight[]) => void
+  capo?: { // left out for the piano
+    fret: number // 0 is no capo
+    max: number
+    onCapo: (fret: number) => void
+  }
   hasBorrowed: boolean // the scale has notes that the key doesn't
   showBorrowed: boolean
   onShowBorrowed: (show: boolean) => void
@@ -26,13 +32,12 @@ interface Props {
 }
 
 export function FretboardBar({
-  keyMode, pick, onPick, playing, canPlay, onHear, highlights, available, onHighlights,
-  maxCapo, capo, onCapo, hasBorrowed, showBorrowed, onShowBorrowed, children,
+  title, scales, keyMode, pick, onPick, hear, highlights, available, onHighlights, capo, hasBorrowed, showBorrowed, onShowBorrowed, children,
 }: Props) {
   const phone = usePhone()
-  const legend = (
+  const legend = pick !== 'none' && (
     <ul className="fretboard-legend">
-      <li><i style={{ background: 'var(--gold)' }} /> Root</li>
+      {highlights.includes('Root') && <li><i style={{ background: 'var(--gold)' }} /> Root</li>}
       <li><i style={{ background: 'var(--text)' }} /> In the key</li>
       {hasBorrowed && (
         <li>
@@ -47,33 +52,37 @@ export function FretboardBar({
 
   return (
     <div className="caption-box fretboard-bar">
-      <h2>Fretboard</h2>
+      <h2>{title}</h2>
 
       <label>
         Scale
         <select className="ink-select scale-select" value={shownPick(pick, keyMode)} onChange={(e) => onPick(e.target.value as ScalePick)}>
-          {scaleOptions(keyMode).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+          {scales.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
         </select>
       </label>
 
-      <button type="button" className="hear-button" onClick={onHear} disabled={!canPlay}>
-        <svg viewBox="0 0 12 12" aria-hidden="true">
-          <path d={playing ? 'M1,1h10v10h-10Z' : 'M2,0l10,6 -10,6Z'} />
-        </svg>
-        {playing ? 'Stop' : 'Hear it'}
-      </button>
+      {hear && (
+        <button type="button" className="hear-button" onClick={hear.onHear} disabled={!hear.canPlay}>
+          <svg viewBox="0 0 12 12" aria-hidden="true">
+            <path d={hear.playing ? 'M1,1h10v10h-10Z' : 'M2,0l10,6 -10,6Z'} />
+          </svg>
+          {hear.playing ? 'Stop' : 'Hear it'}
+        </button>
+      )}
 
       <HighlightPicker highlights={highlights} available={available} onHighlights={onHighlights}>
         {phone && legend}
       </HighlightPicker>
 
-      <label>
-        Capo
-        <select className="ink-select" value={capo} onChange={(e) => onCapo(Number(e.target.value))}>
-          <option value={0}>{phone ? 'Capo' : 'None'}</option>
-          {Array.from({ length: maxCapo }, (_, i) => <option key={i + 1} value={i + 1}>{phone ? 'Capo' : 'Fret'} {i + 1}</option>)}
-        </select>
-      </label>
+      {capo && (
+        <label>
+          Capo
+          <select className="ink-select" value={capo.fret} onChange={(e) => capo.onCapo(Number(e.target.value))}>
+            <option value={0}>{phone ? 'Capo' : 'None'}</option>
+            {Array.from({ length: capo.max }, (_, i) => <option key={i + 1} value={i + 1}>{phone ? 'Capo' : 'Fret'} {i + 1}</option>)}
+          </select>
+        </label>
+      )}
 
       {!phone && legend}
       {children}

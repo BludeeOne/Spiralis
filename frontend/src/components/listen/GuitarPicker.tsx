@@ -1,17 +1,22 @@
-/** GuitarPicker.tsx — which guitar the page shows */
-import { GUITARS, type GuitarName } from '../../session/guitars'
+/** GuitarPicker.tsx — which instrument the page shows. The piano is left out on a phone */
+import { GUITARS, type GuitarName, type Instrument } from '../../session/guitars'
+import { usePhone } from '../../session/usePhone'
 
 interface Props {
-  guitar: GuitarName
-  onGuitar: (guitar: GuitarName) => void
+  instrument: Instrument
+  onInstrument: (instrument: Instrument) => void
 }
 
-export function GuitarPicker({ guitar, onGuitar }: Props) {
+export function GuitarPicker({ instrument, onInstrument }: Props) {
+  const phone = usePhone()
+  const guitars = Object.entries(GUITARS).map(([name, { label }]): [Instrument, string] => [name as GuitarName, label])
+  const choices: [Instrument, string][] = phone ? guitars : [...guitars, ['piano', 'Piano']]
+
   return (
     <div className="caption-box guitar-box" role="group" aria-labelledby="guitar-title">
-      <h3 id="guitar-title">Guitar</h3>
-      {Object.entries(GUITARS).map(([name, { label }]) => (
-        <button key={name} type="button" className="ink-button" aria-pressed={guitar === name} onClick={() => onGuitar(name as GuitarName)}>
+      <h3 id="guitar-title">{phone ? 'Guitar' : 'Instrument'}</h3>
+      {choices.map(([name, label]) => (
+        <button key={name} type="button" className="ink-button" aria-pressed={instrument === name} onClick={() => onInstrument(name)}>
           {label}
         </button>
       ))}

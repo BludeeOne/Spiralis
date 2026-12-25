@@ -3,14 +3,14 @@
  * there after a refresh, a look at another page or the trip to sign in
  */
 import type { HistoryItem, SavedSong } from '../types'
-import type { GuitarName } from './guitars'
+import type { Instrument } from './guitars'
 import type { Style } from './styles'
 
 export interface SongContent {
   title: string
   chords: HistoryItem[]
   style: Style | null
-  guitar: GuitarName
+  guitar: Instrument
   capo: number
 }
 

@@ -1,18 +1,29 @@
 /**
  * useSession.ts — the state of one playing session: the current chord and key,
- * what is being heard right now, the chord history, the selected chord and the
- * scale picked for the fretboard, with or without its borrowed notes, and the
- * intervals highlighted on it, the guitar and
- * its capo's fret, and the style Try next follows. It starts from the song kept in this tab
+ * what is being heard right now, the chord history, the selected chord, the
+ * instrument, the capo's fret, what the fretboard and the piano each show of a
+ * scale, and the style Try next follows. It starts from the song kept in this tab
  */
 import { useCallback, useRef, useState } from 'react'
 
 import type { AnalyzeResponse, HistoryItem } from '../types'
-import { GUITARS, type GuitarName } from './guitars'
-import type { Interval } from './intervals'
+import { GUITARS, type Instrument } from './guitars'
+import type { Highlight } from './intervals'
 import type { ScalePick } from './scalePick'
 import { readDraft } from './songDraft'
 import type { Style } from './styles'
+
+export interface ScaleView {
+  scalePick: ScalePick
+  showBorrowed: boolean
+  highlights: Highlight[]
+}
+
+// the piano starts open, with every key plain
+const VIEWS: Record<'guitar' | 'piano', ScaleView> = {
+  guitar: { scalePick: 'pentatonic', showBorrowed: true, highlights: ['Root'] },
+  piano: { scalePick: 'none', showBorrowed: true, highlights: [] },
+}
 
 export function useSession() {
   const [draft] = useState(readDraft)
@@ -20,10 +31,8 @@ export function useSession() {
   const [heard, setHeard] = useState<AnalyzeResponse | null>(null)
   const [history, setHistory] = useState<HistoryItem[]>(draft?.chords ?? [])
   const [selected, setSelected] = useState<number | null>(null)
-  const [scalePick, setScalePick] = useState<ScalePick>('pentatonic')
-  const [showBorrowed, setShowBorrowed] = useState(true)
-  const [highlights, setHighlights] = useState<Interval[]>([])
-  const [guitar, setGuitar] = useState<GuitarName>(draft?.guitar ?? 'acoustic')
+  const [views, setViews] = useState(VIEWS)
+  const [instrument, setInstrument] = useState<Instrument>(draft?.guitar ?? 'acoustic')
   const [capo, setCapo] = useState(draft?.capo ?? 0) // 0 is no capo
   const [style, setStyle] = useState<Style | null>(draft?.style ?? null) // null is any style
 
@@ -45,24 +54,26 @@ export function useSession() {
     historyRef.current = res.history // a queued strum must build on this one
   }, [])
 
-  const pickGuitar = (name: GuitarName) => {
-    setGuitar(name)
-    setCapo((fret) => Math.min(fret, GUITARS[name].maxCapo))
+  const changeView = (name: keyof typeof VIEWS, change: Partial<ScaleView>) =>
+    setViews((now) => ({ ...now, [name]: { ...now[name], ...change } }))
+
+  // the piano has no capo, but keeps its fret for the next guitar
+  const pickInstrument = (name: Instrument) => {
+    setInstrument(name)
+    if (name !== 'piano') setCapo((fret) => Math.min(fret, GUITARS[name].maxCapo))
   }
 
-  // the guitar, its capo and the style stay: clearing the song doesn't put them down
+  // the instrument, the capo and the style stay: clearing the song doesn't put them down
   const reset = () => {
     setHistory([])
     setCommitted(null)
     setHeard(null)
     setSelected(null)
-    setScalePick('pentatonic')
-    setShowBorrowed(true)
-    setHighlights([])
+    setViews(VIEWS)
   }
 
   return {
-    draft, committed, heard, history, historyRef, selected, scalePick, showBorrowed, highlights, guitar, capo, style, styleRef,
-    setHeard, setSelected, setScalePick, setShowBorrowed, setHighlights, pickGuitar, setCapo, pickStyle, commit, reset,
+    draft, committed, heard, history, historyRef, selected, views, instrument, capo, style, styleRef,
+    setHeard, setSelected, changeView, pickInstrument, setCapo, pickStyle, commit, reset,
   }
 }

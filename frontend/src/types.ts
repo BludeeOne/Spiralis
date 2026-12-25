@@ -2,7 +2,7 @@
  * types.ts — TypeScript mirror of backend/app/schemas.py.
  * Change a field there -> change it here, or the panels silently show blanks.
  */
-import type { GuitarName } from './session/guitars'
+import type { Instrument } from './session/guitars'
 import type { Style } from './session/styles'
 
 export type PitchClass = number
@@ -79,7 +79,7 @@ export interface SavedSong {
   chords: HistoryItem[]
   key_name: string | null
   style: Style | null
-  guitar: GuitarName
+  guitar: Instrument
   capo: number
   updated_at: string
 }

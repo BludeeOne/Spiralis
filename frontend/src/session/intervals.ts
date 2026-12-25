@@ -1,7 +1,10 @@
-/** intervals.ts — the intervals the fretboard can highlight, counted from the key's root */
+/** intervals.ts — the notes the fretboard and the piano can highlight: the key's root, and intervals counted from it */
 import type { PitchClass, ScaleResponse } from '../types'
 
 export type Interval = '3rd' | '5th' | '7th' | '9th'
+export type Highlight = 'Root' | Interval
+
+export const ROOT = { name: 'Root', color: 'var(--gold)' } as const
 
 // flat and natural are semitones above the root
 export const INTERVALS: { name: Interval; flat: number; natural: number; color: string }[] = [
@@ -27,4 +30,34 @@ export function intervalsIn({ root, pcs }: ScaleResponse): ScaleInterval[] {
     const label = (semitones === flat ? '♭' : '') + parseInt(name)
     return [{ name, color, pc: (root + semitones) % 12, label }]
   })
+}
+
+// what a piano key shows
+export interface KeyFace {
+  off: boolean // not in the scale, so it is gray
+  color: string | null // null keeps the key white or black
+  label: string | null // "3" or "♭3"
+}
+
+interface Look {
+  scale: ScaleResponse | null // null before there is a key
+  keyPcs: PitchClass[] // the key's own notes, the rest of the scale is borrowed
+  open: boolean // no scale is picked: every key counts, and highlights follow the key
+  showBorrowed: boolean
+  highlights: Highlight[]
+}
+
+const PLAIN: KeyFace = { off: false, color: null, label: null }
+
+export function keyFace(pc: PitchClass, { scale, keyPcs, open, showBorrowed, highlights }: Look): KeyFace {
+  if (!scale) return PLAIN
+
+  const inScale = scale.pcs.includes(pc)
+  const borrowed = inScale && !open && !keyPcs.includes(pc)
+  if (!open && (!inScale || (borrowed && !showBorrowed))) return { ...PLAIN, off: true }
+
+  if (pc === scale.root) return { ...PLAIN, color: highlights.includes(ROOT.name) ? ROOT.color : null }
+  const lit = intervalsIn(scale).find((i) => i.pc === pc && highlights.includes(i.name))
+  if (lit) return { off: false, color: lit.color, label: lit.label }
+  return borrowed ? { ...PLAIN, color: 'var(--coral)' } : PLAIN
 }

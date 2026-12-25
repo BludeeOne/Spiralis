@@ -48,7 +48,7 @@ export function SongRow({ song, unsaved, onOpen, onKeep, onRename, onDelete }: P
           // the button reaches over the whole row, see songs.css
           <h2><button type="button" className="song-open" onClick={() => unsaved === null ? onOpen() : setAsking('open')}>{song.title}</button></h2>
         )}
-        <p>{[song.key_name, song.capo ? `Capo ${song.capo}` : null, dayName(song.updated_at)].filter(Boolean).join(', ')}</p>
+        <p>{[song.key_name, song.capo && song.guitar !== 'piano' ? `Capo ${song.capo}` : null, dayName(song.updated_at)].filter(Boolean).join(', ')}</p>
       </div>
 
       <ol className="song-row-chords" aria-label="Chords">

@@ -1,6 +1,7 @@
-/** scalePick.ts — the scales the fretboard can show, and their names in /api/scale */
+/** scalePick.ts — the scales the fretboard and the piano can show, and their names in /api/scale */
 
 export type ScalePick =
+  | 'none' // the open piano, with every key in play
   | 'pentatonic' | 'full' | 'harmonic_minor'
   | 'ionian' | 'dorian' | 'phrygian' | 'lydian' | 'mixolydian' | 'aeolian' | 'locrian'
 
@@ -35,9 +36,9 @@ export function scaleOptions(keyMode: string): [ScalePick, string][] {
 export const shownPick = (pick: ScalePick, keyMode: string): ScalePick =>
   pick === homeMode(keyMode) || (pick === 'harmonic_minor' && keyMode !== 'minor') ? 'full' : pick
 
-/** the scale's name in /api/scale */
+/** the scale's name in /api/scale. With none picked it's the key's own, which highlights are counted in */
 export function scaleName(pick: ScalePick, keyMode: string): string {
   if (pick === 'pentatonic') return keyMode === 'minor' ? 'minor_pentatonic' : 'major_pentatonic'
   const shown = shownPick(pick, keyMode)
-  return shown === 'full' ? homeMode(keyMode) : shown
+  return shown === 'full' || shown === 'none' ? homeMode(keyMode) : shown
 }

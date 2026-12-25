@@ -1,14 +1,16 @@
-/** HighlightPicker.tsx — dropdown of checkboxes for the intervals lit up on the fretboard */
+/** HighlightPicker.tsx — dropdown of checkboxes for the root and the intervals lit up on the fretboard or the piano */
 import { useRef, useState, type ReactNode } from 'react'
 
-import { INTERVALS, type Interval } from '../../session/intervals'
+import { INTERVALS, ROOT, type Highlight, type Interval } from '../../session/intervals'
 import { useDismiss } from '../../session/useDismiss'
 import { usePhone } from '../../session/usePhone'
 
+const CHOICES = [ROOT, ...INTERVALS]
+
 interface Props {
-  highlights: Interval[]
+  highlights: Highlight[]
   available: Interval[] // the ones the shown scale has
-  onHighlights: (highlights: Interval[]) => void
+  onHighlights: (highlights: Highlight[]) => void
   children?: ReactNode // shown at the end of the menu
 }
 
@@ -19,11 +21,14 @@ export function HighlightPicker({ highlights, available, onHighlights, children 
 
   useDismiss(open, () => setOpen(false), picker)
 
-  // filtering INTERVALS keeps the ticks in 3rd, 5th, 7th, 9th order
-  const toggle = (name: Interval) =>
-    onHighlights(INTERVALS.map((i) => i.name).filter((n) => highlights.includes(n) !== (n === name)))
+  const has = (name: Highlight) => name === ROOT.name || available.includes(name)
 
-  const shown = highlights.filter((name) => available.includes(name))
+  // filtering CHOICES keeps the ticks in Root, 3rd, 5th, 7th, 9th order
+  const toggle = (name: Highlight) =>
+    onHighlights(CHOICES.map((i) => i.name).filter((n) => highlights.includes(n) !== (n === name)))
+
+  // on a phone, Root alone is how it always starts, so the button keeps its name
+  const shown = highlights.filter((name) => has(name) && !(phone && name === ROOT.name))
 
   return (
     <div className="highlight-picker" ref={picker}>
@@ -40,17 +45,17 @@ export function HighlightPicker({ highlights, available, onHighlights, children 
       </button>
       {open && (
         <div className="highlight-menu" role="group" aria-labelledby="highlight-label">
-          {INTERVALS.map(({ name, color }) => (
+          {CHOICES.map(({ name, color }) => (
             <label key={name}>
               <input
                 type="checkbox"
                 checked={highlights.includes(name)}
-                disabled={!available.includes(name)}
+                disabled={!has(name)}
                 onChange={() => toggle(name)}
                
               />
               <i style={{ background: color }} /> {name}
-              {!available.includes(name) && <small>not in this scale</small>}
+              {!has(name) && <small>not in this scale</small>}
             </label>
           ))}
           {children}

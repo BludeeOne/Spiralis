@@ -5,8 +5,8 @@ import { useEffect, useMemo, type ReactNode } from 'react'
 
 import type { ScaleExample } from '../../audio/useScaleExample'
 import { GUITARS, type GuitarName } from '../../session/guitars'
-import { intervalsIn, type Interval } from '../../session/intervals'
-import type { ScalePick } from '../../session/scalePick'
+import { intervalsIn, ROOT, type Highlight } from '../../session/intervals'
+import { scaleOptions, type ScalePick } from '../../session/scalePick'
 import { OPEN_STRINGS, scaleWalk, type WalkNote } from '../../session/scaleWalk'
 import { usePhone } from '../../session/usePhone'
 import type { PitchClass, ScaleResponse } from "../../types"
@@ -38,8 +38,8 @@ interface Props {
     onPick: (pick: ScalePick) => void
     showBorrowed: boolean
     onShowBorrowed: (show: boolean) => void
-    highlights: Interval[]
-    onHighlights: (highlights: Interval[]) => void
+    highlights: Highlight[]
+    onHighlights: (highlights: Highlight[]) => void
     guitar: GuitarName
     capo: number // 0 is no capo
     onCapo: (capo: number) => void
@@ -90,7 +90,7 @@ export function Fretboard({
     const litAt = (pc: PitchClass) => intervals.find((i) => i.pc === pc && highlights.includes(i.name))
 
     const dotColor = (pc: PitchClass) => {
-        if (pc === data?.root) return 'var(--gold)'
+        if (pc === data?.root && highlights.includes(ROOT.name)) return ROOT.color
         return isBorrowed(pc) ? 'var(--coral)' : '#fff6e2'
     }
 
@@ -125,10 +125,10 @@ export function Fretboard({
     return (
         <>
             <FretboardBar
-                keyMode={keyMode} pick={pick} onPick={onPick}
-                playing={example.playing} canPlay={data !== null} onHear={example.playing ? stop : () => example.play(walk)}
+                title="Fretboard" scales={scaleOptions(keyMode)} keyMode={keyMode} pick={pick} onPick={onPick}
+                hear={{ playing: example.playing, canPlay: data !== null, onHear: example.playing ? stop : () => example.play(walk) }}
                 highlights={highlights} available={intervals.map((i) => i.name)} onHighlights={onHighlights}
-                maxCapo={GUITARS[guitar].maxCapo} capo={capo} onCapo={onCapo}
+                capo={{ fret: capo, max: GUITARS[guitar].maxCapo, onCapo }}
                 hasBorrowed={data?.pcs.some(isBorrowed) ?? false} showBorrowed={showBorrowed} onShowBorrowed={onShowBorrowed}
             >
                 {children}
