@@ -14,6 +14,7 @@ import { GUITARS, type GuitarName } from '../session/guitars'
 import { scaleName } from '../session/scalePick'
 import { useDismiss } from '../session/useDismiss'
 import { useOnScreen } from '../session/useOnScreen'
+import { MAX_SONG_CHORDS } from '../session/songDraft'
 import type { Style } from '../session/styles'
 import { usePhone } from '../session/usePhone'
 import { useSession, type ScaleView } from '../session/useSession'
@@ -116,7 +117,8 @@ export default function Listen() {
     listenBusy.current = true
 
     try {
-      setHeard(await nameHeard(notes, historyRef.current, styleRef.current))
+      // only named, never added to the song, so the latest chords are enough
+      setHeard(await nameHeard(notes, historyRef.current.slice(-32), styleRef.current))
       setBackendError(null)
     } catch (err) {
       report(err)
@@ -222,6 +224,10 @@ export default function Listen() {
 
   const suggestions = committed?.suggestions ?? []
 
+  // stays up while the song is full: the next piece of sound clears backendError
+  const full = history.length >= MAX_SONG_CHORDS ? 'This song is full, so new chords aren’t added. Save it, then clear it to start a new one.' : null
+  const alert = mic.error ?? backendError ?? full
+
   const styleButton = useRef<HTMLButtonElement>(null)
   const stylePanel = useRef<HTMLDivElement>(null)
   const [stylesOpen, setStylesOpen] = useState(false)
@@ -250,7 +256,7 @@ export default function Listen() {
             <Settings settings={settings} onChange={changeSetting} onError={report}>{phone && songSoFar}</Settings>
           </div>
 
-          {(mic.error || backendError) && <p className="alert" role="alert">{mic.error ?? backendError}</p>}
+          {alert && <p className="alert" role="alert">{alert}</p>}
 
           <div className="board">
             <Constellation keyInfo={committed?.key ?? null} song={history} selected={selected} suggestions={suggestions} simple={simpleTheory} onAdd={addChord} />

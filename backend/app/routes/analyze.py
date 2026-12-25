@@ -42,7 +42,7 @@ from fastapi import APIRouter, HTTPException
 
 from app import theory_bridge
 from theory import chords, scales
-from app.schemas import HeardNotes, TypedChords
+from app.schemas import MAX_SONG_CHORDS, HeardNotes, TypedChords
 from theory.styles import STYLES
 from theory.typed import read_chords
 
@@ -66,7 +66,7 @@ SHARPS = [
     "F#", "G", "G#", "A", "A#", "B",
 ]
 
-MAX_HISTORY = 32
+KEY_CHORDS = 32   # the key follows the latest chords, so a song can change key
 
 
 def _call(name: str, pending: list[str], *args):
@@ -87,6 +87,12 @@ def _call(name: str, pending: list[str], *args):
 def _check_style(style: str | None) -> None:
     if style is not None and style not in STYLES:
         raise HTTPException(422, f"Invalid style: {style}")
+
+
+def _check_length(hist: list[dict]) -> None:
+    """a full song refuses more chords, rather than losing its first ones"""
+    if len(hist) > MAX_SONG_CHORDS:
+        raise HTTPException(422, f"This song is full: it holds {MAX_SONG_CHORDS} chords. Save it, then clear it to start a new one.")
 
 
 def _key_response(key):
@@ -111,7 +117,7 @@ def heard(body: HeardNotes):
     """name the chord from notes the browser already found in the sound"""
     _check_style(body.style)
 
-    hist = [h.model_dump() for h in body.history][-MAX_HISTORY:]
+    hist = [h.model_dump() for h in body.history]
 
     pending = [
         name for name in BRIDGE
@@ -147,7 +153,8 @@ def heard(body: HeardNotes):
                         "root": chord["root"],
                         "suffix": chord.get("suffix", ""),
                     },
-                ][-MAX_HISTORY:]
+                ]
+                _check_length(hist)
 
     return _response(hist, chord, body.pcs, pending, body.style)
 
@@ -164,7 +171,7 @@ def typed_chords(body: TypedChords):
 
     hist = [h.model_dump() for h in body.history]
     hist += [{k: c[k] for k in ("name", "pcs", "root", "suffix")} for c in typed]
-    hist = hist[-MAX_HISTORY:]
+    _check_length(hist)
 
     # the last chord counts as the one sounding, with its notes from the root up
     chord = dict(hist[-1]) if hist else None
@@ -182,7 +189,7 @@ def _response(hist, chord, pcs, pending, style):
         _call(
             "estimate_key",
             pending,
-            [h["pcs"] for h in hist],
+            [h["pcs"] for h in hist[-KEY_CHORDS:]],
         )
         if hist
         else None
