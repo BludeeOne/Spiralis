@@ -15,8 +15,8 @@ import { useDismiss } from '../session/useDismiss'
 import { useOnScreen } from '../session/useOnScreen'
 import type { Style } from '../session/styles'
 import { usePhone } from '../session/usePhone'
-import { useSaved } from '../session/useSaved'
 import { useSession } from '../session/useSession'
+import { useSettings } from '../session/useSettings'
 import type { HistoryItem, PitchClass, ScaleResponse } from '../types'
 
 import { ChordPanel } from '../components/listen/ChordPanel'
@@ -24,9 +24,9 @@ import { Dial } from '../components/listen/Dial'
 import { GuitarPicker } from '../components/listen/GuitarPicker'
 import { KeyPanel } from '../components/listen/KeyPanel'
 import { ListenButton } from '../components/listen/ListenButton'
-import { PhoneSettings } from '../components/listen/PhoneSettings'
 import { PhoneTabs } from '../components/listen/PhoneTabs'
 import { phoneTab } from '../components/listen/phoneTab'
+import { Settings } from '../components/listen/Settings'
 import { Song } from '../components/listen/Song'
 import { StylePanel } from '../components/listen/StylePanel'
 import { TryNext } from '../components/listen/TryNext'
@@ -46,8 +46,8 @@ const describe = (err: unknown) =>
 
 export default function Listen() {
   const {
-    committed, heard, history, historyRef, selected, scalePick, showBorrowed, highlights, guitar, capo, leftHanded, style, styleRef,
-    setHeard, setSelected, setScalePick, setShowBorrowed, setHighlights, pickGuitar, setCapo, setLeftHanded, pickStyle, commit, reset,
+    committed, heard, history, historyRef, selected, scalePick, showBorrowed, highlights, guitar, capo, style, styleRef,
+    setHeard, setSelected, setScalePick, setShowBorrowed, setHighlights, pickGuitar, setCapo, pickStyle, commit, reset,
   } = useSession()
   const [backendError, setBackendError] = useState<string | null>(null)
   const [scale, setScale] = useState<ScaleResponse | null>(null)
@@ -57,7 +57,9 @@ export default function Listen() {
   const strumBusy = useRef(false)
   const queuedStrum = useRef<Blob | null>(null)
 
-  const report = (err: unknown) => setBackendError(describe(err))
+  const report = useCallback((err: unknown) => setBackendError(describe(err)), [])
+  const [settings, changeSetting] = useSettings(report)
+  const { simple_theory: simpleTheory, simple_guitar: simpleGuitar, left_handed: leftHanded } = settings
 
   // Each new chord builds on the history before it, so strums and typed chords
   // take turns: the next one starts once the last has landed.
@@ -94,7 +96,7 @@ export default function Listen() {
           })
 
       return () => { stale = true }
-      }, [tonic, mode, scalePick])
+      }, [tonic, mode, scalePick, report])
 
   // listen chunks: dropped while one is in flight (the next is only 0.5 s away)
   const sendListen = useCallback(async (wav: Blob) => {
@@ -109,7 +111,7 @@ export default function Listen() {
     } finally {
       listenBusy.current = false
     }
-  }, [historyRef, setHeard, styleRef])
+  }, [historyRef, report, setHeard, styleRef])
 
   // strum chunks: never dropped. If one
   // is queued and sent right after, so quick changes all make it in order
@@ -141,7 +143,7 @@ export default function Listen() {
     }
 
     strumBusy.current = false
-  }, [commit, historyRef, setHeard, styleRef, takeTurn])
+  }, [commit, historyRef, report, setHeard, styleRef, takeTurn])
 
   // typed chords join the same history; the input shows its own errors
   const addChords = (text: string) => takeTurn(async () => {
@@ -192,8 +194,6 @@ export default function Listen() {
   const picked = usePicked(phone && tab === 'fretboard' && !example.ringing ? mic.analyser : null, capo, GUITARS[guitar].frets)
   const guitarSpace = useRef<HTMLElement>(null)
   const guitarSeen = useOnScreen(guitarSpace)
-  const [simpleTheory, setSimpleTheory] = useSaved('simple-theory')
-  const [simpleGuitar, setSimpleGuitar] = useSaved('simple-guitar')
 
   const suggestions = committed?.suggestions ?? []
 
@@ -205,24 +205,17 @@ export default function Listen() {
     setStylesOpen(false)
   }, stylePanel, styleButton)
 
-  const guitarPicker = (
-    <GuitarPicker guitar={guitar} onGuitar={pickGuitar} simple={simpleGuitar} onSimple={setSimpleGuitar}
-      leftHanded={leftHanded} onLeftHanded={setLeftHanded} />
-  )
+  const guitarPicker = <GuitarPicker guitar={guitar} onGuitar={pickGuitar} />
 
   return (
     <main className="listen" data-tab={tab}>
       <section className={simpleTheory ? 'theory-space simple' : 'theory-space'} aria-label="Theory">
         <div className="listen-inner">
-          <button type="button" className="simplify-button" onClick={() => setSimpleTheory(!simpleTheory)}>
-            {simpleTheory ? 'Full theory look' : 'Simplify theory'}
-          </button>
           {/* BPM comes from strong-strum spacing in the browser; the backend's is always empty for short chunks */}
           <div className="listen-tools">
             <ListenButton listening={mic.listening} paused={example.ringing} level={mic.level} bpm={mic.bpm}
               onToggle={mic.listening ? mic.stop : mic.start} />
-            <PhoneSettings simpleTheory={simpleTheory} onSimpleTheory={setSimpleTheory} simpleGuitar={simpleGuitar} onSimpleGuitar={setSimpleGuitar}
-              leftHanded={leftHanded} onLeftHanded={setLeftHanded} />
+            <Settings settings={settings} onChange={changeSetting} onError={report} />
           </div>
 
           {(mic.error || backendError) && <p className="alert" role="alert">{mic.error ?? backendError}</p>}

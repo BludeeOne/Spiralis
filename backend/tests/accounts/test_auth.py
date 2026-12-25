@@ -1,44 +1,11 @@
 from datetime import datetime, timedelta, timezone
 
 import pytest
-from fastapi import FastAPI
-from fastapi.testclient import TestClient
-from sqlalchemy import create_engine, select
-from sqlalchemy.orm import Session
-from sqlalchemy.pool import StaticPool
+from sqlalchemy import select
 
-from app.database.connection_to_db import Base, get_db
 from app.database.models import AuthToken, User
-from app.routes.auth import router
 from app.security import COOKIE_NAME
-
-ERIN = {"username": "Erin", "email": "Erin@example.com", "password": "open-strings"}
-
-
-@pytest.fixture
-def db():
-    # in memory, so a test never touches the real spiralis.db
-    engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
-    Base.metadata.create_all(engine)
-    with Session(engine) as session:
-        yield session
-    engine.dispose()
-
-
-@pytest.fixture
-def browser(db):
-    """Makes browsers, each with its own cookies. Not app.main, which needs the audio stack."""
-    app = FastAPI()
-    app.include_router(router)
-    app.dependency_overrides[get_db] = lambda: db
-    return lambda: TestClient(app)
-
-
-@pytest.fixture
-def erin(browser):
-    client = browser()
-    assert client.post("/api/auth/signup", json=ERIN).status_code == 201
-    return client
+from tests.accounts.conftest import ERIN
 
 
 def login(client, name="Erin", password=ERIN["password"]):

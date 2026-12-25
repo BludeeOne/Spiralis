@@ -1,0 +1,53 @@
+/** Settings.tsx — the choices you make once: they wait in a sheet instead of taking room on the page */
+import { useRef } from 'react'
+
+import { useAccount } from '../../session/account'
+import type { Settings as Choices } from '../../types'
+import { AccountLink } from '../shared/AccountLink'
+
+const LABELS: [keyof Choices, string][] = [
+  ['simple_theory', 'Simplify theory'],
+  ['simple_guitar', 'Simplify guitar'],
+  ['left_handed', 'Left-handed'],
+]
+
+interface Props {
+  settings: Choices
+  onChange: (name: keyof Choices, on: boolean) => void
+  onError: (err: unknown) => void
+}
+
+export function Settings({ settings, onChange, onError }: Props) {
+  const { user, logout } = useAccount()
+  const sheet = useRef<HTMLDialogElement>(null)
+  const close = () => sheet.current?.close()
+
+  return (
+    <div className="settings">
+      <button type="button" className="settings-button" aria-label="Settings" onClick={() => sheet.current?.showModal()}>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 7h9M18 7h3M3 17h3M12 17h9" /><circle cx="15" cy="7" r="3" /><circle cx="9" cy="17" r="3" />
+        </svg>
+      </button>
+
+      {/* a tap that lands on the dialog itself, not on what's in it, is a tap beside the sheet */}
+      <dialog ref={sheet} className="settings-sheet" aria-labelledby="settings-title" onClick={(e) => { if (e.target === e.currentTarget) close() }}>
+        <div>
+          <header>
+            <h2 id="settings-title">Settings</h2>
+            <button type="button" onClick={close}>Done</button>
+          </header>
+          {LABELS.map(([name, label]) => (
+            <label key={name}>
+              {label}
+              <input type="checkbox" role="switch" checked={settings[name]} onChange={(e) => onChange(name, e.target.checked)} />
+            </label>
+          ))}
+          {user
+            ? <button type="button" className="settings-account" onClick={() => { logout().catch(onError) }}>Sign out <span>{user.username}</span></button>
+            : <AccountLink className="settings-account" />}
+        </div>
+      </dialog>
+    </div>
+  )
+}

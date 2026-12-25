@@ -1,5 +1,5 @@
 /* listen-phone.css - on a phone the Listen page shows one part at a time: the star chart, the fretboard or the tuner */
-.phone-tabs, .phone-settings, .listen-waves { display: none; }
+.phone-tabs, .listen-waves { display: none; }
 
 @media (max-width: 700px) {
   .listen { --tabs: 62px; display: flex; flex-direction: column; box-sizing: border-box; min-height: 100svh; padding-bottom: var(--tabs); }
@@ -14,7 +14,7 @@
   /* one row on top: the logo, the settings and the microphone */
   .nav.nav-listen { padding-block: 5px; }
   .nav-listen .nav-logo { font-size: 31px; }
-  .nav-listen .nav-links, .theory-space .simplify-button, .guitar-box .ink-checks { display: none; }
+  .nav-listen .nav-links { display: none; }
   .theory-space .listen-inner { padding-top: 54px; }
   .listen-tools { position: absolute; z-index: 1; top: 5px; right: var(--gutter); display: flex; flex-direction: row-reverse; align-items: center; gap: 8px; }
   .listen-control { display: block; min-height: 0; margin: 0; padding: 0; }
@@ -28,23 +28,10 @@
   .listen-waves path { transform-origin: 0 12px; transition: transform .12s linear; animation: wave-swell .9s ease-in-out infinite alternate; }
   .listen-waves.paused path { animation-play-state: paused; }
 
-  .phone-settings { display: block; }
-  .settings-button { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: var(--muted); }
-  .settings-button svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
-  .settings-sheet { width: 100%; max-width: none; margin: auto 0 0; padding: 0; border: 0; border-top: 2px solid #8d7fe0; border-radius: 20px 20px 0 0; background: var(--panel); color: var(--cream); }
+  .settings { position: static; }
+  .settings-button { color: var(--muted); }
+  .settings-sheet { inset: 0; width: 100%; max-width: none; margin: auto 0 0; border-width: 2px 0 0; border-radius: 20px 20px 0 0; }
   .settings-sheet::backdrop { background: rgb(0 0 0 / .55); }
-  .settings-sheet > div { padding: 16px 22px 24px; }
-  .settings-sheet header { display: flex; align-items: center; justify-content: space-between; min-height: 48px; }
-  .settings-sheet h2 { margin: 0; font: 400 32px/1.2 var(--brush); }
-  .simple .settings-sheet h2 { font: 700 26px/1.2 var(--body); letter-spacing: -.02em; }
-  .settings-sheet header button { height: 44px; padding: 0; border: 0; background: none; color: var(--gold); font: 600 20px/1 var(--button); }
-  .settings-sheet :is(label, a) { display: flex; align-items: center; justify-content: space-between; height: 56px; border-top: 1px solid var(--line); color: var(--cream); font: 600 18px/1 var(--body); text-decoration: none; }
-  .settings-sheet a { color: var(--gold); }
-  .settings-sheet input { appearance: none; flex: none; width: 52px; height: 30px; margin: 0; border-radius: 15px; background: var(--line); }
-  .settings-sheet input::before { content: ''; display: block; width: 24px; height: 24px; margin: 3px; border-radius: 50%; background: var(--cream); transition: transform .15s; }
-  .settings-sheet input:checked { background: var(--gold); }
-  .settings-sheet input:checked::before { transform: translateX(22px); }
-  .settings-sheet :focus-visible { outline: 3px solid var(--cream); outline-offset: 3px; }
 
   /* the fretboard: two short rows of controls, then the neck, from its tuning letters on */
   .guitar-space { min-height: 0; padding: 38px 0 0; --torn: 46px; }

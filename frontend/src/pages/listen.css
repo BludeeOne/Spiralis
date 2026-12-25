@@ -31,7 +31,7 @@ body:has(.listen) { background: #0b090c; }
 .nav-listen a { pointer-events: auto; }
 .nav-listen .nav-logo { font: 400 38px/44px var(--brush); color: var(--cream); }
 .nav-listen .nav-links .cta { padding: 0; border: 0; border-radius: 0; font: 600 20px/44px var(--button); letter-spacing: .02em; color: var(--cream); text-decoration: underline; text-underline-offset: 4px; }
-.nav-listen .account-link { max-width: 62px; } /* the simplify button starts right beside it */
+.nav-listen .account-link { max-width: min(200px, 50vw - 200px); margin-right: 47px; } /* the settings button stands after it */
 .nav-listen .nav-logo:hover, .nav-listen .nav-links .cta:hover { color: var(--gold); }
 
 .listen-control { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 20px; min-height: 76px; margin-bottom: 12px; }
@@ -285,7 +285,6 @@ body:has(.listen) { background: #0b090c; }
 }
 @media (max-width: 380px) {
   .nav-listen .nav-logo { font-size: 31px; }
-  .theory-space .simplify-button { right: calc(var(--gutter) + 62px); padding: 0 10px; }
   .chord-shapes { grid-template-columns: 34px 134px 34px; }
 }
 
@@ -376,7 +375,6 @@ body:has(.listen) { background: #0b090c; }
 .scale-select { width: 190px; text-overflow: ellipsis; }
 .ink-check { display: flex; align-items: center; gap: 8px; min-height: 38px; font: 600 18px/1 var(--button); letter-spacing: .01em; cursor: pointer; }
 .caption-box .ink-check { margin-left: 6px; }
-.ink-checks { display: flex; flex-wrap: wrap; gap: 0 8px; }
 .caption-box input[type=checkbox] { flex: none; width: 18px; height: 18px; margin: 0; accent-color: var(--ink); cursor: inherit; }
 
 /* the Highlight menu opens over the neck */
@@ -434,16 +432,32 @@ body:has(.listen) { background: #0b090c; }
   .highlight-menu { left: 12px; }
 }
 
-/* Simplify theory, beside the sign in link: dark for the way to the simplified look, light for the way back */
-.simplify-button {
-  position: absolute; z-index: 2; top: 17px; right: calc(var(--gutter) + 74px); height: 42px; padding: 0 18px;
-  border: 3px solid var(--cream); border-radius: 10px; background: var(--ink); color: var(--cream);
-  font: 600 19px/1 var(--button); letter-spacing: .02em; white-space: nowrap;
+/* The settings, at the end of the header beside your name: a panel under their button, and on a phone a sheet from below.
+   Nothing dims behind the panel, so you see what a choice does. */
+.settings { position: absolute; z-index: 3; top: 16px; right: calc(var(--gutter) - 9px); }
+.settings-button { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: var(--cream); }
+.settings-button svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+.settings-button:hover { color: var(--gold); }
+.settings-sheet {
+  inset: 68px max(var(--gutter), calc(50vw - 735px + var(--gutter))) auto auto; box-sizing: border-box; width: 340px; margin: 0; padding: 0;
+  border: 2px solid #8d7fe0; border-radius: 18px; background: var(--panel); color: var(--cream);
 }
-.simplify-button:hover { border-color: var(--gold); color: var(--gold); }
-.simple .simplify-button { border-color: var(--cream); background: var(--cream); color: var(--ink); }
-.simple .simplify-button:hover { border-color: #fff; background: #fff; }
-/* no room for what the mic hears between the two buttons */
+.settings-sheet::backdrop { background: none; }
+.settings-sheet > div { padding: 16px 22px 24px; }
+.settings-sheet header { display: flex; align-items: center; justify-content: space-between; min-height: 48px; }
+.settings-sheet h2 { margin: 0; font: 400 32px/1.2 var(--brush); }
+.simple .settings-sheet h2 { font: 700 26px/1.2 var(--body); letter-spacing: -.02em; }
+.settings-sheet header button { height: 44px; padding: 0; border: 0; background: none; color: var(--gold); font: 600 20px/1 var(--button); }
+.settings-sheet :is(label, .settings-account) { display: flex; align-items: center; justify-content: space-between; height: 56px; border-top: 1px solid var(--line); color: var(--cream); font: 600 18px/1 var(--body); text-decoration: none; }
+.settings-sheet .settings-account { box-sizing: border-box; gap: 24px; width: 100%; padding: 0; border-width: 1px 0 0; background: none; color: var(--gold); }
+.settings-account span { overflow: hidden; padding: 4px 0; text-overflow: ellipsis; color: var(--muted); font-weight: 500; }
+.settings-sheet input { appearance: none; flex: none; width: 52px; height: 30px; margin: 0; border-radius: 15px; background: var(--line); }
+.settings-sheet input::before { content: ''; display: block; width: 24px; height: 24px; margin: 3px; border-radius: 50%; background: var(--cream); transition: transform .15s; }
+.settings-sheet input:checked { background: var(--gold); }
+.settings-sheet input:checked::before { transform: translateX(22px); }
+.settings-sheet :focus-visible { outline: 3px solid var(--cream); outline-offset: 3px; }
+
+/* no room for what the mic hears between its button and your name */
 @media (min-width: 901px) and (max-width: 1420px) {
   .listen-status { position: absolute; top: 66px; left: 50%; translate: -50%; white-space: nowrap; }
 }

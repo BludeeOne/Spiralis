@@ -69,6 +69,13 @@ export interface User {
   created_at: string
 }
 
+// the choices an account remembers
+export interface Settings {
+  left_handed: boolean
+  simple_theory: boolean
+  simple_guitar: boolean
+}
+
 export interface AnalyzeResponse {
   notes: string[] // spelled names of what's sounding now
   pcs: PitchClass[]
