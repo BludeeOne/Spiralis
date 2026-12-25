@@ -28,6 +28,7 @@ export interface BookChord {
   kind: string // "minor seventh"
   root: PitchClass
   suffix: string
+  pcs: PitchClass[]
   shapes: ChordShape[]
   mood: Mood | null // null when a note of it isn't in the key, or without a key
 }
@@ -59,12 +60,14 @@ export function chapters(entries: BookEntry[], capo: number, frets: number, key:
 
   const chord = (root: PitchClass, suffix: string, name: string): BookChord => {
     const shapes = found.get(`${(root - capo + 24) % 12} ${suffix}`)?.shapes ?? []
-    const inKey = found.get(`${root} ${suffix}`)?.pcs.every((pc) => triads.some((triad) => triad.root === pc))
+    const pcs = found.get(`${root} ${suffix}`)?.pcs ?? []
+    const inKey = pcs.every((pc) => triads.some((triad) => triad.root === pc))
     return {
       name,
       kind: KINDS.find(([known]) => known === suffix)![1],
       root,
       suffix,
+      pcs,
       shapes: shapes.filter((shape) => fitsNeck(shape, frets - capo)),
       // a chord with every note in the key feels like the key's triad on the same root
       mood: (inKey && triads.find((triad) => triad.root === root)?.mood) || null,
