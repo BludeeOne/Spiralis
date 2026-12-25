@@ -38,6 +38,7 @@ interface Props extends Neck {
 
 export function TryNext({ suggestions, keyInfo, style, styleButton, stylesOpen, onStyles, onAdd, piano, each, ...neck }: Props) {
   const phone = usePhone()
+  const { name: tuning } = useTuning()
 
   return (
     <section className="try-next" aria-label="Try next">
@@ -50,7 +51,7 @@ export function TryNext({ suggestions, keyInfo, style, styleButton, stylesOpen, 
       {suggestions.length ? (
         <ul className={piano ? 'try-chords on-piano' : 'try-chords'}>
           {suggestions.map((chord) => (
-            <li key={`${chord.name} ${neck.capo}`} className={`mood-${(keyInfo && chordMood(chord, keyInfo)) ?? 'borrowed'}`}>
+            <li key={`${chord.name} ${neck.capo} ${tuning}`} className={`mood-${(keyInfo && chordMood(chord, keyInfo)) ?? 'borrowed'}`}>
               <button type="button" className="try-add" aria-label={`Add ${chord.name}`} onClick={() => onAdd(chord.name)}>{chord.name}</button>
               {piano ? <TryKeys chord={chord} onHear={neck.onHear} /> : phone && !each ? <TryTurn chord={chord} {...neck} /> : <TryShapes chord={chord} count={each ?? SHAPES_EACH[suggestions.length] ?? 2} {...neck} />}
             </li>

@@ -6,6 +6,7 @@ import type { HistoryItem, SavedSong } from '../types'
 import type { Instrument } from './guitars'
 import type { PickedKey } from './keyPick'
 import type { Style } from './styles'
+import type { TuningName } from './tunings'
 
 export interface SongContent {
   title: string
@@ -13,6 +14,7 @@ export interface SongContent {
   style: Style | null
   guitar: Instrument
   capo: number
+  tuning: TuningName
   picked_key: PickedKey | null // null finds the key from the chords
   bpm: number | null // null plays at the usual speed
 }
@@ -28,15 +30,15 @@ const STORAGE_KEY = 'song-draft'
 export const MAX_SONG_CHORDS = 1000 // the same as in backend/app/schemas.py
 
 /** Two songs with the same fingerprint have nothing to save between them. */
-export const fingerprint = ({ title, chords, style, guitar, capo, picked_key, bpm }: SongContent) =>
-  JSON.stringify([title.trim(), chords.map(({ name }) => name), style, guitar, capo, picked_key && [picked_key.tonic, picked_key.mode], bpm])
+export const fingerprint = ({ title, chords, style, guitar, capo, tuning, picked_key, bpm }: SongContent) =>
+  JSON.stringify([title.trim(), chords.map(({ name }) => name), style, guitar, capo, tuning, picked_key && [picked_key.tonic, picked_key.mode], bpm])
 
 /** Whether this account already has the song as it is now. */
 export const isSavedBy = (draft: SongDraft, userId: number) => draft.owner === userId && draft.saved === fingerprint(draft)
 
 /** A saved song, ready for the Listen page. */
-export function draftOf({ id, title, chords, style, guitar, capo, picked_key, bpm }: SavedSong, userId: number): SongDraft {
-  const content = { title, chords, style, guitar, capo, picked_key, bpm }
+export function draftOf({ id, title, chords, style, guitar, capo, tuning, picked_key, bpm }: SavedSong, userId: number): SongDraft {
+  const content = { title, chords, style, guitar, capo, tuning, picked_key, bpm }
   return { ...content, id, owner: userId, saved: fingerprint(content) }
 }
 

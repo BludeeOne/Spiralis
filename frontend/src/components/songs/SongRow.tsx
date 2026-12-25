@@ -3,6 +3,7 @@
 import { useRef, useState, type FormEvent } from 'react'
 
 import { readKeyName } from '../../session/keyName'
+import { TUNINGS } from '../../session/tunings'
 import { useDismiss } from '../../session/useDismiss'
 import type { SavedSong } from '../../types'
 import { chordMood } from '../listen/dialLayout'
@@ -57,7 +58,7 @@ export function SongRow({ song, simple, current, unsaved, onOpen, onKeep, onRena
           // the button reaches over the whole song, see songs.css
           <h2><button type="button" className="song-open" aria-expanded={simple ? undefined : asking !== null} onClick={simple ? open : () => setAsking(asking ? null : 'pick')}>{song.title}</button></h2>
         )}
-        <p>{[song.key_name, song.capo && song.guitar !== 'piano' ? `Capo ${song.capo}` : null, current ? 'Open now' : dayName(song.updated_at)].filter(Boolean).join(', ')}</p>
+        <p>{[song.key_name, song.tuning !== 'standard' && song.guitar !== 'piano' ? TUNINGS[song.tuning].label : null, song.capo && song.guitar !== 'piano' ? `Capo ${song.capo}` : null, current ? 'Open now' : dayName(song.updated_at)].filter(Boolean).join(', ')}</p>
       </div>
 
       {simple ? (
