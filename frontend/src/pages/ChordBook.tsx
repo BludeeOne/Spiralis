@@ -1,24 +1,30 @@
-/** ChordBook.tsx — every chord and the ways to finger it, on one long page. It follows the capo and the guitar of your song */
+/** ChordBook.tsx — every chord and the ways to finger it, on one long page. It follows the key, the capo and the guitar of your song */
 import { useCallback, useEffect, useMemo, useState } from 'react'
 
-import { getChordBook } from '../api'
+import { addTyped, getChordBook } from '../api'
 import { useScaleExample } from '../audio/useScaleExample'
 import { BookChord } from '../components/book/BookChord'
-import { BookTabs, chapterId } from '../components/book/BookTabs'
+import { BookTabs } from '../components/book/BookTabs'
 import { LibrarySwitch } from '../components/shared/LibrarySwitch'
 import { PhoneTabs } from '../components/shared/PhoneTabs'
 import { Settings } from '../components/shared/Settings'
 import { chapters } from '../session/chordBook'
 import { GUITARS } from '../session/guitars'
-import { readDraft } from '../session/songDraft'
+import { readDraft, type SongDraft } from '../session/songDraft'
 import { useSettings } from '../session/useSettings'
-import type { BookEntry } from '../types'
+import type { BookEntry, KeyInfo } from '../types'
 import './listen.css'
 import './listen-phone.css'
 import './chord-book.css'
 
+/** The key of the song, picked or found from its chords. */
+async function songKey(song: SongDraft | null): Promise<KeyInfo | null> {
+  if (!song?.chords.length && !song?.picked_key) return null
+  return (await addTyped('', song.chords, song.style, song.picked_key)).key
+}
+
 export default function ChordBook() {
-  const [entries, setEntries] = useState<BookEntry[]>([])
+  const [found, setFound] = useState<{ entries: BookEntry[]; key: KeyInfo | null } | null>(null)
   const [error, setError] = useState<string | null>(null)
   const report = useCallback((err: unknown) => {
     setError(err instanceof TypeError || !(err instanceof Error) ? 'Can’t reach the backend. Check that it is running, then try again.' : err.message)
@@ -29,18 +35,23 @@ export default function ChordBook() {
   const guitar = !draft || draft.guitar === 'piano' ? 'acoustic' : draft.guitar
   const { frets, maxCapo } = GUITARS[guitar]
   const capo = draft && draft.guitar !== 'piano' ? Math.min(draft.capo, maxCapo) : 0
-  const book = useMemo(() => entries.length ? chapters(entries, capo, frets) : [], [entries, capo, frets])
+  const book = useMemo(() => found ? chapters(found.entries, capo, frets, found.key) : [], [found, capo, frets])
   const { strum } = useScaleExample(guitar)
 
   useEffect(() => {
     let stale = false
-    getChordBook().then((found) => { if (!stale) setEntries(found) }, (err) => { if (!stale) report(err) })
+    // together, so the key's chapter doesn't push the others down once you are reading
+    Promise.all([getChordBook(), songKey(draft)])
+      .then(([entries, key]) => { if (!stale) setFound({ entries, key }) }, (err) => { if (!stale) report(err) })
     return () => { stale = true }
-  }, [report])
+  }, [draft, report])
 
-  // a link to a chapter arrives before the chapter does
+  // a link to a chapter arrives before the chapter does, and the chapter still moves while the fonts load
   useEffect(() => {
-    if (book.length && location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView()
+    const chapter = book.length && location.hash ? document.getElementById(location.hash.slice(1)) : null
+    const show = () => chapter?.scrollIntoView({ behavior: 'instant' })
+    show()
+    document.fonts.ready.then(show)
   }, [book])
 
   return (
@@ -58,9 +69,9 @@ export default function ChordBook() {
           {book.length > 0 && (
             <div className="book">
               <div className="book-paper">
-                {book.map(({ note, also, chords }, i) => (
-                  <section key={note} id={chapterId(i)} data-chapter={i} className="book-chapter" aria-labelledby={`${chapterId(i)}-title`}>
-                    <h2 id={`${chapterId(i)}-title`}>{note}{also && <small> or {also}</small>}</h2>
+                {book.map(({ id, title, also, chords }) => (
+                  <section key={id} id={id} className="book-chapter" aria-labelledby={`${id}-title`}>
+                    <h2 id={`${id}-title`}>{title}{also && <small> or {also}</small>}</h2>
                     <ul>
                       {chords.map((chord) => <BookChord key={chord.name} chord={chord} capo={capo} leftHanded={settings.left_handed} onHear={strum} />)}
                     </ul>

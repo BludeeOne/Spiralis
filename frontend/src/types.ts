@@ -32,6 +32,7 @@ export interface ChordShape {
 export interface BookEntry {
   root: PitchClass
   suffix: string
+  pcs: PitchClass[]
   shapes: ChordShape[]
 }
 
