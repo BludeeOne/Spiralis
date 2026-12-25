@@ -283,9 +283,9 @@ def chord_fingerings(root: int, suffix: str = ""):
 
 @router.get("/chord-book")
 def chord_book():
-    """return every chord with the ways to finger it"""
+    """return every chord with its notes and the ways to finger it"""
     return {"chords": [
-        {"root": root, "suffix": suffix, "shapes": theory_bridge.chord_shapes(root, suffix)}
+        {"root": root, "suffix": suffix, "pcs": sorted(chords.build(root, suffix)), "shapes": theory_bridge.chord_shapes(root, suffix)}
         for root in range(12) for suffix in chords.CHORD_TYPES
     ]}
 
