@@ -4,9 +4,10 @@
  */
 import { useCallback, useEffect, useRef, useState } from 'react'
 
+import type { Instrument } from '../session/guitars'
 import type { WalkNote } from '../session/scaleWalk'
 import { keyTimes, strumTimes, walkTimes, type Timing } from './timing'
-import { makeVoice, type Voice } from './voice'
+import { makeVoice, type Voice, type VoiceName } from './voice'
 
 const BPM = 100
 const NOTE_SEC = 60 / BPM / 2 // eighth notes
@@ -42,11 +43,11 @@ export interface ScaleExample {
 
 interface Sound {
   ctx: AudioContext
-  guitar?: Voice
-  piano?: Voice
+  voices: Partial<Record<VoiceName, Voice>>
 }
 
-export function useScaleExample(piano: boolean): ScaleExample {
+export function useScaleExample(instrument: Instrument): ScaleExample {
+  const piano = instrument === 'piano'
   const [phase, setPhase] = useState<'playing' | 'ringing out' | 'hushed' | null>(null)
   const [played, setPlayed] = useState<WalkNote[]>([])
   const [down, setDown] = useState<WalkNote[]>([])
@@ -76,16 +77,28 @@ export function useScaleExample(piano: boolean): ScaleExample {
     timers.current = [window.setTimeout(() => setPhase(null), (STOP_SEC + TAIL_SEC) * 1000)]
   }, [hush])
 
-  const start = useCallback(({ notes, length }: Timing, level: number, leadSec = LEAD_SEC, ringSec = RING_SEC) => {
+  const start = useCallback((name: VoiceName, { notes, length }: Timing, level: number, leadSec = LEAD_SEC, ringSec = RING_SEC) => {
     hush()
-    sound.current ??= { ctx: new AudioContext() }
-    const { ctx } = sound.current
-    const voice = sound.current[piano ? 'piano' : 'guitar'] ??= makeVoice(ctx, piano)
+    sound.current ??= { ctx: new AudioContext(), voices: {} }
+    const { ctx, voices } = sound.current
+    const voice = voices[name] ??= makeVoice(ctx, name)
     void ctx.resume() // browsers keep sound off until a click
 
     const volume = new GainNode(ctx)
     volume.connect(voice.input)
     current.current = volume
+
+    const ways = new Map<number, AudioNode>() // from each string to the volume
+    const wayOut = (string: number) => {
+      let way = ways.get(string)
+      if (!way) {
+        const own = voice.eachString?.()
+        own?.output.connect(volume)
+        way = own?.input ?? volume
+        ways.set(string, way)
+      }
+      return way
+    }
 
     const buffers = notes.map(({ note }) => voice.buffer(note))
     const first = ctx.currentTime + leadSec
@@ -94,7 +107,7 @@ export function useScaleExample(piano: boolean): ScaleExample {
     const at = (time: number, job: () => void) =>
       timers.current.push(window.setTimeout(job, (time - ctx.currentTime + (ctx.outputLatency || 0)) * 1000))
 
-    notes.forEach(({ at: offset, until }, i) => {
+    notes.forEach(({ note, at: offset, until }, i) => {
       const time = first + offset
       const quiet = until === null ? end + ringSec : first + until
       const fade = until === null ? FADE_SEC : piano ? KEY_DAMP_SEC : DAMP_SEC
@@ -104,7 +117,7 @@ export function useScaleExample(piano: boolean): ScaleExample {
       string.gain.setValueAtTime(level, quiet)
       string.gain.linearRampToValueAtTime(0, quiet + fade)
       const source = new AudioBufferSourceNode(ctx, { buffer: buffers[i] })
-      source.connect(string).connect(volume)
+      source.connect(string).connect(wayOut(note.string))
       source.start(time)
       source.stop(quiet + fade)
       at(time, () => {
@@ -123,27 +136,29 @@ export function useScaleExample(piano: boolean): ScaleExample {
   }, [hush, piano])
 
   const play = useCallback((walk: WalkNote[]) => {
-    start((piano ? keyTimes : walkTimes)(walk, NOTE_SEC), 1)
+    // one note at a time can take overdrive, whole chords stay clean
+    const name = instrument === 'electric' ? 'overdrive' : instrument
+    start(name, (piano ? keyTimes : walkTimes)(walk, NOTE_SEC), 1)
     setPhase('playing')
-  }, [piano, start])
+  }, [instrument, piano, start])
 
   // 'playing' is only for the scale, whose button turns into Stop
   const strumAll = useCallback((chords: WalkNote[][]) => {
     if (piano) {
       const fingers = Math.max(...chords.map((chord) => chord.length))
-      start(strumTimes(chords, CHORD_SEC, ROLL_SEC, LIFT_SEC), Math.sqrt(3 / Math.max(3, fingers))) // more fingers, each one quieter
+      start(instrument, strumTimes(chords, CHORD_SEC, ROLL_SEC, LIFT_SEC), Math.sqrt(3 / Math.max(3, fingers))) // more fingers, each one quieter
     } else {
-      start(strumTimes(chords, CHORD_SEC, STRUM_SEC), STRUM_LEVEL)
+      start(instrument, strumTimes(chords, CHORD_SEC, STRUM_SEC), STRUM_LEVEL)
     }
     setPhase('ringing out')
-  }, [piano, start])
+  }, [instrument, piano, start])
   const strum = useCallback((chord: WalkNote[]) => strumAll([chord]), [strumAll])
 
   const hold = useCallback((note: WalkNote) => {
-    start({ notes: [{ note, at: 0, until: null }], length: 0 }, 1, QUICK_LEAD_SEC, HOLD_SEC)
+    start(instrument, { notes: [{ note, at: 0, until: null }], length: 0 }, 1, QUICK_LEAD_SEC, HOLD_SEC)
     heldSince.current = performance.now()
     setPhase('ringing out')
-  }, [start])
+  }, [instrument, start])
   const letGo = useCallback(() => {
     const early = MIN_HOLD_SEC * 1000 - (performance.now() - heldSince.current)
     if (early > 0) timers.current.push(window.setTimeout(stop, early))

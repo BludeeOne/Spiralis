@@ -2,22 +2,24 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
 import { freqToNote, yin } from './pitch.ts'
-import { pluck } from './pluck.ts'
+import { ACOUSTIC, ELECTRIC, pluck } from './pluck.ts'
 
-test('every note on the neck is in tune, at both common sample rates', () => {
-  for (const rate of [44100, 48000]) {
-    for (let midi = 40; midi <= 86; midi++) { // open low E up to the highest note the tuner reads
-      const fret = midi % 13 // the tone changes up the neck, the pitch may not
-      // one second in, once the pick noise is gone, and turned up so the tuner hears it
-      const ringing = pluck(rate, midi, fret).slice(rate, rate + 4096).map((x) => x * 20)
-      const hz = yin(ringing, rate)
-      assert.ok(hz, `no pitch heard for ${midi}`)
-      const heard = freqToNote(hz)
-      assert.equal(heard.midi, midi)
-      assert.ok(Math.abs(heard.cents) <= 3, `${midi} is ${heard.cents} cents off`)
+for (const [name, strings] of Object.entries({ acoustic: ACOUSTIC, electric: ELECTRIC })) {
+  test(`every note on the ${name} neck is in tune, at both common sample rates`, () => {
+    for (const rate of [44100, 48000]) {
+      for (let midi = 40; midi <= 86; midi++) { // open low E up to the highest note the tuner reads
+        const fret = midi % 13 // the tone changes up the neck, the pitch may not
+        // one second in, once the pick noise is gone, and turned up so the tuner hears it
+        const ringing = pluck(rate, midi, fret, strings).slice(rate, rate + 4096).map((x) => x * 20)
+        const hz = yin(ringing, rate)
+        assert.ok(hz, `no pitch heard for ${midi}`)
+        const heard = freqToNote(hz)
+        assert.equal(heard.midi, midi)
+        assert.ok(Math.abs(heard.cents) <= 3, `${midi} is ${heard.cents} cents off`)
+      }
     }
-  }
-})
+  })
+}
 
 test('rings, then ends in silence', () => {
   const rate = 44100
