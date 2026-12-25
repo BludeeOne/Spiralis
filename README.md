@@ -84,6 +84,19 @@ Open **http://localhost:5173** in your browser.
 
 Vite forwards `/api` requests to the backend, so make sure both terminals are running.
 
+### On your phone
+
+With the backend running, and the phone on the same Wi-Fi as the computer:
+
+```bash
+cd frontend
+npm run phone
+```
+
+Open the `https://` address it prints next to **Network** in the phone's browser. The browser warns about the certificate because your computer made it itself, so choose to visit the site anyway. The https is what lets the page use the microphone.
+
+This serves a finished build, so run it again after changing code. Anyone on the same Wi-Fi can open the address while it runs. Press Ctrl+C to stop it.
+
 Before opening a PR, run these from `frontend/`:
 
 ```bash
