@@ -1,5 +1,6 @@
 /** intervals.ts — the notes the fretboard and the piano can highlight: the key's root, and intervals counted from it */
 import type { PitchClass, ScaleResponse } from '../types'
+import type { ChordTone } from './chordTones.ts'
 
 export type Interval = '3rd' | '5th' | '7th' | '9th'
 export type Highlight = 'Root' | Interval
@@ -45,16 +46,20 @@ interface Look {
   open: boolean // no scale is picked: every key counts, and highlights follow the key
   showBorrowed: boolean
   highlights: Highlight[]
+  tones?: ChordTone[] // the chord the song is on: its notes are lit instead of the highlights
 }
 
 const PLAIN: KeyFace = { off: false, color: null, label: null }
 
-export function keyFace(pc: PitchClass, { scale, keyPcs, open, showBorrowed, highlights }: Look): KeyFace {
+export function keyFace(pc: PitchClass, { scale, keyPcs, open, showBorrowed, highlights, tones }: Look): KeyFace {
+  const tone = tones?.find((t) => t.pc === pc)
+  if (tone) return { off: false, color: tone.color, label: tone.label }
   if (!scale) return PLAIN
 
   const inScale = scale.pcs.includes(pc)
   const borrowed = inScale && !open && !keyPcs.includes(pc)
   if (!open && (!inScale || (borrowed && !showBorrowed))) return { ...PLAIN, off: true }
+  if (tones) return PLAIN
 
   if (pc === scale.root) return { ...PLAIN, color: highlights.includes(ROOT.name) ? ROOT.color : null }
   const lit = intervalsIn(scale).find((i) => i.pc === pc && highlights.includes(i.name))

@@ -19,3 +19,11 @@ test('a note is named by what it does in the chord', () => {
   assert.equal(tones('C6', 0, '6', [0, 4, 7, 9]), 'C root, E 3rd, G 5th, A 6th')
   assert.equal(tones('Bdim7', 11, 'dim7', [11, 2, 5, 8]), 'B root, D 3rd, F 5th, G# 7th')
 })
+
+test('a lit note says how far it is from the root', () => {
+  const labels = (suffix: string, pcs: number[]) => chordTones({ name: `C${suffix}`, root: 0, suffix, pcs }).map((t) => t.label).join(' ')
+  assert.equal(labels('m7', [0, 3, 7, 10]), 'R ♭3 5 ♭7')
+  assert.equal(labels('maj7', [0, 4, 7, 11]), 'R 3 5 7')
+  assert.equal(labels('sus2', [0, 2, 7]), 'R 2 5')
+  assert.equal(labels('dim7', [0, 3, 6, 9]), 'R ♭3 ♭5 ♭♭7')
+})

@@ -18,6 +18,7 @@
   --fifth: #6ab7ff;
   --seventh: #c48bff;
   --ninth: #ff9ad5;
+  --fourth: #dbe65a; /* the 6th too: only chords have these, and never both */
   --capo: #6f6ac4;
 
   --display: 'Fraunces', 'Iowan Old Style', Georgia, serif;
@@ -103,6 +104,7 @@ section[id] {scroll-margin-top: 90px;}
 /* a note the example plays jumps, shakes with its string and gets a little burst behind it, then settles on its own */
 .fretboard-note, .fretboard-hit { transform-box: fill-box; transform-origin: center; }
 .fretboard-note { transition: opacity .3s; }
+.fretboard-note.dim { opacity: .4; }
 .fretboard-note.hidden { opacity: 0; }
 .fretboard-note.played { animation: note-jump 1s linear; }
 .fretboard-note.hidden.played { animation: note-jump 1s linear, note-show 1.4s ease-in; }
@@ -142,6 +144,7 @@ section[id] {scroll-margin-top: 90px;}
     dominant-baseline: central;
     pointer-events: none;
 }
+.fretboard-interval.long { font-size: 8.5px; } /* the ♭♭7 of a dim7 */
 .guitar-label {
     font: 12.75px 'Homemade Apple', cursive;
     fill: #33240f;

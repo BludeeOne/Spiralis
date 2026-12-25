@@ -4,6 +4,7 @@
 import { useEffect, useMemo, type ReactNode } from 'react'
 
 import type { ScaleExample } from '../../audio/useScaleExample'
+import type { ChordTone } from '../../session/chordTones'
 import { GUITARS, type GuitarName } from '../../session/guitars'
 import { intervalsIn, ROOT, type Highlight } from '../../session/intervals'
 import { scaleOptions, type ScalePick } from '../../session/scalePick'
@@ -42,6 +43,7 @@ interface Props {
     onShowBorrowed: (show: boolean) => void
     highlights: Highlight[]
     onHighlights: (highlights: Highlight[]) => void
+    tones?: ChordTone[] // the chord the song is on: its notes are lit instead of the highlights
     guitar: GuitarName
     capo: number // 0 is no capo
     onCapo: (capo: number) => void
@@ -53,7 +55,7 @@ interface Props {
 }
 
 export function Fretboard({
-    data, keyChoice, keyMode, keyPcs, pick, onPick, showBorrowed, onShowBorrowed, highlights, onHighlights,
+    data, keyChoice, keyMode, keyPcs, pick, onPick, showBorrowed, onShowBorrowed, highlights, onHighlights, tones,
     guitar, capo, onCapo, leftHanded, simple, example, picked, children,
 }: Props) {
     // notes of the picked scale that the key doesn't have, like Eb in C Dorian
@@ -89,27 +91,28 @@ export function Fretboard({
     const pcAt = (string: number, fret: number) => (TUNING_PCS[string] + fret) % 12
 
     const intervals = data ? intervalsIn(data) : []
-    const litAt = (pc: PitchClass) => intervals.find((i) => i.pc === pc && highlights.includes(i.name))
+    const litAt = (pc: PitchClass) => tones ? tones.find((t) => t.pc === pc) : intervals.find((i) => i.pc === pc && highlights.includes(i.name))
 
     const dotColor = (pc: PitchClass) => {
-        if (pc === data?.root && highlights.includes(ROOT.name)) return ROOT.color
+        if (!tones && pc === data?.root && highlights.includes(ROOT.name)) return ROOT.color
         return isBorrowed(pc) ? 'var(--coral)' : '#fff6e2'
     }
 
     const note = (string: number, fret: number, x: number) => {
         const pc = pcAt(string, fret)
-        if (!data?.pcs.includes(pc)) return null
         const lit = litAt(pc)
+        const inChord = tones !== undefined && lit !== undefined
+        if (!inChord && !data?.pcs.includes(pc)) return null
         const played = walk.some((n) => n.string === string && n.fret === fret && example.played.includes(n))
         const open = fret === capo && x < fretX(0)
         // a hidden note still shows for the moment the example plays it;
         // the capo's fret and those behind it can't be played, and the simplified neck ends at the last whole fret
-        const hidden = (isBorrowed(pc) && !showBorrowed) || (fret <= capo && !open) || (simple && fret > capo + SHOWN)
-        const litBorrowed = lit && isBorrowed(pc)
+        const hidden = (isBorrowed(pc) && !showBorrowed && !inChord) || (fret <= capo && !open) || (simple && fret > capo + SHOWN)
+        const litBorrowed = lit && !inChord && isBorrowed(pc)
         return (
             <g
                 key={`${string}-${fret}`}
-                className={`fretboard-note${hidden ? ' hidden' : ''}${played ? ' played' : ''}`}
+                className={`fretboard-note${hidden ? ' hidden' : tones && !lit ? ' dim' : ''}${played ? ' played' : ''}`}
             >
                 <g transform={`translate(${x} ${y(string)}) scale(${open ? look.openDots : look.dots})`}>
                     <circle
@@ -118,7 +121,7 @@ export function Fretboard({
                         stroke={litBorrowed ? 'var(--coral)' : INK}
                         strokeWidth={litBorrowed ? 3 : 2.3}
                     />
-                    {lit && <text className="fretboard-interval">{lit.label}</text>}
+                    {lit && <text className={`fretboard-interval${lit.label.length > 2 ? ' long' : ''}`}>{lit.label}</text>}
                 </g>
             </g>
         )
@@ -205,7 +208,7 @@ export function Fretboard({
                         )}
                     </g>
                 </svg>
-                {!simple && <Shout guitar={guitar} hidden={capo > 0} leftHanded={leftHanded} />}
+                {!simple && <Shout guitar={guitar} hidden={capo > 0 || (phone && tones !== undefined)} leftHanded={leftHanded} />}
             </div>
         </>
     )

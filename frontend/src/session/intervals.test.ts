@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
+import { chordTones } from './chordTones.ts'
 import { keyFace } from './intervals.ts'
 
 const major = [0, 2, 4, 5, 7, 9, 11]
@@ -32,4 +33,15 @@ test('a scale grays the other keys and colors the borrowed ones', () => {
 
 test('a highlight wins over the borrowed color', () => {
   assert.deepEqual(keyFace(3, { ...dorian, highlights: ['3rd'] }), { off: false, color: 'var(--third)', label: '♭3' })
+})
+
+test('the chord of a playing song is lit in place of the highlights, also outside the scale', () => {
+  const tones = chordTones({ name: 'E7', root: 4, suffix: '7', pcs: [4, 8, 11, 2] })
+  const playing = { ...dorian, highlights: ['Root' as const, '3rd' as const], tones }
+  assert.deepEqual(keyFace(4, playing), { off: false, color: 'var(--gold)', label: 'R' })
+  assert.deepEqual(keyFace(8, playing), { off: false, color: 'var(--third)', label: '3' })
+  assert.deepEqual(keyFace(0, playing), plain)
+  assert.deepEqual(keyFace(3, playing), plain)
+  assert.equal(keyFace(1, playing).off, true)
+  assert.equal(keyFace(4, { ...playing, scale: null }).label, 'R')
 })

@@ -2,7 +2,7 @@
  * Listen.tsx — layout + the analyze loop: mic chunk or typed chords -> api.ts -> panels
 **/
 
-import { useCallback, useRef, useState, useEffect } from 'react'
+import { useCallback, useMemo, useRef, useState, useEffect } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 
 import { addTyped, getScale, nameHeard } from '../api'
@@ -12,6 +12,7 @@ import { usePicked } from '../audio/usePicked'
 import { START_BPM } from '../audio/songBeat'
 import { useScaleExample } from '../audio/useScaleExample'
 import { useSongPlayer } from '../audio/useSongPlayer'
+import { chordTones } from '../session/chordTones'
 import { GUITARS, type GuitarName } from '../session/guitars'
 import { scaleName } from '../session/scalePick'
 import { rememberTour, tourSeen } from '../session/tour'
@@ -302,6 +303,10 @@ export default function Listen() {
   const shapes = settings.chord_shapes && !touring // the tour is about the stars
   const fingered = shapes && !piano ? shownChord ?? committed?.chord : null
 
+  // so you can see which notes land on the chord you are playing over
+  const playedChord = player.at === null ? undefined : history[player.at]
+  const tones = useMemo(() => playedChord && chordTones(playedChord), [playedChord])
+
   const guitarPicker = <GuitarPicker instrument={piano ? 'piano' : guitar} onInstrument={pickInstrument} />
 
   return (
@@ -355,11 +360,11 @@ export default function Listen() {
           {piano ? (
             <Piano scale={scale} keyChoice={keyChoice} keyPcs={keyPcs} pick={scalePick} onPick={(pick) => change({ scalePick: pick })}
               showBorrowed={showBorrowed} onShowBorrowed={(show) => change({ showBorrowed: show })}
-              highlights={highlights} onHighlights={(names) => change({ highlights: names })} example={example} simple={simpleGuitar} />
+              highlights={highlights} onHighlights={(names) => change({ highlights: names })} tones={tones} example={example} simple={simpleGuitar} />
           ) : committed?.key ? (
             <Fretboard data={scale} keyChoice={keyChoice} keyMode={committed.key.mode} keyPcs={keyPcs} pick={scalePick} onPick={(pick) => change({ scalePick: pick })}
               showBorrowed={showBorrowed} onShowBorrowed={(show) => change({ showBorrowed: show })}
-              highlights={highlights} onHighlights={(names) => change({ highlights: names })}
+              highlights={highlights} onHighlights={(names) => change({ highlights: names })} tones={tones}
               guitar={guitar} capo={capo} onCapo={setCapo} leftHanded={leftHanded} simple={simpleGuitar} example={example} picked={picked}>
               {phone && guitarPicker}
             </Fretboard>

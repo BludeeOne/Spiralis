@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, type PointerEvent } from 'react'
 
 import type { ScaleExample } from '../../audio/useScaleExample'
+import type { ChordTone } from '../../session/chordTones'
 import { intervalsIn, keyFace, type Highlight } from '../../session/intervals'
 import { keyNote, keyWalk } from '../../session/keyNotes'
 import { noteName } from '../../session/noteName'
@@ -29,11 +30,12 @@ interface Props {
   onShowBorrowed: (show: boolean) => void
   highlights: Highlight[]
   onHighlights: (highlights: Highlight[]) => void
+  tones?: ChordTone[] // the chord the song is on, lit while it plays
   example: ScaleExample
   simple: boolean // the simplified look: only the keys, no grand piano around them
 }
 
-export function Piano({ scale, keyChoice, keyPcs, pick, onPick, showBorrowed, onShowBorrowed, highlights, onHighlights, example, simple }: Props) {
+export function Piano({ scale, keyChoice, keyPcs, pick, onPick, showBorrowed, onShowBorrowed, highlights, onHighlights, tones, example, simple }: Props) {
   const keyInfo = keyChoice.found
   const rise = simple ? RISE.simple : RISE.full
   const open = pick === 'none'
@@ -43,7 +45,7 @@ export function Piano({ scale, keyChoice, keyPcs, pick, onPick, showBorrowed, on
   /** A pressed key has its hand's color, and the finger to play it with in place of the interval. */
   const face = (midi: number) => {
     const press = pressed.get(midi)
-    const { off, color, label } = keyFace(midi % 12, { scale, keyPcs, open, showBorrowed, highlights })
+    const { off, color, label } = keyFace(midi % 12, { scale, keyPcs, open, showBorrowed, highlights, tones })
     if (!press) return { off, color, label, y: 0 }
     return { off: false, color: `var(--${press.hand}-hand)`, label: press.finger ?? null, y: PRESS }
   }
@@ -125,14 +127,16 @@ export function Piano({ scale, keyChoice, keyPcs, pick, onPick, showBorrowed, on
             {blacks.map(({ midi, x }) => {
               const { off, color, label, y } = face(midi)
               const pc = midi % 12
-              const named = scale && keyInfo && !off && (!open || color)
+              const tone = tones?.find((t) => t.pc === pc)
+              const name = tone ? tone.note.replaceAll('#', '♯').replaceAll('b', '♭')
+                : scale && keyInfo && !off && (!open || color) ? noteName(pc, scale.root, scale.pcs, keyInfo.name) : null
               return (
                 <g key={midi} className={`piano-black${off ? ' off' : ''}${color ? ' lit' : ''}`} transform={`translate(${x} ${y})`} {...onKey(midi)}>
                   {!simple && <path className="piano-shadow" d={`M6 0H${BLACK_W + 6}V${BLACK_H + 5 - y}H6Z`} />}
                   <path d={`M0 ${-2 - y}H${BLACK_W}V${BLACK_H - 8}q0 8 -8 8H8q-8 0 -8 -8Z`} style={{ fill: color ?? undefined }} />
                   <path className="piano-top" d={`M7 ${-y}H${BLACK_W - 7}V${BLACK_H - 26}q0 5 -5 5H12q-5 0 -5 -5Z`} />
                   {label && <text className="piano-interval" x={BLACK_W / 2} y={BLACK_H - 42}>{label}</text>}
-                  {named && <text x={BLACK_W / 2} y={BLACK_H - 17}>{noteName(pc, scale.root, scale.pcs, keyInfo.name)}</text>}
+                  {name && <text x={BLACK_W / 2} y={BLACK_H - 17}>{name}</text>}
                 </g>
               )
             })}
