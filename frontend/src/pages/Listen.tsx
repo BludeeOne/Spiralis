@@ -233,7 +233,7 @@ export default function Listen() {
     else sendListen(notes)
   }, [sendListen, sendStrum])
 
-  const example = useScaleExample(piano)
+  const example = useScaleExample(piano ? 'piano' : guitar)
   const mic = useMic(onChunk, example.ringing) // or it would hear the example as your playing
   const pending = new Set((committed ?? heard)?.pending ?? [])
 
