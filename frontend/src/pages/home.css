@@ -173,3 +173,18 @@ body:has(.home) { background: #0b090c; }
   .home-button { transition: none; }
   .home-button:hover, .home-button:active { transform: none; }
 }
+
+/* Opening, see Opening.tsx. It sits next to the page, not in it, so it can't use the colors of .home. */
+.is-opening { overflow: hidden; scrollbar-gutter: stable; background: #0b090c; }
+.is-opening #root { will-change: transform; }
+.opening { position: fixed; inset: 0; z-index: 10; overflow: hidden; }
+.opening svg { position: absolute; width: 100%; height: 100%; }
+.opening-cover { fill: #0b090c; fill-rule: evenodd; }
+.opening-string, .opening-winding { fill: none; stroke: #f4c3c6; stroke-width: 8; }
+.opening-winding { stroke: #a8101c; stroke-dasharray: 1.6 3.4; }
+/* The space on the right is between the name and the string. */
+.opening-name {
+  position: absolute; top: 0; left: 0; padding-right: 20px; white-space: nowrap;
+  color: #f6ead6; font: 400 62px/1.4 'Bowlby One', 'Arial Black', sans-serif; letter-spacing: -.02em;
+}
+.opening-name span { font: 400 88px/1 'Sedgwick Ave Display', cursive; letter-spacing: 0; -webkit-text-stroke: 2.5px; }

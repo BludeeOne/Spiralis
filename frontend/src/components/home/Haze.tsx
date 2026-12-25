@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { createHazeField, FIELD_HEIGHT, FIELD_WIDTH, type Point } from './hazeField'
+import { openingSky } from './openingState'
 import { playWhileVisible } from './playWhileVisible'
 import { createShader } from './shader'
 
@@ -7,6 +8,7 @@ import { createShader } from './shader'
 // and swell or shrink as the fog drifts past them.
 // Distances, and the pointer, are in units of the hero picture, which is 1280 wide.
 const FRAGMENT_SHADER = `
+uniform float cleared; // 0 while the page opens in thick haze, 1 on the finished page
 uniform sampler2D field; // how far the pointer has pushed the haze, from hazeField.ts
 
 const vec2 CENTER = vec2(1002.0, 440.0); // of the spiral in strings.png
@@ -50,8 +52,8 @@ void main() {
     float fog = smoothstep(0.34, 0.82, clouds(p * 1.15 + 2.6 * fold + vec2(time * 0.045, 0.0)));
 
     float glow = 0.30 * exp(-pow(radius / 150.0, 1.3));
-    // Only a thin veil close to the strings, to leave the sky to the stars.
-    float reach = 0.50 * exp(-pow(radius / 250.0, 2.2));
+    // Clears to a thin veil close to the strings, to leave the sky to the stars.
+    float reach = mix(0.88 * exp(-pow(radius / 520.0, 2.6)), 0.50 * exp(-pow(radius / 250.0, 2.2)), cleared);
     float amount = clamp(radius / 125.0, 0.12, 1.0) * (glow + fog * reach) * (1.0 - pushed.z);
     // Fades out before the edges of the canvas, which would cut it off in a straight line.
     amount *= smoothstep(0.0, 130.0, dotCenter.y) * (1.0 - smoothstep(700.0, 820.0, dotCenter.y));
@@ -91,6 +93,7 @@ export function Haze() {
                 lastPointer = pointer
 
                 shader.setField(FIELD_WIDTH, FIELD_HEIGHT, field.pixels)
+                shader.setNumber('cleared', openingSky.cleared)
                 shader.draw(still ? 40 : 40 + seconds)
             }
         })
