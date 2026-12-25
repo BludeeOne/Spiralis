@@ -108,14 +108,14 @@ body:has(.listen) { background: #0b090c; }
 .now-notes { order: 1; margin-top: 14px; }
 .now-notes p { margin: 4px 0 0; font: 600 28px/1.1 var(--display); word-spacing: .2em; }
 /* one for each string, in the same order as the fingering beside it */
-.now-notes ol { display: flex; gap: 8px; margin: 4px 0 0; padding: 0; list-style: none; font: 600 22px/1.2 var(--display); text-align: center; }
+.now-notes ol { display: flex; gap: 7px; margin: 4px 0 0; padding: 0; list-style: none; font: 600 22px/1.2 var(--display); text-align: center; }
 .now-notes li { min-width: 20px; }
 .now-notes li span { color: var(--muted); font: 500 20px/1 var(--body); }
 /* the name, six notes and the fingering in one row, whatever the chord */
 .now-chord:has(.now-notes ol) { gap: 0 10px; }
 .now-chord:has(.now-notes ol) .chord-name { font-size: clamp(2.2rem, 10.4rem / var(--letters), 6.6rem); }
 .now-chord:has(.now-notes ol) .now-notes { margin-left: auto; }
-.now-chord:has(.now-notes ol) .chord-shapes { grid-template-columns: 22px 148px 22px; margin-left: 14px; }
+.now-chord:has(.now-notes ol) .chord-shapes { grid-template-columns: 22px 148px 22px; margin-left: 6px; }
 .now-chord .empty { margin-top: 14px; }
 
 .chord-shapes { order: 2; margin-left: auto; display: grid; grid-template-columns: 32px 158px 32px; align-items: center; min-height: 166px; }
