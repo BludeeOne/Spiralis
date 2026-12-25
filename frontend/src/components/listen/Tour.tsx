@@ -23,7 +23,7 @@ interface Step {
   next?: string // left out when the page itself has to be used to go on
 }
 
-function stepsFor(keyInfo: KeyInfo | null, phone: boolean): Step[] {
+function stepsFor(keyInfo: KeyInfo | null, { phone, piano, hadSong }: { phone: boolean; piano: boolean; hadSong: boolean }): Step[] {
   const press = phone ? 'Tap' : 'Click'
   const chart = phone ? '.sky' : '.sky svg' // on a computer the sky's box reaches under the panels beside it
   const homeNote = keyInfo?.name.split(' ')[0]
@@ -32,8 +32,8 @@ function stepsFor(keyInfo: KeyInfo | null, phone: boolean): Step[] {
   return [
     { stop: null, title: 'New here?', text: 'Let me show you around! Five quick stops, and you can skip any time.', next: 'Show me' },
     keyInfo ? {
-      stop: 0, spot: chart, sky: true, title: 'Look, it lit up!', next: 'Next',
-      text: <>The <b className="tour-now">green star</b> is your chord. The bright stars it points to are good to play next. <b className="mood-bright">Red sounds bright</b>, <b className="mood-moody">purple sounds moody</b>.</>,
+      stop: 0, spot: chart, sky: true, title: hadSong ? 'This is the star chart' : 'Look, it lit up!', next: 'Next',
+      text: <>{hadSong && 'Every star is a chord. '}The <b className="tour-now">green star</b> is your chord. The bright stars it points to are good to play next. <b className="mood-bright">Red sounds bright</b>, <b className="mood-moody">purple sounds moody</b>.</>,
     } : {
       stop: 0, spot: chart, sky: true, title: 'This is the star chart',
       text: <>Every star is a chord, and chords that sit close together sound good together. <b>{press} any star!</b></>,
@@ -46,7 +46,10 @@ function stepsFor(keyInfo: KeyInfo | null, phone: boolean): Step[] {
       stop: 1, spot: '.now-chord :is(.chord-shapes, .chord-turn)', title: 'Here’s how to play it', next: 'Next',
       text: <>{'The dots show where your fingers go. '}<b>Press the arrow</b> to see another way to play the same chord.</>,
     },
-    {
+    piano ? {
+      stop: 2, spot: '.fretboard-bar, .piano-stage', title: 'Your whole piano', next: 'Next',
+      text: <><b>Click a key</b> to hear it. Pick a scale above, and the keys that fit light up.</>,
+    } : {
       stop: 2, spot: '.fretboard-bar, .neck-space', tab: 'fretboard', title: 'Your whole fretboard', next: 'Next',
       text: <>Every dot fits your key. <b>Gold</b> is {homeNote}, your home note. <b className="tour-hear">Press Hear it!</b></>,
     },
@@ -66,6 +69,7 @@ function stepsFor(keyInfo: KeyInfo | null, phone: boolean): Step[] {
 
 interface Props {
   keyInfo: KeyInfo | null // null until there is a chord to show around with
+  piano: boolean
   tab: PhoneTab
   settings: Settings
   onSetting: (name: keyof Settings, on: boolean) => void
@@ -73,12 +77,13 @@ interface Props {
   onEnd: () => void
 }
 
-export function Tour({ keyInfo, tab, settings, onSetting, listening, onEnd }: Props) {
+export function Tour({ keyInfo, piano, tab, settings, onSetting, listening, onEnd }: Props) {
   const phone = usePhone()
   const navigate = useNavigate()
+  const [hadSong] = useState(keyInfo !== null) // then there is no star to ask for
   const [reached, setReached] = useState(0)
   const at = keyInfo ? reached : Math.min(reached, 1) // back to the star chart if the song gets cleared
-  const steps = stepsFor(keyInfo, phone)
+  const steps = stepsFor(keyInfo, { phone, piano, hadSong })
   const { stop, spot, sky = false, switches, title, text, next } = steps[at]
   const trying = switches !== undefined // flipping one moves the page, so the card holds on to the window instead
   const tabOf = (step: Step) => step.tab ?? 'chart'
