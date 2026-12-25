@@ -1,5 +1,5 @@
 /** Settings.tsx — the choices you make once: they wait in a sheet instead of taking room on the page */
-import { useRef, useState } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 
 import { useAccount } from '../../session/account'
@@ -17,9 +17,10 @@ interface Props {
   settings: Choices
   onChange: (name: keyof Choices, on: boolean) => void
   onError: (err: unknown) => void
+  children?: ReactNode // what else a page keeps in here
 }
 
-export function Settings({ settings, onChange, onError }: Props) {
+export function Settings({ settings, onChange, onError, children }: Props) {
   const { user, logout } = useAccount()
   const sheet = useRef<HTMLDialogElement>(null)
   const [timesClosed, setTimesClosed] = useState(0)
@@ -42,6 +43,7 @@ export function Settings({ settings, onChange, onError }: Props) {
             <h2 id="settings-title">Settings</h2>
             <button type="button" onClick={close}>Done</button>
           </header>
+          {children}
           {LABELS.map(([name, label]) => (
             <label key={name}>
               {label}
