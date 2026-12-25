@@ -151,7 +151,7 @@ export async function changePassword(current: string, next: string): Promise<voi
         body: JSON.stringify({ current_password: current, new_password: next }),
     })
     if (res.status === 401) throw new Error('You are no longer signed in. Refresh the page, then sign in to change your password.')
-    if (res.status === 400 || res.status === 422) throw new Error(getErrorMessage((await res.json()).detail))
+    if ([400, 422, 429].includes(res.status)) throw new Error(getErrorMessage((await res.json()).detail))
     if (!res.ok) throw new Error('Could not change your password. Please try again.')
 }
 

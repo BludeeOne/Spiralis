@@ -15,7 +15,7 @@ automatically with each request.
 
 Login errors use the same message whether the username or password
 is wrong. This keeps the login form from revealing which accounts
-actually exist.
+actually exist. Three wrong passwords in a row mean a 15 minute wait.
 """
 
 import re
@@ -39,7 +39,7 @@ from app.security import (
     find_user,
     hash_password,
     set_password,
-    verify_password,
+    try_password,
 )
 
 
@@ -81,7 +81,7 @@ class SignupIn(BaseModel):
 
 
 class LoginIn(BaseModel):
-    login: str = Field(min_length=1)
+    login: str = Field(min_length=1, max_length=254)
     password: str = Field(min_length=1)
 
 
@@ -157,7 +157,7 @@ def login(body: LoginIn, response: Response, db: Session = Depends(get_db)):
     # usernames and emails are both accepted here
     user = find_user(db, body.login)
 
-    if user is None or not verify_password(body.password, user.password_hash):
+    if not try_password(db, user, body.login, body.password):
         raise HTTPException(401, "Wrong username or password")
 
     token, _ = create_session(db, user)
@@ -188,7 +188,7 @@ def change_password(
     token: str | None = Cookie(default=None, alias=COOKIE_NAME),
     db: Session = Depends(get_db),
 ):
-    if not verify_password(body.current_password, user.password_hash):
+    if not try_password(db, user, user.username, body.current_password):
         raise HTTPException(400, "Current password is wrong")
 
     # log out other browsers but keep the current session

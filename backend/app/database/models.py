@@ -1,12 +1,13 @@
 """
 models.py — defines the database tables for Spiralis
 
-This file contains the four main tables used by the application:
+This file contains the five tables used by the application:
 
     User       stores account information, including the hashed password
     AuthToken  keeps track of logged-in browsers and when their sessions expire
     Song       stores saved songs, including chords, key, style, guitar and capo
     Settings   stores a user's choices for the page, like left-handed
+    Guesses    counts wrong passwords, so nobody can keep guessing
 
 Each user can have multiple login tokens and saved songs. Both are
 connected back to the user through a foreign key.
@@ -91,3 +92,12 @@ class Settings(Base):
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
     # json, so a new setting doesn't need a new column
     choices: Mapped[dict] = mapped_column(JSON)
+
+
+class Guesses(Base):
+    __tablename__ = "guesses"
+
+    # a username, or what was typed when there is no such account, so both are treated the same
+    name: Mapped[str] = mapped_column(String(254), primary_key=True)
+    count: Mapped[int] = mapped_column(Integer, default=0)
+    last_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
