@@ -18,7 +18,7 @@ from sqlalchemy.orm import Session
 
 from app.database.connection_to_db import get_db
 from app.database.models import Song, User
-from app.schemas import MAX_SONG_CHORDS, HistoryItem
+from app.schemas import MAX_SONG_CHORDS, HistoryItem, PickedKey
 from app.security import as_utc, current_user
 from theory.styles import STYLES
 
@@ -33,6 +33,7 @@ class SongIn(BaseModel):
     style: str | None = None
     guitar: str | None = Field(default=None, max_length=16)
     capo: int = Field(default=0, ge=0, le=24)
+    picked_key: PickedKey | None = None
 
     @field_validator("title")
     @classmethod
@@ -56,6 +57,7 @@ class SongOut(BaseModel):
     style: str | None
     guitar: str | None
     capo: int | None
+    picked_key: PickedKey | None
     updated_at: datetime
 
     model_config = {"from_attributes": True}

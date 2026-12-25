@@ -186,14 +186,14 @@ export default function Listen() {
     setBackendError(null)
   }).catch(report)
 
-  // a song kept from before has its chords, but not yet its key and Try next
+  // a song kept from before has its chords or a picked key, but not yet its key and Try next
   const reworked = useRef(false)
   useEffect(() => {
-    if (!reworked.current && history.length) rework((chords) => chords)
+    if (!reworked.current && (history.length || pickedKey)) rework((chords) => chords)
     reworked.current = true
   })
 
-  const song = useSong(draft, { chords: history, style, guitar: instrument, capo: keptCapo }, committed?.key?.name ?? null)
+  const song = useSong(draft, { chords: history, style, guitar: instrument, capo: keptCapo, picked_key: pickedKey }, committed?.key?.name ?? null)
 
   const clearSong = () => {
     reset()

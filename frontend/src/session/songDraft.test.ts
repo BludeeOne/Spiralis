@@ -5,7 +5,7 @@ import { draftOf, fingerprint, isSavedBy, parseDraft, type SongDraft } from './s
 
 const C = { name: 'C', pcs: [0, 4, 7], root: 0, suffix: '' }
 const Am = { name: 'Am', pcs: [9, 0, 4], root: 9, suffix: 'm' }
-const porch: SongDraft = { id: 4, owner: 1, title: 'Porch song', chords: [C, Am], style: 'pop', guitar: 'acoustic', capo: 3, saved: null }
+const porch: SongDraft = { id: 4, owner: 1, title: 'Porch song', chords: [C, Am], style: 'pop', guitar: 'acoustic', capo: 3, picked_key: null, saved: null }
 
 test('a kept song comes back as it was', () => {
   assert.deepEqual(parseDraft(JSON.stringify(porch)), porch)
@@ -23,11 +23,14 @@ test('only a change to the song itself needs saving', () => {
   assert.notEqual(fingerprint({ ...porch, title: 'Loud song' }), saved)
   assert.notEqual(fingerprint({ ...porch, chords: [Am, C] }), saved)
   assert.notEqual(fingerprint({ ...porch, capo: 0 }), saved)
+  assert.notEqual(fingerprint({ ...porch, picked_key: { tonic: 0, mode: 'major' } }), saved)
 })
 
 test('an opened song counts as saved until it changes, and only for its account', () => {
   const { title, chords, style, guitar, capo } = porch
-  const opened = draftOf({ id: 4, title, chords, style, guitar, capo, key_name: 'C major', updated_at: '2026-12-24T20:00:00Z' }, 1)
+  const picked_key = { tonic: 7, mode: 'major' } as const
+  const opened = draftOf({ id: 4, title, chords, style, guitar, capo, picked_key, key_name: 'C major', updated_at: '2026-12-24T20:00:00Z' }, 1)
+  assert.deepEqual(opened.picked_key, picked_key)
   assert.equal(isSavedBy(opened, 1), true)
   assert.equal(isSavedBy(opened, 2), false)
   assert.equal(isSavedBy({ ...opened, chords: [C] }, 1), false)

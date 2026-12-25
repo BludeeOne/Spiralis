@@ -16,13 +16,13 @@ export function useSong(draft: SongDraft | null, playing: Omit<SongContent, 'tit
   const busy = useRef(false)
   const song = useRef(0) // counts up with each new song, so a save that lands late can tell
 
-  const { chords, style, guitar, capo } = playing
-  const content = { title, chords, style, guitar, capo }
+  const { chords, style, guitar, capo, picked_key } = playing
+  const content = { title, chords, style, guitar, capo, picked_key }
   const now = fingerprint(content)
 
   useEffect(() => {
-    writeDraft({ title, chords, style, guitar, capo, ...stored })
-  }, [title, chords, style, guitar, capo, stored])
+    writeDraft({ title, chords, style, guitar, capo, picked_key, ...stored })
+  }, [title, chords, style, guitar, capo, picked_key, stored])
 
   // someone else signing in on this browser gets their own copy
   const isOwn = !!user && stored.owner === user.id
