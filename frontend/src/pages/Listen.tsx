@@ -331,7 +331,8 @@ export default function Listen() {
       </section>
 
       <PhoneTabs current={tab} />
-      {touring && tab === 'chart' && <Tour keyInfo={history.length ? committed?.key ?? null : null} simple={simpleTheory} onEnd={endTour} />}
+      {touring && <Tour keyInfo={history.length ? committed?.key ?? null : null} tab={tab}
+        settings={settings} onSetting={changeSetting} listening={mic.listening} onEnd={endTour} />}
     </main>
   )
 }

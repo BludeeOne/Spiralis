@@ -3,6 +3,7 @@
 /* a shadow is only drawn outside the box, so a second one inside it finishes the soft edge */
 .tour-light { --dim: rgb(11 9 12 / .76); position: absolute; border-radius: 14px; box-shadow: 0 0 14px 200vmax var(--dim), inset 0 0 14px var(--dim); pointer-events: none; transition: .35s ease-out; transition-property: left, top, width, height; }
 .tour-light.soft { border-radius: 40px; box-shadow: 0 0 60px 200vmax var(--dim), inset 0 0 60px var(--dim); }
+.tour-light.off { display: none; }
 .tour-light.none { position: fixed; inset: 0; box-shadow: none; background: rgb(11 9 12 / .6); }
 
 .tour-card {
@@ -17,6 +18,11 @@
 .tour-card b:is(.mood-bright, .mood-moody) { color: var(--mood); }
 .tour-card .tour-now { color: #5cf0a5; }
 
+.tour-card label { display: flex; align-items: center; justify-content: space-between; height: 50px; border-top: 1px solid var(--line); font: 600 17px/1 var(--body); }
+.tour-card label:last-of-type { margin-bottom: 10px; }
+/* the button that the fretboard's card asks for */
+.listen:has(.tour-hear) .hear-button { outline: 4px solid #5cf0a5; outline-offset: 3px; }
+
 .tour-row { display: flex; align-items: center; justify-content: flex-end; gap: 14px; min-height: 44px; }
 .tour-row button { height: 44px; border: 0; font: 600 20px/1 var(--button); }
 .tour-next { padding: 0 20px; border-radius: 10px; background: var(--gold); color: var(--ink); }
@@ -24,7 +30,7 @@
 .tour-skip:hover { color: var(--cream); }
 .tour-row :focus-visible { outline: 3px solid var(--cream); outline-offset: 3px; }
 
-.tour-trail { width: 46px; margin-right: auto; overflow: visible; }
+.tour-trail { flex: 0 1 134px; min-width: 0; margin-right: auto; overflow: visible; }
 .tour path { fill: none; stroke: #6a5fb8; stroke-width: 1.5; }
 .tour path.done { stroke: var(--gold); }
 .tour path.tour-star { fill: var(--muted); stroke: none; }
