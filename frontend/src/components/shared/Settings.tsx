@@ -1,10 +1,11 @@
 /** Settings.tsx — the choices you make once: they wait in a sheet instead of taking room on the page */
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 
 import { useAccount } from '../../session/account'
 import type { Settings as Choices } from '../../types'
 import { AccountLink } from './AccountLink'
+import { ChangePassword } from './ChangePassword'
 
 const LABELS: [keyof Choices, string][] = [
   ['simple_theory', 'Simplify theory'],
@@ -21,6 +22,7 @@ interface Props {
 export function Settings({ settings, onChange, onError }: Props) {
   const { user, logout } = useAccount()
   const sheet = useRef<HTMLDialogElement>(null)
+  const [timesClosed, setTimesClosed] = useState(0)
   const { pathname } = useLocation()
   const close = () => sheet.current?.close()
 
@@ -33,7 +35,8 @@ export function Settings({ settings, onChange, onError }: Props) {
       </button>
 
       {/* a tap that lands on the dialog itself, not on what's in it, is a tap beside the sheet */}
-      <dialog ref={sheet} className="settings-sheet" aria-labelledby="settings-title" onClick={(e) => { if (e.target === e.currentTarget) close() }}>
+      <dialog ref={sheet} className="settings-sheet" aria-labelledby="settings-title"
+        onClose={() => setTimesClosed((n) => n + 1)} onClick={(e) => { if (e.target === e.currentTarget) close() }}>
         <div>
           <header>
             <h2 id="settings-title">Settings</h2>
@@ -47,6 +50,8 @@ export function Settings({ settings, onChange, onError }: Props) {
           ))}
           {/* on a computer your name in the header leads there */}
           {user && pathname !== '/songs' && <Link to="/songs" className="settings-account settings-songs">Your songs</Link>}
+          {/* the key empties the form when the sheet closes */}
+          {user && <ChangePassword key={timesClosed} username={user.username} />}
           {user
             ? <button type="button" className="settings-account" onClick={() => { logout().catch(onError) }}>Sign out <span>{user.username}</span></button>
             : <AccountLink className="settings-account" />}

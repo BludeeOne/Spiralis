@@ -30,14 +30,15 @@ from app.database.connection_to_db import get_db
 from app.database.models import User
 from app.security import (
     COOKIE_NAME,
-    MAX_PASSWORD_BYTES,
     SESSION_DAYS,
     as_utc,
+    check_password,
     create_session,
     current_user,
-    end_all_sessions,
     end_session,
+    find_user,
     hash_password,
+    set_password,
     verify_password,
 )
 
@@ -46,16 +47,6 @@ router = APIRouter(prefix="/api/auth", tags=["auth"])
 
 USERNAME_RE = re.compile(r"^[A-Za-z0-9_.-]{3,32}$")
 EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
-
-
-def _check_password(password: str) -> str:
-    if len(password) < 8:
-        raise ValueError("Password must be at least 8 characters")
-
-    if len(password.encode()) > MAX_PASSWORD_BYTES:
-        raise ValueError(f"Password must be at most {MAX_PASSWORD_BYTES} bytes")
-
-    return password
 
 
 class SignupIn(BaseModel):
@@ -86,7 +77,7 @@ class SignupIn(BaseModel):
     @field_validator("password")
     @classmethod
     def _password(cls, value: str) -> str:
-        return _check_password(value)
+        return check_password(value)
 
 
 class LoginIn(BaseModel):
@@ -101,7 +92,7 @@ class PasswordIn(BaseModel):
     @field_validator("new_password")
     @classmethod
     def _password(cls, value: str) -> str:
-        return _check_password(value)
+        return check_password(value)
 
 
 class UserOut(BaseModel):
@@ -164,16 +155,7 @@ def signup(body: SignupIn, response: Response, db: Session = Depends(get_db)):
 @router.post("/login", response_model=UserOut)
 def login(body: LoginIn, response: Response, db: Session = Depends(get_db)):
     # usernames and emails are both accepted here
-    who = body.login.strip().lower()
-
-    user = db.scalar(
-        select(User).where(
-            or_(
-                func.lower(User.username) == who,
-                User.email == who
-            )
-        )
-    )
+    user = find_user(db, body.login)
 
     if user is None or not verify_password(body.password, user.password_hash):
         raise HTTPException(401, "Wrong username or password")
@@ -209,10 +191,5 @@ def change_password(
     if not verify_password(body.current_password, user.password_hash):
         raise HTTPException(400, "Current password is wrong")
 
-    user.password_hash = hash_password(body.new_password)
-
-    db.add(user)
-    db.commit()
-
     # log out other browsers but keep the current session
-    end_all_sessions(db, user, keep=token)
+    set_password(db, user, body.new_password, keep=token)

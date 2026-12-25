@@ -13,7 +13,7 @@ function getErrorMessage(detail: unknown): string {
     if (Array.isArray(detail)) {
         return detail.map((err: { loc?: (string | number)[]; msg: string }) => {
             const field = err.loc?.at(-1)
-            const message = err.msg
+            const message = err.msg.replace('Value error, ', '')
 
             if (field === 'password') return `Password: ${message}`
             if (field === 'username') return `Username: ${message}`
@@ -141,6 +141,18 @@ export async function login(login: string, password: string): Promise<User> {
   }
 
     return res.json()
+}
+
+/** Changes the password. Every other device is signed out. */
+export async function changePassword(current: string, next: string): Promise<void> {
+    const res = await fetch('/api/auth/password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ current_password: current, new_password: next }),
+    })
+    if (res.status === 401) throw new Error('You are no longer signed in. Refresh the page, then sign in to change your password.')
+    if (res.status === 400 || res.status === 422) throw new Error(getErrorMessage((await res.json()).detail))
+    if (!res.ok) throw new Error('Could not change your password. Please try again.')
 }
 
 export async function signup(username: string, email: string, password: string): Promise<User> {

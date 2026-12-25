@@ -19,7 +19,7 @@ Each source file starts with a header explaining the science or logic behind it.
 | **Home** (`/`) | An animated Circle of Fifths, with major keys in gold, relative minors in blue, and diminished chords in red. The whole visual spins in over a star field. |
 | **Listen** (`/listen`) | The main workspace. Play guitar into your mic and see detected chords, keys, Roman-numeral progressions, next-chord suggestions, BPM, a tuner, fitting scales, and a fretboard showing the current key. |
 | **Your songs** (`/songs`) | The songs saved to your account: open one on the Listen page, rename it or delete it. Your name in the header leads here. |
-| **Sign in** (`/login`) | Create an account or sign in. Signing out is in the Listen page's settings. The header shows who is signed in. Passwords are bcrypt-hashed, and sessions are handled through an httpOnly cookie. |
+| **Sign in** (`/login`) | Create an account or sign in. Signing out and changing your password are in the Listen page's settings. The header shows who is signed in. Passwords are bcrypt-hashed, and sessions are handled through an httpOnly cookie. |
 
 ![The Listen board mid-session](docs/screenshots/listen.jpg)
 
@@ -96,6 +96,7 @@ If the site was running while you pulled, stop both terminals and start them aga
 | `Cannot find package '...'` from `npm run dev` | Run `npm install` in `frontend/`, then try again. |
 | `ModuleNotFoundError` or `command not found: uvicorn` | Run `source venv/bin/activate` in `backend/`. If it still fails, run `pip install -r requirements.txt`. |
 | The page opens but listening, chords, or sign in fail | The backend isn't running. Check terminal 1. |
+| You forgot your password | In `backend/`, with the venv active, run `python -m app.reset_password` followed by your username. |
 
 The SQLite database (`backend/app/spiralis.db`) is created automatically on the first run and is git-ignored. To use a different database, set `SPIRALIS_DB_URL`.
 
@@ -221,6 +222,7 @@ backend/
     audio/detection.py   Essentia signal processing
     theory_bridge.py     detection output → theory engine
     security.py          password hashing, sessions
+    reset_password.py    a command that sets a forgotten password
     database/            SQLAlchemy connection + models
   theory/                the theory engine (handwritten)
   tests/
@@ -283,7 +285,7 @@ Authentication is handled by the FastAPI backend.
 - **Login errors don't reveal registered accounts.** A failed login returns the same message, "Wrong username or password," regardless of whether the username or password was incorrect.
 - **Signup validation:** usernames must be 3–32 characters and use letters, numbers, `_`, `.`, or `-`. Emails must be valid, and passwords must be at least 8 characters.
 
-**Before deploying this publicly:** HTTPS needs to be enabled and the cookie's `secure` flag turned on. Login rate limiting, password resets, and email verification are also still needed.
+**Before deploying this publicly:** HTTPS needs to be enabled and the cookie's `secure` flag turned on. Login rate limiting, password resets by email, and email verification are also still needed.
 
 ---
 
