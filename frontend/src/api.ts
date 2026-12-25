@@ -6,7 +6,7 @@ import type { SongContent } from './session/songDraft'
 import type { Style } from './session/styles'
 import type { AnalyzeResponse, ChordShape, HistoryItem, KeyShape, SavedSong, ScaleResponse, Settings, Suggestion, TypedResponse, User } from './types'
 
-//turns a FastAPI error into a sentence, for login and typed chords
+//turns a FastAPI error into a sentence, for login and chords
 function getErrorMessage(detail: unknown): string {
     if (typeof detail === 'string') return detail
 
@@ -32,8 +32,9 @@ export async function nameHeard(heard: Heard | null, history: HistoryItem[], sty
   const res = await fetch('/api/heard', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ ...(heard ?? { chroma: null, pcs: [], bass: null }), history: history.slice(-32), style }),
+    body: JSON.stringify({ ...(heard ?? { chroma: null, pcs: [], bass: null }), history, style }),
   })
+  if (res.status === 422) throw new Error(getErrorMessage((await res.json()).detail))
   if (!res.ok) throw new Error(`The backend returned ${res.status}. Check the uvicorn terminal for the traceback.`)
   return res.json()
 }

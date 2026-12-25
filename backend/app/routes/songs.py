@@ -18,7 +18,7 @@ from sqlalchemy.orm import Session
 
 from app.database.connection_to_db import get_db
 from app.database.models import Song, User
-from app.schemas import HistoryItem
+from app.schemas import MAX_SONG_CHORDS, HistoryItem
 from app.security import as_utc, current_user
 from theory.styles import STYLES
 
@@ -28,7 +28,7 @@ router = APIRouter(prefix="/api/songs", tags=["songs"])
 
 class SongIn(BaseModel):
     title: str = Field(default="", max_length=120)
-    chords: list[HistoryItem] = Field(min_length=1, max_length=1000)
+    chords: list[HistoryItem] = Field(min_length=1, max_length=MAX_SONG_CHORDS)
     key_name: str | None = Field(default=None, max_length=32)
     style: str | None = None
     guitar: str | None = Field(default=None, max_length=16)
