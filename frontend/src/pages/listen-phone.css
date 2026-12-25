@@ -10,7 +10,6 @@
   /* the part on show fills the window */
   .listen:not([data-tab='fretboard']) .theory-space, .guitar-space { flex: 1; }
   .listen[data-tab='fretboard'] .theory-space { padding-bottom: 0; }
-  .listen[data-tab='tuner'] .now-tuner { border-top: 0; }
 
   /* one row on top: the logo, the settings and the microphone */
   .nav.nav-listen { padding-block: 5px; }
@@ -117,6 +116,35 @@
   .try-turn { display: flex; align-items: center; justify-content: space-between; width: 100%; margin-top: -8px; }
   .try-turn button { flex: 0 1 44px; height: 44px; padding: 0; border: 0; background: none; color: var(--cream); font-size: 20px; }
   .try-turn span { color: var(--muted); font: 600 15px/1 var(--display); white-space: nowrap; }
+
+  /* the tuner: the note in big, the ruler, and the headstock in what's left of the window */
+  .listen[data-tab='tuner'] .theory-space { padding-bottom: 0; }
+  .listen[data-tab='tuner'] .now-playing { background: none; box-shadow: none; }
+  .now-playing > .now-tuner { flex-flow: column; align-items: stretch; box-sizing: border-box; height: calc(100svh - 54px - var(--tabs)); min-height: 480px; padding: 8px 0 0; border-top: 0; }
+  .tuner-reading { text-align: center; color: var(--cream); }
+  .tuner-reading.in-tune { color: #5cf0a5; }
+  .tuner-reading.held { opacity: .65; }
+  .tuner-reading p { margin: 0; font: 600 22px/1.2 var(--button); }
+  .tuner-reading p:first-child { color: var(--muted); font: 500 16px/1.2 var(--body); font-variant-numeric: tabular-nums; }
+  .tuner-reading strong { display: block; font: 600 min(140px, 17svh)/1 var(--display); }
+  .tuner-ruler { flex: none; box-sizing: border-box; width: auto; }
+  .tuner-head { flex: 1; min-height: 0; margin-top: 20px; overflow: visible; }
+  .tuner-peg :is(path, circle) { fill: var(--black); stroke: var(--cream); stroke-width: 2.4; stroke-linejoin: round; }
+  .tuner-peg .tuner-key { fill: #2a2533; }
+  .tuner-peg circle { fill: var(--panel); stroke: #8d7fe0; stroke-width: 2; }
+  .tuner-peg text { fill: var(--cream); font: 600 23px var(--display); text-anchor: middle; dominant-baseline: central; }
+  .tuner-wood { fill: #3a1d10; stroke: var(--cream); stroke-width: 4; stroke-linejoin: round; }
+  .tuner-neck { fill: #1b1122; stroke: var(--cream); stroke-width: 4; }
+  .tuner-string path { fill: none; stroke: #fff3dc; }
+  .tuner-string circle { fill: var(--cream); stroke: var(--ink); stroke-width: 2.4; }
+  .tuner-string .tuner-post { fill: var(--ink); stroke: none; }
+  /* gold while you turn its peg, green once it's right */
+  .tuner-head .current { --lit: var(--gold); }
+  .tuner-head .in-tune { --lit: #5cf0a5; }
+  .tuner-peg.current :is(path, circle) { stroke: var(--lit); }
+  .tuner-peg.current :is(circle, .tuner-key), .tuner-string.current circle { fill: var(--lit); }
+  .tuner-peg.current text { fill: var(--ink); }
+  .tuner-string.current path { stroke: var(--lit); stroke-width: 3.4; }
 
   .style-panel { position: fixed; top: auto; right: 8px; bottom: calc(var(--tabs) + 8px); left: 8px; box-sizing: border-box; width: auto; max-height: 70svh; overflow-y: auto; }
 
