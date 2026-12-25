@@ -36,3 +36,12 @@ test('ends with the page at full size and the frame out of sight', () => {
     assert.equal(hazeCleared, 1)
     assert.ok(left < -8 && top < -8 && right > 1448 && bottom > 908)
 })
+
+test('the string shakes, but the sides of the frame stay straight while the page zooms in', () => {
+    assert.ok(Math.abs(at(PLUCK + 0.03).bow) > 5)
+
+    for (let time = GROW; time <= END; time += 0.05) {
+        // also when the string was plucked just before, as on a slow connection
+        assert.equal(openingFrame({ time, sincePluck: 0.03, width: 1440, height: 900, nameWidth: 500 }).bow, 0)
+    }
+})
