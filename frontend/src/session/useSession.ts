@@ -36,7 +36,7 @@ export function useSession() {
   const [instrument, setInstrument] = useState<Instrument>(draft?.guitar ?? 'acoustic')
   const [capo, setCapo] = useState(draft?.capo ?? 0) // 0 is no capo
   const [style, setStyle] = useState<Style | null>(draft?.style ?? null) // null is any style
-  const [pickedKey, setPickedKey] = useState<PickedKey | null>(null) // null finds the key from the chords
+  const [pickedKey, setPickedKey] = useState<PickedKey | null>(draft?.picked_key ?? null) // null finds the key from the chords
 
   // the mic callbacks read the latest history from here without being rebuilt
   const historyRef = useRef(history)

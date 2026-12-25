@@ -3,6 +3,7 @@
  * Change a field there -> change it here, or the panels silently show blanks.
  */
 import type { Instrument } from './session/guitars'
+import type { PickedKey } from './session/keyPick'
 import type { Style } from './session/styles'
 
 export type PitchClass = number
@@ -92,6 +93,7 @@ export interface SavedSong {
   style: Style | null
   guitar: Instrument
   capo: number
+  picked_key: PickedKey | null // null when Spiralis found the key
   updated_at: string
 }
 
