@@ -29,6 +29,20 @@ def test_scripts_cannot_read_the_cookie(browser):
     assert "samesite=lax" in cookie
 
 
+def test_the_cookie_is_not_secure_by_default_so_local_http_still_works(browser):
+    # local dev and `npm run phone` reach the backend over plain http
+    cookie = browser().post("/api/auth/signup", json=ERIN).headers["set-cookie"].lower()
+    assert "secure" not in cookie
+
+
+def test_the_cookie_is_marked_secure_in_production(browser, monkeypatch):
+    import app.routes.auth as auth
+
+    monkeypatch.setattr(auth, "SECURE_COOKIES", True)
+    cookie = browser().post("/api/auth/signup", json=ERIN).headers["set-cookie"].lower()
+    assert "secure" in cookie
+
+
 @pytest.mark.parametrize(
     "change",
     [

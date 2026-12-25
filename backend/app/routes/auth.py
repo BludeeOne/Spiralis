@@ -30,6 +30,7 @@ from app.database.connection_to_db import get_db
 from app.database.models import User
 from app.security import (
     COOKIE_NAME,
+    SECURE_COOKIES,
     SESSION_DAYS,
     as_utc,
     check_password,
@@ -116,7 +117,7 @@ def _set_cookie(response: Response, token: str) -> None:
         max_age=SESSION_DAYS * 24 * 3600,
         httponly=True,
         samesite="lax",
-        secure=False,  # use True when running behind https
+        secure=SECURE_COOKIES,  # True behind https in production (SPIRALIS_SECURE_COOKIES)
         path="/",
     )
 
@@ -173,7 +174,8 @@ def logout(
     db: Session = Depends(get_db),
 ):
     end_session(db, token)
-    response.delete_cookie(COOKIE_NAME, path="/")
+    # match the attributes used when the cookie was set, so the browser clears it
+    response.delete_cookie(COOKIE_NAME, path="/", httponly=True, samesite="lax", secure=SECURE_COOKIES)
 
 
 @router.get("/me", response_model=UserOut)
