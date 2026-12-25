@@ -1,11 +1,12 @@
 /** ChordShapes.tsx — a chord's name and the ways to finger it, one at a time, with arrows to the others. Click one to hear it */
-import { useState, type CSSProperties } from 'react'
+import { useState } from 'react'
 
 import { slashBass } from '../../session/chordShape'
 import { strumNotes, type WalkNote } from '../../session/scaleWalk'
 import { useShapes } from '../../session/useShapes'
 import type { PitchClass } from '../../types'
 import { ChordDiagram } from './ChordDiagram'
+import { ChordName } from './ChordName'
 
 interface Props {
   name: string
@@ -30,13 +31,7 @@ export function ChordShapes({ name, root, suffix, capo, frets, leftHanded, onHea
   // the empty box keeps the chord's name in place while the shapes load
   return (
     <>
-      <p className="chord-name" style={{ '--letters': name.length } as CSSProperties}>
-        {name}
-        {/* all of them in one spot, so the arrows stay under the pointer when the name changes */}
-        <span className="chord-bass">
-          {[...new Set(basses)].map((bass) => <span key={bass} style={{ visibility: bass === basses[i] ? undefined : 'hidden' }}>{bass}</span>)}
-        </span>
-      </p>
+      <ChordName name={name} basses={basses} at={i} />
       <div className="chord-shapes">
         {shape && (
           <button type="button" className="chord-hear" onClick={() => onHear(strumNotes(shape, capo))}>

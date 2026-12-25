@@ -11,7 +11,7 @@ Graceful degradation
   or something straight up failed
 """
 from app.schemas import TheoryResult
-from theory import chords, circle_of_fifths, fingerings, notes, progressions, scales, styles
+from theory import chords, circle_of_fifths, fingerings, keyboard, notes, progressions, scales, styles
 
 
 def _flats(key):
@@ -287,6 +287,11 @@ def spell(pcs, key, chord=None):
 def chord_shapes(root, suffix):
     """return ways to finger a chord on the guitar, the best one first"""
     return fingerings.chord_shapes(root, suffix)
+
+
+def chord_keys(root, suffix):
+    """return ways to play a chord on the piano, the easiest first"""
+    return keyboard.chord_shapes(root, suffix)
 
 
 def scale_positions(scale_root, scale_type):

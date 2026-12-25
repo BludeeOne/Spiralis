@@ -58,7 +58,7 @@ export default function Listen() {
   // the phone has no piano: a song saved with one opens there on the acoustic
   const phone = usePhone()
   const piano = instrument === 'piano' && !phone
-  // until the chords have keyboards of their own, the piano shows them on the acoustic, without a capo
+  // until the piano has a sound of its own, the style panel plays its chords on the acoustic, without a capo
   const guitar: GuitarName = instrument === 'piano' ? 'acoustic' : instrument
   const capo = piano ? 0 : Math.min(keptCapo, GUITARS[guitar].maxCapo)
   const { scalePick, showBorrowed, highlights } = views[piano ? 'piano' : 'guitar']
@@ -251,7 +251,7 @@ export default function Listen() {
               {/* big name = last committed chord; the notes beside it = what's being heard right now */}
               <ChordPanel live={committed?.chord ?? null} notes={heard?.notes ?? []} keyInfo={committed?.key ?? null} listening={mic.listening}
                 selected={selected !== null ? history[selected] ?? null : null} pending={pending.has('identify_chord')}
-                capo={capo} frets={GUITARS[guitar].frets} leftHanded={leftHanded} onHear={example.strum} />
+                piano={piano} capo={capo} frets={GUITARS[guitar].frets} leftHanded={leftHanded} onHear={example.strum} />
               {!piano && <Tuner gate={mic.gate} analyser={example.ringing ? null : mic.analyser} leftHanded={leftHanded} />}
               <Song history={history} keyInfo={committed?.key ?? null} progression={committed?.progression ?? []} name={committed?.progression_name ?? null}
                 selected={selected} onSelect={setSelected} onAdd={addChords} onRemove={removeChord} onClear={clearSong}
@@ -259,7 +259,7 @@ export default function Listen() {
             </div>
             <TryNext suggestions={suggestions} keyInfo={committed?.key ?? null} style={style}
               styleButton={styleButton} stylesOpen={stylesOpen} onStyles={() => setStylesOpen(!stylesOpen)} onAdd={addChord}
-              capo={capo} frets={GUITARS[guitar].frets} leftHanded={leftHanded} onHear={example.strum} />
+              piano={piano} capo={capo} frets={GUITARS[guitar].frets} leftHanded={leftHanded} onHear={example.strum} />
           </div>
         </div>
       </section>

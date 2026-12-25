@@ -27,6 +27,17 @@ export interface ChordShape {
   fingers: number[] // 1 index to 4 pinky, 0 for none
 }
 
+// one way to play a chord on the piano, low notes first
+export interface KeyShape {
+  left: KeyNote[] // empty when the right hand plays it alone
+  right: KeyNote[]
+}
+
+export interface KeyNote {
+  midi: number // middle C is 60
+  finger: number // 1 thumb to 5 little finger
+}
+
 export interface StringPositions {
   string: number //key "string" strings are 0-5
   frets: number[] //list of numbers
