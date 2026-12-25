@@ -12,6 +12,7 @@ import { usePicked } from '../audio/usePicked'
 import { useScaleExample } from '../audio/useScaleExample'
 import { GUITARS, type GuitarName } from '../session/guitars'
 import { scaleName } from '../session/scalePick'
+import { rememberTour, tourSeen } from '../session/tour'
 import { useDismiss } from '../session/useDismiss'
 import { useOnScreen } from '../session/useOnScreen'
 import { MAX_SONG_CHORDS } from '../session/songDraft'
@@ -34,6 +35,7 @@ import { PhoneTabs } from '../components/listen/PhoneTabs'
 import { phoneTab } from '../components/listen/phoneTab'
 import { Song } from '../components/listen/Song'
 import { StylePanel } from '../components/listen/StylePanel'
+import { Tour } from '../components/listen/Tour'
 import { TryNext } from '../components/listen/TryNext'
 import { Tuner } from '../components/listen/Tuner'
 import {Fretboard} from '../components/listen/Fretboard'
@@ -41,6 +43,7 @@ import { Settings } from '../components/shared/Settings'
 import './listen.css'
 import './listen-sky.css'
 import './listen-phone.css'
+import './listen-tour.css'
 
 
 // this commit weak is for upstrokes, currently trying to focus on down strokes, will see if turning off upstrokes fucks anything
@@ -200,6 +203,14 @@ export default function Listen() {
     song.clear()
   }
 
+  // for someone new: a browser that hasn't shown it, and no song on the page
+  const [touring, setTouring] = useState(() => !tourSeen() && !history.length)
+  const endTour = () => {
+    rememberTour()
+    setTouring(false)
+    if (historyRef.current.length === 1) clearSong() // only the star the tour asked for, not a song
+  }
+
   const removeChord = (i: number) => {
     setSelected(null)
     rework((chords) => chords.filter((_, j) => j !== i))
@@ -320,6 +331,7 @@ export default function Listen() {
       </section>
 
       <PhoneTabs current={tab} />
+      {touring && tab === 'chart' && <Tour keyInfo={history.length ? committed?.key ?? null : null} simple={simpleTheory} onEnd={endTour} />}
     </main>
   )
 }

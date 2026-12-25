@@ -25,6 +25,7 @@ Each source file starts with a header explaining the science or logic behind it.
 
 ### Highlights
 
+- **A tour for someone new.** The first visit to the Listen page starts with a short tour: tap a star, see what lights up, and learn what home is and how to finger the chord.
 - **Strum detection in the browser.** The main chord display only updates on a strong strum. A smaller live display still shows what's being heard between strums. BPM is calculated using the spacing between strong strums.
 - **A  music theory engine** (`backend/theory/`). Chord identification uses overtone-aware chroma templates covering 15 chord types across 12 roots. From there, the application estimates keys, calculates Roman numerals, suggests possible next chords, fits scales, and finds fretboard positions.
 - **A fretboard that follows the music.** The fretboard displays scale tones across 12 frets, with root notes highlighted in gold. A dropdown lights up the 3rds, 5ths, 7ths, and 9ths. It follows the key it hears, or the one you pick.
