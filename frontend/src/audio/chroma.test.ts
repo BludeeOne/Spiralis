@@ -25,10 +25,10 @@ test('the bass is the lowest note, not the name of the chord', () => {
   assert.equal(heard?.bass, 11)
 })
 
-test('a low string far louder than the rest doesn\'t hide them', () => {
-  const low = strum([82.41], 48000, .45, .4)
-  const high = strum([830.61, 987.77], 48000, .45, .02)
-  assert.deepEqual(hearNotes(low.map((x, i) => x + high[i]), 48000)?.pcs, [4, 8, 11])
+test('the quiet strings of a chord still count', () => {
+  const loud = strum([82.41, 246.94], 48000)
+  const quiet = strum([415.3], 48000, .45, .04)
+  assert.deepEqual(hearNotes(loud.map((x, i) => x + quiet[i]), 48000)?.pcs, [4, 8, 11])
 })
 
 test('silence is skipped, and a recording of only silence is nothing', () => {

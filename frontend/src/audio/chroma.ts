@@ -4,16 +4,17 @@
  *   samples -> frames -> window -> FFT -> peaks -> 12 pitch classes -> average
  *
  * The same path as backend/app/audio/detection.py, written from the general
- * method instead of Essentia's code. The numbers it shares with that file have
- * to stay the same for both to hear the same chords.
+ * method instead of Essentia's code, with one difference: Essentia squares how
+ * strong each peak is, which lets one or two loud strings drown out the rest of
+ * the chord. LOUDNESS does the opposite and brings the quiet strings forward.
  */
 const FRAME = 4096 // must be a power of 2 for the FFT
 const HOP = 2048
 const MIN_HZ = 40
 const MAX_HZ = 5000
-const SPLIT_HZ = 500       // below and above count equally, so loud bass strings don't drown the rest
 const MIN_PEAK = 1e-5
 const MAX_PEAKS = 100
+const LOUDNESS = .7        // 1 counts a peak as strong as it is, lower evens out loud and quiet
 const BASS_CUTOFF = .25    // the bass is the lowest peak at least this strong next to the strongest
 const PART_SEC = .5
 const SILENCE = 1e-3
@@ -98,19 +99,16 @@ const toMax = (values: number[]) => {
 }
 
 function foldPeaks(peaks: Peak[]): number[] {
-  const low = new Array<number>(12).fill(0)
-  const high = new Array<number>(12).fill(0)
+  const notes = new Array<number>(12).fill(0)
 
   for (const { hz, size } of peaks) {
     const pc = pitchClass(hz)
     const nearest = Math.round(pc)
-    const band = hz < SPLIT_HZ ? low : high
     // a peak between two notes counts for less
-    band[nearest % 12] += (size * Math.cos(Math.PI * (pc - nearest))) ** 2
+    notes[nearest % 12] += (size * Math.cos(Math.PI * (pc - nearest))) ** LOUDNESS
   }
 
-  const [a, b] = [toMax(low), toMax(high)]
-  return toMax(a.map((v, i) => v + b[i]))
+  return toMax(notes)
 }
 
 function lowest(peaks: Peak[]): number | null {
