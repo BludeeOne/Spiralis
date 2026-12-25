@@ -11,10 +11,13 @@ const TABS: { tab: PhoneTab; label: string; icon: ReactNode }[] = [
   { tab: 'tuner', label: 'Tuner', icon: <path d="M8 2v7a4 4 0 0 0 8 0V2M12 13v9" /> },
 ]
 
-export function PhoneTabs({ current }: { current: PhoneTab }) {
+// in place of the star chart, when the settings say so
+const SHAPES = { label: 'Chords', icon: <><path d="M4 4h16M4 12h16M4 20h16M4 4v16M12 4v16M20 4v16" /><circle cx="12" cy="8" r="2.6" fill="currentColor" /></> }
+
+export function PhoneTabs({ current, shapes }: { current: PhoneTab; shapes: boolean }) {
   return (
     <nav className="phone-tabs" aria-label="Listen">
-      {TABS.map(({ tab, label, icon }) => (
+      {TABS.map((each) => (shapes && each.tab === 'chart' ? { ...each, ...SHAPES } : each)).map(({ tab, label, icon }) => (
         <Link key={tab} to={{ hash: tab }} aria-current={tab === current ? 'page' : undefined} onClick={() => scrollTo(0, 0)}>
           <svg viewBox="0 0 24 24" aria-hidden="true">{icon}</svg>
           {label}

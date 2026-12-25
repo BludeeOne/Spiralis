@@ -1,0 +1,42 @@
+/* listen-shapes.css - the Listen page without the star chart: every fingering of the chord at once, on plain black */
+.theory-space:has(.shapes)::before { background: none; }
+.shapes .chord-diagram :is(.chord-diagram-open, .chord-diagram-dot circle) { fill: currentColor; }
+.shapes .chord-diagram .chord-diagram-finger { fill: var(--ink); }
+.all-shapes-list { display: grid; align-items: start; }
+.all-shapes-list .hear-shape { display: block; }
+
+@media (min-width: 701px) {
+  .board.shapes { grid-template: "key key" auto "chord chord" auto "next next" auto "tuner song" auto / minmax(0, 1fr) minmax(0, 1fr); gap: 0 56px; }
+  .shapes .now-playing { display: contents; }
+  .shapes .now-key { grid-area: key; min-height: 0; padding: 0; }
+  .shapes .now-key h2 { display: none; }
+  .shapes .now-playing > .now-chord { grid-area: chord; border-top: 0; }
+  .shapes .now-playing > .all-shapes { display: grid; grid-template: auto / 170px minmax(0, 1fr); align-items: center; gap: 0 24px; padding: 14px 0; }
+  .shapes .all-shapes .chord-name { align-self: center; margin: 0; font-size: min(8rem, 15rem / var(--letters)); }
+  .all-shapes-list { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; min-height: 214px; }
+  .all-shapes-list .hear-shape { width: 100%; max-width: 210px; }
+  .shapes .try-next { grid-area: next; margin-bottom: 14px; }
+  .shapes .now-tuner { grid-area: tuner; }
+  .shapes .song { grid-area: song; }
+  .shapes .now-playing:not(:has(.now-tuner)) > .song { grid-column: 1 / -1; } /* the piano has no tuner */
+  .shapes .now-playing > :is(.now-tuner, .song) { padding-top: 12px; border-top: 1.5px solid #6a5fb8; }
+}
+@media (min-width: 701px) and (max-width: 1280px) {
+  .board.shapes { grid-template: "key" auto "chord" auto "next" auto "tuner" auto "song" auto / minmax(0, 1fr); }
+}
+@media (min-width: 701px) and (max-width: 1000px) {
+  .shapes .now-playing > .all-shapes { grid-template-columns: 110px minmax(0, 1fr); }
+  .shapes .all-shapes .chord-name { font-size: min(6rem, 9.5rem / var(--letters)); }
+  .all-shapes-list { gap: 10px; min-height: 0; }
+}
+
+@media (max-width: 700px) {
+  .shapes .now-key { position: static !important; }
+  .shapes .now-playing { background: none; box-shadow: none; }
+  .shapes .now-playing > .all-shapes { display: grid; grid-template: auto / 88px minmax(0, 1fr); align-items: center; gap: 12px; }
+  .theory-space .all-shapes .chord-name:not(.notes-only) { align-self: center; margin: 0; font-size: min(84px, 132px / var(--letters)); }
+  .all-shapes-list { grid-template-columns: 1fr 1fr; gap: 2px 12px; }
+  .shapes .try-chords { grid-auto-flow: row; gap: 6px; }
+  .shapes .try-chords li { display: grid; grid-template-columns: 88px 1fr 1fr; align-items: center; gap: 12px; }
+  .shapes .try-add { min-width: 0; margin: 0; padding: 0; text-align: left; font-size: 34px; }
+}

@@ -28,6 +28,13 @@ export interface ChordShape {
   fingers: number[] // 1 index to 4 pinky, 0 for none
 }
 
+// a chord of the chord book, as the server sends it
+export interface BookEntry {
+  root: PitchClass
+  suffix: string
+  shapes: ChordShape[]
+}
+
 // one way to play a chord on the piano, low notes first
 export interface KeyShape {
   left: KeyNote[] // empty when the right hand plays it alone
@@ -99,6 +106,7 @@ export interface SavedSong {
 
 // the choices an account remembers
 export interface Settings {
+  chord_shapes: boolean // all of a chord's fingerings instead of the star chart
   left_handed: boolean
   simple_guitar: boolean
 }

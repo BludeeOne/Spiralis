@@ -27,6 +27,7 @@ import { useSettings } from '../session/useSettings'
 import { useSong } from '../session/useSong'
 import type { HistoryItem, PitchClass, ScaleResponse } from '../types'
 
+import { AllShapes } from '../components/listen/AllShapes'
 import { ChordPanel } from '../components/listen/ChordPanel'
 import { Constellation } from '../components/listen/Constellation'
 import { GuitarPicker } from '../components/listen/GuitarPicker'
@@ -48,6 +49,7 @@ import { Settings } from '../components/shared/Settings'
 import './listen.css'
 import './listen-sky.css'
 import './listen-phone.css'
+import './listen-shapes.css'
 import './listen-tour.css'
 
 
@@ -297,6 +299,9 @@ export default function Listen() {
   )
 
   const shown = player.at ?? selected // the theory follows the song while it plays
+  const shownChord = shown !== null ? history[shown] ?? null : null
+  const shapes = settings.chord_shapes && !touring // the tour is about the stars
+  const fingered = shapes && !piano ? shownChord ?? committed?.chord : null
 
   // so you can see which notes land on the chord you are playing over
   const playedChord = player.at === null ? undefined : history[player.at]
@@ -318,18 +323,23 @@ export default function Listen() {
 
           {alert && <p className="alert" role="alert">{alert}</p>}
 
-          <div className="board">
-            <Constellation keyInfo={committed?.key ?? null} song={history} selected={shown} suggestions={suggestions} onAdd={addChord} />
+          <div className={shapes ? 'board shapes' : 'board'}>
+            {!shapes && <Constellation keyInfo={committed?.key ?? null} song={history} selected={shown} suggestions={suggestions} onAdd={addChord} />}
             <div className="now-playing">
               <KeyPanel {...keyChoice} />
               {/* big name = last committed chord; the notes beside it = its fingering's, or on the piano what's being heard right now */}
-              <ChordPanel live={committed?.chord ?? null} notes={heard?.notes ?? []} keyInfo={committed?.key ?? null} listening={mic.listening}
-                selected={shown !== null ? history[shown] ?? null : null} pending={pending.has('identify_chord')}
-                piano={piano} capo={capo} frets={GUITARS[guitar].frets} leftHanded={leftHanded} onHear={example.strum} />
+              {fingered ? (
+                <AllShapes key={`${fingered.root}${fingered.suffix} ${capo}`} chord={fingered} keyInfo={committed?.key ?? null}
+                  capo={capo} frets={GUITARS[guitar].frets} leftHanded={leftHanded} onHear={example.strum} />
+              ) : (
+                <ChordPanel live={committed?.chord ?? null} notes={heard?.notes ?? []} keyInfo={committed?.key ?? null} listening={mic.listening}
+                  selected={shownChord} stars={!shapes} pending={pending.has('identify_chord')}
+                  piano={piano} capo={capo} frets={GUITARS[guitar].frets} leftHanded={leftHanded} onHear={example.strum} />
+              )}
               {!piano && <Tuner gate={mic.gate} analyser={sounding ? null : mic.analyser} leftHanded={leftHanded} />}
               {!phone && songSoFar}
             </div>
-            <TryNext suggestions={suggestions} keyInfo={committed?.key ?? null} style={style}
+            <TryNext each={shapes ? 2 : undefined} suggestions={suggestions} keyInfo={committed?.key ?? null} style={style}
               styleButton={styleButton} stylesOpen={stylesOpen} onStyles={() => setStylesOpen(!stylesOpen)} onAdd={addChord}
               piano={piano} capo={capo} frets={GUITARS[guitar].frets} leftHanded={leftHanded} onHear={example.strum} />
           </div>
@@ -371,7 +381,7 @@ export default function Listen() {
       </section>
 
       {player.playing && <SongBar chords={history} keyInfo={committed?.key ?? null} player={player} bpm={bpm ?? START_BPM} onBpm={setBpm} />}
-      <PhoneTabs current={tab} />
+      <PhoneTabs current={tab} shapes={shapes} />
       {touring && <Tour keyInfo={history.length ? committed?.key ?? null : null} piano={piano} tab={tab}
         settings={settings} onSetting={changeSetting} listening={mic.listening} onEnd={endTour} />}
     </main>

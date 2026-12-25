@@ -12,6 +12,8 @@ const LABELS: [keyof Choices, string][] = [
   ['left_handed', 'Left-handed'],
 ]
 
+const CHORD_VIEWS = [[false, 'Stars'], [true, 'Shapes']] as const
+
 interface Props {
   settings: Choices
   onChange: (name: keyof Choices, on: boolean) => void
@@ -44,6 +46,15 @@ export function Settings({ settings, onChange, onError, onTour, children }: Prop
             <button type="button" onClick={close}>Done</button>
           </header>
           {children}
+          <div className="settings-view" role="radiogroup" aria-labelledby="chord-view">
+            <span id="chord-view">Chord view</span>
+            {CHORD_VIEWS.map(([shapes, label]) => (
+              <label key={label}>
+                <input type="radio" name="chord-view" checked={settings.chord_shapes === shapes} onChange={() => onChange('chord_shapes', shapes)} />
+                {label}
+              </label>
+            ))}
+          </div>
           {LABELS.map(([name, label]) => (
             <label key={name}>
               {label}
