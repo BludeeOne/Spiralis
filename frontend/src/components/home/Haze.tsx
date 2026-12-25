@@ -50,7 +50,8 @@ void main() {
     float fog = smoothstep(0.34, 0.82, clouds(p * 1.15 + 2.6 * fold + vec2(time * 0.045, 0.0)));
 
     float glow = 0.30 * exp(-pow(radius / 150.0, 1.3));
-    float reach = 0.88 * exp(-pow(radius / 520.0, 2.6));
+    // Only a thin veil close to the strings, to leave the sky to the stars.
+    float reach = 0.50 * exp(-pow(radius / 250.0, 2.2));
     float amount = clamp(radius / 125.0, 0.12, 1.0) * (glow + fog * reach) * (1.0 - pushed.z);
     // Fades out before the edges of the canvas, which would cut it off in a straight line.
     amount *= smoothstep(0.0, 130.0, dotCenter.y) * (1.0 - smoothstep(700.0, 820.0, dotCenter.y));
