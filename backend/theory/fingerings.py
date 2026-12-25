@@ -23,16 +23,30 @@ CHORD SHAPES
   their notes from the third up are really another chord: Dm7/F is F6.
   tests/theory/test_fingerings.py checks all of them.
 
+OTHER TUNINGS
+  With every string tuned down by the same amount, the hand plays the shapes of
+  a chord that much higher. When only some strings move, as in drop D, each shape
+  is refitted: the frets on those strings move the other way, and a low string
+  that the hand can't reach any more is left out.
+
 In this file
   - fret positions for a pitch class on each string
-  - chord shapes with their fingers
+  - chord shapes with their fingers, in every tuning
   - scale positions on the neck
 """
-from .chords import CHORD_TYPES
+from .chords import CHORD_TYPES, build
 from .notes import pitch_of
 
 STANDARD_TUNING = [4, 9, 2, 7, 11, 4]
 STRING_HEIGHTS = [0, 5, 10, 15, 19, 24]  #semitones above the low E string
+
+#tuning -> how far each string is turned from standard, in semitones
+TUNINGS = {
+    "standard": [0, 0, 0, 0, 0, 0],
+    "half_down": [-1, -1, -1, -1, -1, -1],
+    "whole_down": [-2, -2, -2, -2, -2, -2],
+    "drop_d": [-2, 0, 0, 0, 0, 0],
+}
 
 #Shapes are written low E string to high E: the frets, then the finger on each string.
 #x is a string that isn't played, 0 is open. Fingers go from 1 (index) to 4 (pinky),
@@ -168,6 +182,7 @@ THIRD_IN_BASS = {
 }
 
 HIGHEST_FRET = 12
+LONGEST_STRETCH = 3  #frets between the first and the last finger
 MOST_SHAPES = 4
 ENOUGH_SHAPES = 3
 CLEARLY_HIGHER = 3  #semitones between two notes before the shapes sound different
@@ -238,9 +253,121 @@ def _third_in_bass(root, suffix):
     return (_open_shape(THIRD_IN_BASS_OPEN.get(suffix, {}), root) or _up_the_neck(movable))[:1]
 
 
-def chord_shapes(root, suffix):
+def _fingers(frets):
+    """a finger for every string that is pressed, None when a hand can't hold the shape"""
+    spots = sorted((fret, string) for string, fret in enumerate(frets) if fret)
+    if not spots:
+        return [0] * len(frets)
+    first = spots[0][0]
+
+    def shares(string, other, fret):
+        """one finger can hold both strings: the index finger as a barre, another only side by side"""
+        between = frets[string:other + 1]
+        return (fret == first or other == string + 1) and all(f is not None and f >= fret for f in between)
+
+    #a finger for each string if there are enough, then a barre, then more fingers that share
+    for sharing in ((), (first,), {fret for fret, _ in spots}):
+        held = []
+        for fret, string in spots:
+            if held and held[-1][0] == fret and fret in sharing and shares(held[-1][1][-1], string, fret):
+                held[-1][1].append(string)
+            else:
+                held.append((fret, [string]))
+        if len(held) <= 4:
+            break
+    else:
+        return None
+
+    fingers = [0] * len(frets)
+    finger = 0
+    for left, (fret, strings) in zip(reversed(range(len(held))), held):
+        #each fret has its own finger, as long as enough are left for the rest
+        finger = max(finger + 1, min(1 + fret - first, 4 - left))
+        for string in strings:
+            fingers[string] = finger
+
+    return fingers
+
+
+def _notes(frets, turned):
+    """the notes of a shape, low string first"""
+    return [
+        (open_ + turn + f) % 12
+        for open_, turn, f in zip(STANDARD_TUNING, turned, frets) if f is not None
+    ]
+
+
+def _is_chord(notes, root, suffix):
+    """only the fifth may be missing, and what is left must not be all of another chord"""
+    chord, notes = build(root, suffix), set(notes)
+    if notes == chord:
+        return True
+
+    fifth = (root + CHORD_TYPES[suffix][2]) % 12
+    return chord - notes == {fifth} and all(
+        notes != build(other, kind) for other in range(12) for kind in CHORD_TYPES
+    )
+
+
+def _refit(shape, turned, root, suffix):
+    """a standard shape on a guitar with some strings turned, None when it doesn't work there"""
+    frets = [None if f is None else f - turn for f, turn in zip(shape["frets"], turned)]
+    low = next(i for i, f in enumerate(frets) if f is not None)
+
+    def works():
+        pressed = [f for f in frets if f]
+        return (
+            min(f for f in frets if f is not None) >= 0
+            and max(pressed, default=0) <= HIGHEST_FRET
+            and max(pressed, default=0) - min(pressed, default=0) <= LONGEST_STRETCH
+            and _fingers(frets) is not None
+            and _is_chord(_notes(frets, turned), root, suffix)
+        )
+
+    if not works():
+        frets[low] = None
+        if not works() or _notes(frets, turned)[0] != root:
+            return None
+
+    #open strings below the shape join in when they put the root at the bottom
+    low = next(i for i, f in enumerate(frets) if f is not None)
+    below = _notes([0] * low, turned)
+    if root in below and set(below[below.index(root):]) <= build(root, suffix):
+        frets[below.index(root):low] = [0] * (low - below.index(root))
+
+    same_hand = [f or 0 for f in frets] == [f or 0 for f in shape["frets"]]
+    return {"frets": frets, "fingers": shape["fingers"] if same_hand else _fingers(frets)}
+
+
+def chord_shapes(root, suffix, tuning="standard"):
+    """ways to play a chord in a tuning, the best one first"""
+    #what all strings share only changes which chord the hand plays
+    together = max(TUNINGS[tuning])
+    turned = [turn - together for turn in TUNINGS[tuning]]
+    root = (root - together) % 12
+    shapes = _standard_shapes(root, suffix)
+
+    if not any(turned):
+        return shapes
+
+    #when the best shape is lost, a full one with the root at the bottom takes its place
+    if not _refit(shapes[0], turned, root, suffix):
+        full = [_slide_to(_read_shape(text), root) for text in MOVABLE_SHAPES[suffix]]
+        shapes = [shape for shape in _up_the_neck(full) if _refit(shape, turned, root, suffix)][:1] + shapes
+
+    picked = []
+    sounds = []  #the same notes on a standard guitar, to compare how high they are
+    for shape in filter(None, (_refit(shape, turned, root, suffix) for shape in shapes)):
+        sound = {"frets": [None if f is None else f + turn for f, turn in zip(shape["frets"], turned)]}
+        if all(_sounds_different(sound, other) for other in sounds):
+            picked.append(shape)
+            sounds.append(sound)
+
+    return picked
+
+
+def _standard_shapes(root, suffix):
     """the best shape for a chord first, then ways to play it that sound different, going up the neck"""
-    root = root % 12
     movable = [_slide_to(_read_shape(text), root) for text in MOVABLE_SHAPES[suffix]]
     light = [_slide_to(_read_shape(text), root + low) for low, text in LIGHT_SHAPES[suffix].items()]
 

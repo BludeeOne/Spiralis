@@ -11,6 +11,7 @@ from theory.fingerings import (
     STANDARD_TUNING,
     STRING_HEIGHTS,
     THIRD_IN_BASS,
+    TUNINGS,
     chord_shapes,
     neck_positions,
     scale_positions,
@@ -49,14 +50,17 @@ def test_pentatonic_dots_never_touch(root, scale_type):
 EVERY_CHORD = [(root, suffix) for suffix in CHORD_TYPES for root in range(12)]
 
 
-def frets_of(root, suffix):
-    return [shape["frets"] for shape in chord_shapes(root, suffix)]
+in_every_tuning = pytest.mark.parametrize("tuning", TUNINGS)
 
 
-def every_shape():
+def frets_of(root, suffix, tuning="standard"):
+    return [shape["frets"] for shape in chord_shapes(root, suffix, tuning)]
+
+
+def every_shape(tuning):
     """each shape of each chord, with the strings it plays"""
     for root, suffix in EVERY_CHORD:
-        for shape in chord_shapes(root, suffix):
+        for shape in chord_shapes(root, suffix, tuning):
             strings = [i for i, f in enumerate(shape["frets"]) if f is not None]
             yield (root, suffix), shape["frets"], shape["fingers"], strings
 
@@ -91,10 +95,12 @@ def test_two_to_four_different_shapes_in_order(root, suffix):
     assert lowest == sorted(lowest)
 
 
-def test_shapes_have_the_right_notes():
-    for (root, suffix), frets, _, strings in every_shape():
+@in_every_tuning
+def test_shapes_have_the_right_notes(tuning):
+    for (root, suffix), frets, _, strings in every_shape(tuning):
         chord = f"{root}{suffix} {frets}"
-        notes = {(STANDARD_TUNING[s] + frets[s]) % 12 for s in strings}
+        open_strings = [note + turn for note, turn in zip(STANDARD_TUNING, TUNINGS[tuning])]
+        notes = {(open_strings[s] + frets[s]) % 12 for s in strings}
         fifth = (root + CHORD_TYPES[suffix][2]) % 12
 
         assert notes <= build(root, suffix), chord
@@ -105,7 +111,7 @@ def test_shapes_have_the_right_notes():
             assert all(notes != build(*other) for other in EVERY_CHORD), chord
 
         #the lowest note names the chord, so C with a low E is C/E
-        lowest = (STANDARD_TUNING[strings[0]] + frets[strings[0]]) % 12
+        lowest = (open_strings[strings[0]] + frets[strings[0]]) % 12
         if lowest != root and suffix not in ("aug", "dim7"):
             #and it must not be the usual name of another chord, the way Dm7/F is F6.
             #In the two evenly spaced chords every note could be the root
@@ -127,8 +133,9 @@ def test_every_shape_has_its_own_sound(root, suffix):
         assert (root + third - STANDARD_TUNING[0]) % 12 in {low % 12 for low, _ in heights}
 
 
-def test_shapes_can_be_strummed_and_reached():
-    for chord, frets, _, strings in every_shape():
+@in_every_tuning
+def test_shapes_can_be_strummed_and_reached(tuning):
+    for chord, frets, _, strings in every_shape(tuning):
         assert strings == list(range(strings[0], strings[-1] + 1)), (chord, frets)
         pressed = [f for f in frets if f]
         assert max(pressed) - min(pressed) <= 3, (chord, frets)
@@ -141,8 +148,9 @@ def test_first_shape_fits_above_the_highest_capo(root, suffix):
     assert max(f for f in frets_of(root, suffix)[0] if f is not None) <= 7
 
 
-def test_a_hand_can_hold_every_shape():
-    for chord, frets, fingers, _ in every_shape():
+@in_every_tuning
+def test_a_hand_can_hold_every_shape(tuning):
+    for chord, frets, fingers, _ in every_shape(tuning):
         shape = (chord, frets, fingers)
         spots = {}
 
@@ -161,3 +169,34 @@ def test_a_hand_can_hold_every_shape():
         #fingers don't cross: the next finger is never closer to the nut
         reach = [frets[spots[finger][0]] for finger in sorted(spots)]
         assert reach == sorted(reach), shape
+
+
+def test_tuned_down_guitars_keep_the_standard_shapes():
+    #an open E shape sounds as Eb a half step down, and as D a whole step down
+    assert chord_shapes(3, "", "half_down") == chord_shapes(4, "")
+    assert chord_shapes(2, "", "whole_down") == chord_shapes(4, "")
+
+
+def test_drop_d_matches_a_published_chart():
+    #oocities.org/mike_mccracker/chords/dropd.htm, which mutes the low strings of E, F, F# and F#m
+    x = None
+    chart = {
+        (9, ""): [x, 0, 2, 2, 2, 0], (9, "m"): [x, 0, 2, 2, 1, 0], (11, ""): [x, 2, 4, 4, 4, 2],
+        (11, "m"): [x, 2, 4, 4, 3, 2], (0, ""): [x, 3, 2, 0, 1, 0], (2, ""): [0, 0, 0, 2, 3, 2],
+        (2, "m"): [0, 0, 0, 2, 3, 1], (4, "m"): [2, 2, 2, 0, 0, 0],
+        (4, ""): [2, 2, 2, 1, 0, 0], (5, ""): [3, 3, 3, 2, 1, 1],
+        (6, ""): [4, 4, 4, 3, 2, 2], (6, "m"): [4, 4, 4, 2, 2, 2],
+    }
+    for chord, frets in chart.items():
+        assert frets_of(*chord, "drop_d")[0] == frets, chord
+
+    #the chart mutes the A string of G
+    assert frets_of(7, "", "drop_d")[0] == [5, 2, 0, 0, 0, 3]
+
+
+@pytest.mark.parametrize("root, suffix", EVERY_CHORD)
+def test_every_chord_has_a_shape_above_a_high_capo_in_drop_d(root, suffix):
+    shapes = frets_of(root, suffix, "drop_d")
+    #only Ab6 needs an 8th fret, which the electric doesn't have above its highest capo
+    assert min(max(f for f in frets if f is not None) for frets in shapes) <= 8
+    assert len({tuple(frets) for frets in shapes}) == len(shapes)
