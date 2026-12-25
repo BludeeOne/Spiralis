@@ -3,10 +3,9 @@
  *
  *   samples -> frames -> window -> FFT -> peaks -> 12 pitch classes -> average
  *
- * The same path as backend/app/audio/detection.py, written from the general
- * method instead of Essentia's code, with one difference: Essentia squares how
- * strong each peak is, which lets one or two loud strings drown out the rest of
- * the chord. LOUDNESS does the opposite and brings the quiet strings forward.
+ * Two loud strings can drown out the rest of a chord, so LOUDNESS brings the
+ * quiet ones forward. Check any change to these numbers with
+ * backend/tests/chord_report.py.
  */
 const FRAME = 4096 // must be a power of 2 for the FFT
 const HOP = 2048

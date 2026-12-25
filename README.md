@@ -39,13 +39,13 @@ You'll need **two terminals**, both starting in the `Spiralis` folder: one for t
 
 ### First time only
 
-You need [Node.js](https://nodejs.org) 22.18 or newer and **Python 3.11** (newer versions can't install the backend's packages). `requirements.txt` is written for an Apple Silicon Mac on macOS 15 or newer. With [Homebrew](https://brew.sh), `brew install python@3.11` gets you the right Python.
+You need [Node.js](https://nodejs.org) 22.18 or newer and Python 3.11 or newer (`python3 --version` shows yours). With [Homebrew](https://brew.sh), `brew install python` gets you a new one.
 
 Backend:
 
 ```bash
 cd backend
-python3.11 -m venv venv
+python3 -m venv venv
 source venv/bin/activate
 pip install -r requirements.txt
 ```
@@ -128,7 +128,7 @@ From `backend/`, with the venv active:
 
 ```bash
 pip install -r requirements-dev.txt   # once
-pytest                                # theory and account tests
+pytest                                # theory, listening and account tests
 ```
 
 ---
@@ -217,16 +217,15 @@ Guitar / microphone
 backend/
   app/
     main.py              app setup, CORS, routers
-    routes/              analyze.py (audio + scales), auth.py (accounts), settings.py, songs.py
-    audio/detection.py   Essentia signal processing
-    theory_bridge.py     detection output → theory engine
+    routes/              analyze.py (chords + scales), auth.py (accounts), settings.py, songs.py
+    theory_bridge.py     the notes heard → theory engine
     security.py          password hashing, sessions
     reset_password.py    a command that sets a forgotten password
     database/            SQLAlchemy connection + models
   theory/                the theory engine (handwritten)
   tests/
     audio/               recorded test chords (A, C, D, E, G)
-    chord_report.py      grades detection against the recordings
+    chord_report.py      grades detection against the recordings (hear.ts runs chroma.ts for it)
 frontend/src/
   pages/                 Home.tsx, Listen.tsx, Songs.tsx, login.tsx
   components/
@@ -247,29 +246,30 @@ docs/                    research notes, project journal, screenshots
 
 I put together a test script at `backend/tests/chord_report.py` to see how well the detection pipeline performs on actual recordings.
 
-It splits each recording in `tests/audio/` into individual strums using the same constants as `useMic.ts`, sends each strum through the real `/api/analyze` route, and compares the detected chord against the expected result.
+It splits each recording in `tests/audio/` into individual strums using the same constants as `useMic.ts`, finds the notes in each strum with the browser's own `chroma.ts`, names the chord with the real `/api/heard` route, and compares the detected chord against the expected result.
 
 Run it with:
 
 ```bash
 cd backend
 source venv/bin/activate
+pip install -r requirements-dev.txt   # once
 python -m tests.chord_report
 ```
 
 ### Current results
 
-**70% exact chord accuracy and 82% correct root** across 133 strong strums.
+**91% exact chord accuracy** across 133 strong strums.
 
 | Chord | Accuracy |
 |---|---:|
-| D | 88% |
-| C | 81% |
-| G | 71% |
-| A | 61% |
-| E | 54% |
+| C | 100% |
+| A | 94% |
+| G | 94% |
+| E | 85% |
+| D | 83% |
 
-Most of the misses are close calls rather than completely unrelated chords. For example, A sometimes gets identified as F#m, G as Gmaj7 (partly due to the F# overtone), and E as Eadd9.
+Most of the misses are in the first few strums of a recording, where it hears the guitar being handled. All five recordings are major chords, so 7ths and other richer chords are less certain.
 
 There's still room to improve, especially with certain chord shapes and ringing overtones, but real test recordings is a big help in fine tuning
 
@@ -304,4 +304,4 @@ There's still plenty I'd like to add. Some of the next ideas are:
 
 ## Built with
 
-React · TypeScript · Vite · React Router · FastAPI · Essentia · SQLAlchemy · SQLite · bcrypt
+React · TypeScript · Vite · React Router · FastAPI · SQLAlchemy · SQLite · bcrypt

@@ -11,7 +11,7 @@ SILENCE = {"chroma": None, "pcs": [], "bass": None}
 
 @pytest.fixture
 def client():
-    # not app.main, which needs the audio packages
+    # not app.main, which would open the real database
     app = FastAPI()
     app.include_router(router)
     return TestClient(app)

@@ -25,7 +25,7 @@ def db():
 
 @pytest.fixture
 def browser(db):
-    """Makes browsers, each with its own cookies. Not app.main, which needs the audio stack."""
+    """Makes browsers, each with its own cookies. Not app.main, which would open the real database."""
     app = FastAPI()
     app.include_router(auth_router)
     app.include_router(settings_router)

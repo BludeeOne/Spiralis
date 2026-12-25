@@ -1,7 +1,7 @@
 """
 theory_bridge.py — the cross from frequencies and science to beautiful harmoic noises
 
-detection.py speaks physics (frequencies, energy per pitch class)
+frontend/src/audio/chroma.ts speaks physics (frequencies, energy per pitch class)
 theory/ speaks music (chords, keys, roman numerals)
 this is the translator file that converts one to the other
 
@@ -10,7 +10,6 @@ Graceful degradation
   name goes into `pending` and the rest of the response still ships. The app will always run even if i have more to implement]
   or something straight up failed
 """
-from app.schemas import TheoryResult
 from theory import chords, circle_of_fifths, fingerings, keyboard, notes, progressions, scales, styles
 
 
@@ -298,39 +297,3 @@ def scale_positions(scale_root, scale_type):
     """return guitar-neck positions for a scale"""
     pcs = scales.get_scale(scale_root, scale_type)
     return fingerings.scale_positions(pcs)
-
-
-def analyze(frames, key_hint=None):
-    """analyze detected frames (pcs lists or {"pcs", "bass"} dicts) into a TheoryResult"""
-    history = []
-
-    for frame in frames:
-        if isinstance(frame, dict):
-            pcs, bass = frame.get("pcs", []), frame.get("bass")
-        else:
-            pcs, bass = frame, None
-
-        chord = identify_chord(pcs, bass) if pcs else None
-
-        # Beats -> chord changes: skip repeats of the same chord.
-        if chord and not (history and (history[-1]["root"], history[-1]["suffix"]) == (chord["root"], chord["suffix"])):
-            history.append({**chord, "pcs": sorted(chords.build(chord["root"], chord["suffix"]))})
-
-    if not history:
-        return TheoryResult()
-
-    # Only accept a hint that's already a key dict (the Essentia string isn't).
-    key = key_hint if isinstance(key_hint, dict) else estimate_key([h["pcs"] for h in history])
-
-    if not key:
-        return TheoryResult(history=history)
-
-    history = respell(history, key)
-
-    return TheoryResult(
-        key=key,
-        history=history,
-        progression=[roman_numeral(h, key) for h in history],
-        suggestions=suggest_next(history[-1], key),
-        scales=fitting_scales(key),
-    )

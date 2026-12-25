@@ -1,9 +1,5 @@
-# Test tools, and what the account tests import. No audio stack, so not requirements.txt.
-# Keep the versions of bcrypt, fastapi, SQLAlchemy and starlette the same as there.
-pytest==9.2.0
-bcrypt==5.0.0
-fastapi==0.141.1
-SQLAlchemy==2.1.8
-starlette==1.7.0
+# What the tests need, on top of the app's own packages. numpy is for tests/chord_report.py.
+-r requirements.txt
 httpx2==2.18.2
-python-multipart==0.0.32
+numpy==2.4.6
+pytest==9.2.0
