@@ -3,6 +3,8 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 
 import { deleteSong, getSongs, saveSong } from '../api'
+import { LibrarySwitch } from '../components/shared/LibrarySwitch'
+import { PhoneTabs } from '../components/shared/PhoneTabs'
 import { Settings } from '../components/shared/Settings'
 import { SongRow } from '../components/songs/SongRow'
 import { useAccount } from '../session/account'
@@ -76,6 +78,7 @@ export default function Songs() {
       <section className="theory-space">
         <div className="listen-inner">
           <div className="listen-tools"><Settings settings={settings} onChange={changeSetting} onError={report} /></div>
+          <LibrarySwitch />
           <header className="songs-header">
             <h1>Your songs</h1>
             <Link to="/listen">Back to Listen</Link>
@@ -94,6 +97,7 @@ export default function Songs() {
           )}
         </div>
       </section>
+      <PhoneTabs current="library" shapes={settings.chord_shapes} />
     </main>
   )
 }

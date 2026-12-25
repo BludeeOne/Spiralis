@@ -5,6 +5,8 @@ import { getChordBook } from '../api'
 import { useScaleExample } from '../audio/useScaleExample'
 import { BookChord } from '../components/book/BookChord'
 import { BookTabs, chapterId } from '../components/book/BookTabs'
+import { LibrarySwitch } from '../components/shared/LibrarySwitch'
+import { PhoneTabs } from '../components/shared/PhoneTabs'
 import { Settings } from '../components/shared/Settings'
 import { chapters } from '../session/chordBook'
 import { GUITARS } from '../session/guitars'
@@ -46,6 +48,7 @@ export default function ChordBook() {
       <section className="theory-space">
         <div className="listen-inner">
           <div className="listen-tools"><Settings settings={settings} onChange={changeSetting} onError={report} /></div>
+          <LibrarySwitch />
           <header className="book-header">
             <h1>Chord book</h1>
             {capo > 0 && <p>Capo {capo}</p>}
@@ -69,6 +72,7 @@ export default function ChordBook() {
           )}
         </div>
       </section>
+      <PhoneTabs current="library" shapes={settings.chord_shapes} />
     </main>
   )
 }

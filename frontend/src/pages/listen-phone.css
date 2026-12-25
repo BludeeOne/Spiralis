@@ -1,5 +1,5 @@
 /* listen-phone.css - on a phone the Listen page shows one part at a time: the star chart, the fretboard or the tuner */
-.phone-tabs, .listen-waves { display: none; }
+.phone-tabs, .library-switch, .listen-waves { display: none; }
 
 @media (max-width: 700px) {
   .listen { --tabs: 44px; display: flex; flex-direction: column; box-sizing: border-box; min-height: 100svh; padding-bottom: var(--tabs); }
@@ -19,7 +19,7 @@
   .listen-tools { position: absolute; z-index: 1; top: 5px; right: var(--gutter); display: flex; flex-direction: row-reverse; align-items: center; gap: 8px; }
   .listen-control { display: block; min-height: 0; margin: 0; padding: 0; }
   /* still there for a screen reader */
-  .listen-status, .listen-button span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .listen-status, .listen-button span, .library-switch + header h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .listen-button, .listen-button.on { width: 42px; height: 42px; padding: 0; border: 0; border-radius: 21px; background: var(--gold); color: var(--ink); }
   .listen-button.on { width: 74px; }
   .listen-button svg { width: 23px; height: 23px; }
@@ -34,7 +34,6 @@
   .settings { position: static; }
   .settings-button { color: var(--muted); }
   .settings-sheet { inset: 0; width: 100%; max-width: none; margin: auto 0 0; border-width: 2px 0 0; border-radius: 20px 20px 0 0; }
-  .settings-sheet .settings-songs { display: flex; }
   .settings-sheet::backdrop { background: rgb(0 0 0 / .55); }
 
   /* the fretboard: two short rows of controls, then the neck, from its tuning letters on */
@@ -159,13 +158,16 @@
   .song-speed output { min-width: 32px; }
   .song-speed small { display: none; }
   .phone-tabs {
-    position: fixed; z-index: 10; inset: auto 0 0; display: grid; grid-template-columns: repeat(3, 1fr);
+    position: fixed; z-index: 10; inset: auto 0 0; display: grid; grid-template-columns: 1.15fr 1.15fr .9fr 1fr;
     box-sizing: border-box; height: var(--tabs); border-top: 1.5px solid #6a5fb8; background: var(--black);
   }
   .phone-tabs a {
-    display: flex; align-items: center; justify-content: center; gap: 7px;
+    display: flex; align-items: center; justify-content: center; gap: min(7px, 1.5vw);
     color: var(--muted); font: 600 16px/1 var(--button); letter-spacing: .02em; text-decoration: none;
   }
+  .library-switch { display: flex; gap: 22px; margin-bottom: 8px; }
+  .library-switch a { color: var(--muted); font: 400 min(32px, 8vw)/40px var(--brush); text-decoration: none; white-space: nowrap; }
+  .library-switch a[aria-current] { color: var(--gold); }
   .phone-tabs a[aria-current] { color: var(--gold); }
   .phone-tabs a:focus-visible { outline: 3px solid var(--cream); outline-offset: -4px; }
   .phone-tabs svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }

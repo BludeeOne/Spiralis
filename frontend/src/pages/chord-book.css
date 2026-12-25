@@ -56,3 +56,29 @@
   .book-chapter ul { grid-template-columns: 1fr; }
   .book-shapes .hear-shape { flex-basis: min(160px, 25% - 3px); }
 }
+
+/* on a phone the paper fills the window, and a chord's fingerings slide sideways under its name */
+@media (max-width: 700px) {
+  .book-page .theory-space { min-height: 0; padding-bottom: 0; }
+  .book-page .listen-inner { padding: 54px 0 0; }
+  .book-page .listen-tools { right: var(--gutter); }
+  .book-page :is(.library-switch, .alert) { margin-inline: var(--gutter); }
+  .book-header { margin: 0 var(--gutter); }
+  .book-header p { margin-bottom: 10px; font-size: 18px; }
+
+  .book { padding-right: 38px; }
+  .book-paper { padding: 0 0 24px 14px; border-width: 3px 3px 0 0; box-shadow: none; }
+  .book-chapter { padding-top: 8px; }
+  .book-chapter h2 { font-size: 46px; }
+  .book-chord { display: block; padding: 8px 0 10px; }
+  .book-chord > :first-child { display: flex; align-items: baseline; gap: 10px; }
+  .book-chord h3 { font-size: 30px; }
+  .book-chord p { margin: 0; }
+  .book-shapes { gap: 3px; margin-top: 6px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+  .book-shapes .hear-shape { flex-basis: 94px; } /* the fourth one looks in from the side */
+
+  /* all twelve fit under the header, above the bar at the bottom */
+  .book-tabs { top: 6px; gap: 2px; margin-top: 8px; }
+  .book-tabs a { width: 35px; height: calc((100svh - 160px) / 12 - 2px); border-width: 2.5px; border-left: 0; border-radius: 0 8px 8px 0; font-size: 18px; }
+  .book-tabs a[aria-current] { width: 38px; margin-left: -3px; }
+}

@@ -18,8 +18,8 @@ Each source file starts with a header explaining the science or logic behind it.
 |---|---|
 | **Home** (`/`) | An animated Circle of Fifths, with major keys in gold, relative minors in blue, and diminished chords in red. The whole visual spins in over a star field. |
 | **Listen** (`/listen`) | The main workspace. Play guitar into your mic and see detected chords, keys, Roman-numeral progressions, next-chord suggestions, BPM, a tuner, fitting scales, and a fretboard or a piano showing the current key. |
-| **Chord book** (`/chords`) | Every chord, each with all its fingerings to see and hear. The shapes follow your song's capo and the left-handed setting. |
-| **Your songs** (`/songs`) | The songs saved to your account: open one on the Listen page, rename it or delete it. Your name in the header leads here. |
+| **Chord book** (`/chords`) | Every chord, each with all its fingerings to see and hear. The shapes follow your song's capo and the left-handed setting. On a phone it is in the Library tab. |
+| **Your songs** (`/songs`) | The songs saved to your account: open one on the Listen page, rename it or delete it. Your name in the header leads here, and on a phone the Library tab. |
 | **Sign in** (`/login`) | Create an account or sign in. Signing out and changing your password are in the Listen page's settings. The header shows who is signed in. Passwords are bcrypt-hashed, and sessions are handled through an httpOnly cookie. |
 
 ![The Listen board mid-session](docs/screenshots/listen.jpg)
