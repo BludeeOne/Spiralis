@@ -18,8 +18,7 @@ const easeInOut = (x: number) => (x < 0.5 ? 8 * x ** 4 : 1 - (2 - 2 * x) ** 4 / 
 const between = (from: number, to: number, share: number) => from + (to - from) * share
 
 // A plucked string swings back and forth less and less.
-const swing = (since: number, size: number, speed: number) =>
-    since < 0 ? 0 : size * Math.exp(-since * 4) * Math.sin(since * speed)
+const swing = (since: number) => (since < 0 ? 0 : 11 * Math.exp(-since * 4) * Math.sin(since * 58))
 
 type Moment = {
     time: number
@@ -54,7 +53,7 @@ export const openingFrame = ({ time, sincePluck, width, height, nameWidth }: Mom
         top: height / 2 - halfHeight,
         bottom: height / 2 + halfHeight,
         isOpen: split > 0,
-        bow: swing(sincePluck, 11, 58) + swing(time - SPLIT, 14, 44) + swing(time - GROW, 18, 30),
+        bow: swing(sincePluck) * (1 - split), // only the single string shakes, the frame stays straight
         nameLeft,
         nameShown: Math.max(0, left - HALF_STRING - nameLeft), // how much of the name has come out from behind the string
         pageSize,
