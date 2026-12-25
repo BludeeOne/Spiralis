@@ -8,11 +8,11 @@ import { getSettings, saveSettings } from '../api'
 import type { Settings } from '../types'
 import { useAccount } from './account'
 
-const NAMES = ['simple_guitar', 'left_handed'] as const
+const NAMES = ['chord_shapes', 'simple_guitar', 'left_handed'] as const
 const storageKey = (name: string) => name.replace('_', '-')
 
 function readBrowser(): Settings {
-  const settings: Settings = { simple_guitar: false, left_handed: false }
+  const settings: Settings = { chord_shapes: false, simple_guitar: false, left_handed: false }
   try {
     for (const name of NAMES) settings[name] = localStorage.getItem(storageKey(name)) === 'on'
   } catch {

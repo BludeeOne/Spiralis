@@ -43,7 +43,7 @@ export function Song({ history, keyInfo, progression, name, selected, player, on
       <button form="song-form" className={saved ? 'song-save saved' : 'song-save'} disabled={!history.length}>{saved ? 'Saved' : 'Save'}</button>
       <button type="button" className="song-clear" onClick={onClear} disabled={!history.length}>Clear</button>
       <ol className="song-tiles" ref={tiles}>
-        {history.length === 0 && <li className="empty">Chords you play, type or pick on the chart land here</li>}
+        {history.length === 0 && <li className="empty">Chords you play, type or pick land here</li>}
         {history.map((chord, i) => {
           const mood = (keyInfo && chordMood(chord, keyInfo)) ?? 'borrowed'
           return (

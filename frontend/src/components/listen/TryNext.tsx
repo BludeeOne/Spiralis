@@ -25,6 +25,7 @@ interface Neck {
 
 interface Props extends Neck {
   piano: boolean // keys instead of a guitar's neck
+  each?: number // fingerings a chord, or as many as fit
   suggestions: Suggestion[]
   keyInfo: KeyInfo | null
   style: Style | null // null is any style
@@ -34,7 +35,7 @@ interface Props extends Neck {
   onAdd: (name: string) => void
 }
 
-export function TryNext({ suggestions, keyInfo, style, styleButton, stylesOpen, onStyles, onAdd, piano, ...neck }: Props) {
+export function TryNext({ suggestions, keyInfo, style, styleButton, stylesOpen, onStyles, onAdd, piano, each, ...neck }: Props) {
   const phone = usePhone()
 
   return (
@@ -50,7 +51,7 @@ export function TryNext({ suggestions, keyInfo, style, styleButton, stylesOpen, 
           {suggestions.map((chord) => (
             <li key={`${chord.name} ${neck.capo}`} className={`mood-${(keyInfo && chordMood(chord, keyInfo)) ?? 'borrowed'}`}>
               <button type="button" className="try-add" aria-label={`Add ${chord.name}`} onClick={() => onAdd(chord.name)}>{chord.name}</button>
-              {piano ? <TryKeys chord={chord} onHear={neck.onHear} /> : phone ? <TryTurn chord={chord} {...neck} /> : <TryShapes chord={chord} count={SHAPES_EACH[suggestions.length] ?? 2} {...neck} />}
+              {piano ? <TryKeys chord={chord} onHear={neck.onHear} /> : phone && !each ? <TryTurn chord={chord} {...neck} /> : <TryShapes chord={chord} count={each ?? SHAPES_EACH[suggestions.length] ?? 2} {...neck} />}
             </li>
           ))}
         </ul>
