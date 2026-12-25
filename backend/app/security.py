@@ -15,6 +15,9 @@ The main pieces are:
 
     hash_password()     hashes a password before saving it
     verify_password()   checks a password against its stored hash
+    check_password()    refuses a new password that is too short or too long
+    set_password()      changes a password and ends the user's sessions
+    find_user()         finds an account by username or email
     create_session()    creates a new login session
     end_session()       removes a single login session
     end_all_sessions()  removes all sessions belonging to a user
@@ -37,7 +40,7 @@ from datetime import datetime, timedelta, timezone
 
 import bcrypt
 from fastapi import Cookie, Depends, HTTPException
-from sqlalchemy import select
+from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from app.database.connection_to_db import get_db
@@ -58,6 +61,24 @@ def verify_password(password: str, hashed: str) -> bool:
     except ValueError:
         # passwords over 72 bytes or invalid hashes are not a match
         return False
+
+
+def check_password(password: str) -> str:
+    if len(password) < 8:
+        raise ValueError("Password must be at least 8 characters")
+
+    if len(password.encode()) > MAX_PASSWORD_BYTES:
+        raise ValueError(f"Password must be at most {MAX_PASSWORD_BYTES} bytes")
+
+    return password
+
+
+def find_user(db: Session, login: str) -> User | None:
+    who = login.strip().lower()
+
+    return db.scalar(
+        select(User).where(or_(func.lower(User.username) == who, User.email == who))
+    )
 
 
 def _digest(token: str) -> str:
@@ -106,6 +127,11 @@ def end_all_sessions(db: Session, user: User, keep: str | None = None) -> None:
             db.delete(row)
 
     db.commit()
+
+
+def set_password(db: Session, user: User, password: str, keep: str | None = None) -> None:
+    user.password_hash = hash_password(password)
+    end_all_sessions(db, user, keep)  # commits the new password too
 
 
 def optional_user(
