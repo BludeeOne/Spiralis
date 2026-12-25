@@ -1,4 +1,4 @@
-/** skyLayout.ts — the dial's chords as stars of one loose sky, for the phone. The sky turns to have the key at the top,
+/** skyLayout.ts — the dial's chords as stars of one loose sky. The sky turns to have the key at the top,
     where its seven chords make a constellation. */
 
 import type { KeyInfo } from '../../types'

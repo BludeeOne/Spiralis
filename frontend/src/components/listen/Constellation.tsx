@@ -1,5 +1,5 @@
-/** Constellation.tsx — the phone's map of chords: every chord a star, and the key's seven a constellation.
-    Lines run from the current chord to the ones to try next. Tap a star to add its chord to the song */
+/** Constellation.tsx — the map of chords: every chord a star, and the key's seven a constellation.
+    Lines run from the current chord to the ones to try next. Click a star to add its chord to the song */
 
 import { useRef } from 'react'
 

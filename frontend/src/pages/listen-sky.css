@@ -1,0 +1,52 @@
+/* listen-sky.css - the constellations on the Listen page. Its box reaches past the page's edge and fades toward the panels */
+.sky {
+  --beside: max(0px, (100vw - 1470px) / 2); /* what a wide window leaves beside the page */
+  --left: calc(var(--gutter) + var(--beside));
+  --fade-right: linear-gradient(90deg, #000 calc(100% - 60px), transparent);
+  --fade-ends: linear-gradient(rgb(0 0 0 / .1) 50px, #000 120px, #000 calc(100% - 90px), transparent); /* clear of the header, too */
+  grid-area: dial; min-width: 0; margin: -88px -20px -40px calc(-1 * var(--left)); padding: 88px 20px 40px var(--left); overflow: hidden;
+  -webkit-mask: var(--fade-right), var(--fade-ends); -webkit-mask-composite: source-in;
+  mask: var(--fade-right), var(--fade-ends); mask-composite: intersect;
+}
+.sky svg { display: block; width: calc(100% - 40px); height: 640px; overflow: visible; }
+.sky-dust path { fill: none; stroke: #e6dcff; stroke-linecap: round; opacity: .6; }
+.sky-thread { stroke: #cfc4ff; stroke-width: 1.2; stroke-linecap: round; opacity: .12; }
+.sky-thread.lit, .sky:not(.zoomed) .sky-thread { opacity: .28; }
+.sky-way { stroke-width: 2.4; stroke-linecap: round; animation: sky-in .5s; }
+.sky-glint { stroke: #fff6e2; stroke-width: 3; stroke-dasharray: .04 1.1; stroke-dashoffset: .04; animation: sky-glint 2.2s ease-in-out infinite; }
+.sky-chord { cursor: pointer; outline: none; color: #cfc4ff; --star: 9; }
+.sky-way, .sky-chord.next, .sky-glow { color: #b3a5f5; }
+:is(.sky-way, .sky-chord.next, .sky-glow).mood-home { color: #f7b733; }
+:is(.sky-way, .sky-chord.next, .sky-glow).mood-bright { color: #ff7458; }
+:is(.sky-way, .sky-chord.next, .sky-glow).mood-borrowed { color: #e9dfcf; }
+.sky-glow.mood-now { color: #5cf0a5; }
+.sky-chord.far { --star: 5; opacity: .6; }
+.sky-chord.next { --star: 15; }
+.sky-chord.now { --star: 22; color: #fff6e2; }
+.sky-reach { fill: transparent; }
+.sky-star { fill: currentColor; transform: scale(var(--star)); transition: transform .3s; }
+.sky-halo { opacity: .8; transform: scale(calc(var(--star) * 2.3)); transition: transform .3s; }
+.sky-chord:is(.lit, .far) .sky-halo { opacity: .4; }
+.sky-chord text { transform: translateY(24px); fill: var(--cream); stroke: var(--black); stroke-width: 5px; paint-order: stroke; stroke-linejoin: round; font: 600 18px var(--display); text-anchor: middle; }
+.sky-chord.all text { font-size: 15px; }
+.sky-chord.lit text { opacity: .7; }
+.sky-chord.far text { opacity: 0; }
+.sky-chord.next text { transform: translateY(31px); fill: currentColor; font-size: 25px; }
+.sky-chord.now text { transform: translateY(40px); fill: #5cf0a5; font-size: 31px; }
+.sky-chord:focus-visible .sky-reach { stroke: var(--gold); stroke-width: 2; }
+.sky-chord:focus-visible text { opacity: 1; }
+.sky.still .sky-glint { animation-play-state: paused; }
+@media (hover: hover) {
+  .sky-chord:hover text { fill: var(--gold); opacity: 1; }
+}
+
+/* above the panels */
+@media (min-width: 701px) and (max-width: 1280px) {
+  .sky { --fade-right: linear-gradient(#000 0 0); --fade-ends: linear-gradient(rgb(0 0 0 / .1) 50px, #000 120px, #000 calc(100% - 24px), transparent); margin: -88px calc(-1 * var(--gutter)) 0; padding: 72px var(--gutter) 0; }
+  .sky svg { width: min(100%, 620px); height: 600px; margin: 0 auto; }
+  .sky.zoomed svg { height: 460px; }
+}
+
+@keyframes sky-in { from { opacity: 0; } }
+@keyframes sky-glint { to { stroke-dashoffset: -1; } }
+@media (prefers-reduced-motion: reduce) { .sky-way { animation: none; } .sky-glint { display: none; } .sky-star, .sky-halo { transition: none; } }
