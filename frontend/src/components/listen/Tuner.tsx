@@ -1,6 +1,6 @@
 /** Tuner.tsx — the note heard in the middle of a ruler, and a star for how sharp or flat it is (see audio/pitch.ts) */
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type MutableRefObject } from 'react'
 import { freqToNote, SHARPS, yin, type NoteReading } from '../../audio/pitch'
 import { usePhone } from '../../session/usePhone'
 import { star } from './star'
@@ -18,7 +18,7 @@ const STAR_CORNERS = star(.3, Math.PI / 4)
 
 const LIVE_MS = 500 // after this long with no pitch, the reading is "held" (still shown, dimmed)
 
-export function Tuner({ analyser, leftHanded }: { analyser: AnalyserNode | null; leftHanded: boolean }) {
+export function Tuner({ analyser, gate, leftHanded }: { analyser: AnalyserNode | null; gate: MutableRefObject<number>; leftHanded: boolean }) {
   const phone = usePhone()
   const [reading, setReading] = useState<NoteReading | null>(null)
   const [held, setHeld] = useState(false)
@@ -30,13 +30,13 @@ export function Tuner({ analyser, leftHanded }: { analyser: AnalyserNode | null;
     const sr = analyser.context.sampleRate
     const id = setInterval(() => {
       analyser.getFloatTimeDomainData(buf)
-      const hz = yin(buf, sr)
+      const hz = yin(buf, sr, gate.current)
       const now = performance.now()
       if (hz && hz > 60 && hz < 1200) { lastSeen.current = now; setReading(freqToNote(hz)); setHeld(false) }
       else if (now - lastSeen.current > LIVE_MS) setHeld(true) // never clears, just holds the last note
     }, 60)
     return () => clearInterval(id)
-  }, [analyser])
+  }, [analyser, gate])
 
   const strip = reading ? [-2, -1, 0, 1, 2].map((d) => SHARPS[(((reading.midi + d) % 12) + 12) % 12]) : ['–', '–', '–', '–', '–']
   const inTune = reading && Math.abs(reading.cents) <= 5
