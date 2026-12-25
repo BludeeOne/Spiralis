@@ -10,7 +10,7 @@ export interface WalkNote {
   string: number // 0 is the low E
   fret: number // counted from the nut, 0 is an open string
   midi: number
-  press?: { hand: 'left' | 'right'; finger?: number } // on a piano, where every key has a string of its own
+  press?: { hand: 'left' | 'right'; finger?: number; clicked?: boolean } // on a piano, where every key has a string of its own
 }
 
 /**

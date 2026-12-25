@@ -282,7 +282,7 @@ export default function Listen() {
           {piano ? (
             <Piano scale={scale} keyInfo={committed?.key ?? null} keyPcs={keyPcs} pick={scalePick} onPick={(pick) => change({ scalePick: pick })}
               showBorrowed={showBorrowed} onShowBorrowed={(show) => change({ showBorrowed: show })}
-              highlights={highlights} onHighlights={(names) => change({ highlights: names })} example={example} />
+              highlights={highlights} onHighlights={(names) => change({ highlights: names })} example={example} simple={simpleGuitar} />
           ) : committed?.key ? (
             <Fretboard data={scale} keyMode={committed.key.mode} keyPcs={keyPcs} pick={scalePick} onPick={(pick) => change({ scalePick: pick })}
               showBorrowed={showBorrowed} onShowBorrowed={(show) => change({ showBorrowed: show })}

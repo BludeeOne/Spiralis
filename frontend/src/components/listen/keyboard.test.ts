@@ -35,6 +35,7 @@ test('the keys stay put when all the notes are on screen, and move only as far a
   assert.equal(startFor(START, [48, 60, 76]), START)
   assert.equal(startFor(START, [43, 59]), START - 3) // G2 becomes the first key
   assert.equal(startFor(START, [86]), whites.findIndex((key) => key.midi === 86) + 2 - SHOWN)
-  assert.equal(startFor(START, [21]), 0)
+  assert.equal(startFor(START, [43], 1), START - 4)
+  assert.equal(startFor(START, [21], 1), 0)
   assert.equal(startFor(START, [108]), LAST_START)
 })

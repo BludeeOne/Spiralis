@@ -17,10 +17,11 @@ const SmallPiano = ({ hands }: { hands: Map<number, string | undefined> }) => (
 
 interface Props {
   down: WalkNote[] // the notes sounding now
+  simple: boolean
   children: ReactNode // all 88 keys, drawn as wide as they need to be
 }
 
-export function PianoScroll({ down, children }: Props) {
+export function PianoScroll({ down, simple, children }: Props) {
   const [start, setStart] = useState(START) // the first white key on screen
   const kept = useRef(START)
   const goal = useRef<number | null>(null) // where it is sliding to, so quick presses add up
@@ -40,9 +41,11 @@ export function PianoScroll({ down, children }: Props) {
 
   useEffect(() => {
     const at = goal.current ?? kept.current
-    const to = startFor(at, down.map((note) => note.midi))
+    // a clicked key is already in sight, and shouldn't slide away from the mouse
+    const midis = down.filter((note) => !note.press?.clicked).map((note) => note.midi)
+    const to = startFor(at, midis, simple ? 0 : 1) // the grand piano's first and last keys are half off the window
     if (to !== at) slideTo(to, true)
-  }, [down])
+  }, [down, simple])
 
   // opens at its first place, and stays on the same keys when the window changes size
   useLayoutEffect(() => {
@@ -96,6 +99,7 @@ export function PianoScroll({ down, children }: Props) {
 
   return (
     <div className="piano">
+      {!simple && <span className="piano-name" aria-hidden="true">Spiralis</span>}
       <div className="piano-keys" ref={keys} onScroll={onScroll} onWheel={letGo} onTouchStart={letGo}>{children}</div>
       <div className="piano-move">
         <button type="button" aria-label="An octave lower" disabled={start <= 0} onClick={() => slideOctave(-1, true)}>
