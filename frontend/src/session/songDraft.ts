@@ -1,0 +1,53 @@
+/**
+ * songDraft.ts — the song on the Listen page, kept in this tab. It is still
+ * there after a refresh, a look at another page or the trip to sign in
+ */
+import type { HistoryItem } from '../types'
+import type { GuitarName } from './guitars'
+import type { Style } from './styles'
+
+export interface SongContent {
+  title: string
+  chords: HistoryItem[]
+  style: Style | null
+  guitar: GuitarName
+  capo: number
+}
+
+export interface SongDraft extends SongContent {
+  id: number | null // its place among the saved songs
+  owner: number | null // the account it is saved in
+  saved: string | null // what it looked like when it was last saved, see fingerprint()
+}
+
+const STORAGE_KEY = 'song-draft'
+
+/** Two songs with the same fingerprint have nothing to save between them. */
+export const fingerprint = ({ title, chords, style, guitar, capo }: SongContent) =>
+  JSON.stringify([title.trim(), chords.map(({ name }) => name), style, guitar, capo])
+
+/** What was kept, or null if it isn't a song. */
+export function parseDraft(text: string | null): SongDraft | null {
+  try {
+    const draft = JSON.parse(text ?? 'null')
+    return Array.isArray(draft?.chords) ? draft : null
+  } catch {
+    return null
+  }
+}
+
+export function readDraft(): SongDraft | null {
+  try {
+    return parseDraft(sessionStorage.getItem(STORAGE_KEY))
+  } catch {
+    return null // the browser may not allow saving
+  }
+}
+
+export function writeDraft(draft: SongDraft) {
+  try {
+    sessionStorage.setItem(STORAGE_KEY, JSON.stringify(draft))
+  } catch {
+    // the song still holds until the page closes
+  }
+}

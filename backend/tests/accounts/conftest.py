@@ -8,6 +8,7 @@ from sqlalchemy.pool import StaticPool
 from app.database.connection_to_db import Base, get_db
 from app.routes.auth import router as auth_router
 from app.routes.settings import router as settings_router
+from app.routes.songs import router as songs_router
 
 ERIN = {"username": "Erin", "email": "Erin@example.com", "password": "open-strings"}
 
@@ -28,6 +29,7 @@ def browser(db):
     app = FastAPI()
     app.include_router(auth_router)
     app.include_router(settings_router)
+    app.include_router(songs_router)
     app.dependency_overrides[get_db] = lambda: db
     return lambda: TestClient(app)
 

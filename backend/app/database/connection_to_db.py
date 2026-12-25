@@ -15,15 +15,16 @@ The main pieces are:
     get_db()     opens a database session for each request and closes it
     init_db()    creates the tables when the application starts
 
-create_all() only creates tables that don't already exist. It won't
-update existing tables if we change their structure. 
+create_all() only creates tables that don't already exist, so init_db()
+also adds the columns that are newer than your database file. Any other
+change to an existing table isn't picked up.
 """
 
 import os
 from collections.abc import Iterator
 from pathlib import Path
 
-from sqlalchemy import create_engine
+from sqlalchemy import Engine, create_engine, inspect, text
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
 
@@ -56,8 +57,21 @@ def get_db() -> Iterator[Session]:
         db.close()
 
 
+def add_new_columns(engine: Engine) -> None:
+    """The rows already there get null, so a column added to a model must allow it."""
+    with engine.begin() as connection:
+        for table in Base.metadata.sorted_tables:
+            existing = {column["name"] for column in inspect(connection).get_columns(table.name)}
+
+            for column in table.columns:
+                if column.name not in existing:
+                    kind = column.type.compile(engine.dialect)
+                    connection.execute(text(f"ALTER TABLE {table.name} ADD COLUMN {column.name} {kind}"))
+
+
 def init_db() -> None:
     # importing models registers their tables with Base
     from app.database import models  # noqa: F401
 
     Base.metadata.create_all(bind=engine)
+    add_new_columns(engine)

@@ -181,7 +181,16 @@ body:has(.listen) { background: #0b090c; }
 .tuner-ruler.held { opacity: .65; }
 
 .song { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 10px 20px; }
-.now-playing .song h2 { font: 400 40px/44px var(--brush); color: var(--cream); }
+/* the name is the title: an underline says you can type over it */
+.song-title { flex: 1; min-width: 0; }
+.song-title input {
+  field-sizing: content; box-sizing: border-box; min-width: 150px; max-width: 100%; height: 46px; padding: 0 12px 0 0;
+  border: 0; border-bottom: 2px solid #6a5fb8; background: none; color: var(--cream); font: 400 40px/44px var(--brush); text-overflow: ellipsis;
+}
+.song-title input::placeholder { color: var(--cream); opacity: 1; }
+.song-title input:hover, .song-title input:focus { border-color: var(--gold); outline: none; }
+.song-save { height: 44px; padding: 0 20px; border: 2px solid var(--gold); border-radius: 10px; background: var(--gold); color: var(--ink); font: 600 20px/1 var(--button); letter-spacing: .02em; }
+.song-save.saved { border-color: var(--line); background: none; color: var(--muted); cursor: default; }
 .song-clear { height: 44px; padding: 0 20px; border: 2px solid var(--cream); border-radius: 10px; background: none; color: var(--cream); font: 600 20px/1 var(--button); letter-spacing: .02em; }
 .song-clear:hover:enabled { border-color: var(--gold); color: var(--gold); }
 .song-tiles { display: flex; gap: 8px; width: calc(100% + 10px); min-height: 110px; margin: -2px -5px; padding: 5px; overflow-x: auto; list-style: none; }
@@ -482,9 +491,9 @@ body:has(.listen) { background: #0b090c; }
 /* The simplified theory: plain type and a plain dial on the same sky, and nothing moves */
 :is(.theory-space, .style-panel-anchor).simple { --display: var(--body); --brush: var(--body); }
 body:has(.theory-space.simple) .nav-listen .nav-logo { font: 700 28px/44px var(--body); letter-spacing: -.02em; }
-.simple :is(.key-name, .chord-name, .now-notes p, .song-tile strong, .song-name, .song h2, .try-title h2, .try-add, .try-shape span, .loop-chord, .dial-chord text) { font-weight: 700; letter-spacing: -.02em; }
+.simple :is(.key-name, .chord-name, .now-notes p, .song-tile strong, .song-name, .song-title input, .try-title h2, .try-add, .try-shape span, .loop-chord, .dial-chord text) { font-weight: 700; letter-spacing: -.02em; }
 .simple .now-chord .chord-name:not(.notes-only) { font-size: min(7rem, 14rem / var(--letters)); }
-.simple .song h2, .simple .try-title h2 { font-size: 30px; }
+.simple .song-title input, .simple .try-title h2 { font-size: 30px; }
 .simple .song-path .song-name { font-size: 21px; }
 .simple .try-add { border-color: var(--cream); outline-color: transparent; background: none; color: var(--cream); }
 .simple .try-add:hover { transform: none; border-color: var(--gold); color: var(--gold); }

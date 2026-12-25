@@ -26,6 +26,7 @@ from app.schemas import AnalysisResponse, AudioFeatures
 from app.routes.analyze import router as analyze_router
 from app.routes.auth import router as auth_router  # noqa: E402
 from app.routes.settings import router as settings_router
+from app.routes.songs import router as songs_router
 
 
 ALLOWED_EXTENSIONS = {".wav", ".mp3", ".m4a", ".flac", ".ogg", ".webm"}
@@ -49,6 +50,7 @@ app.add_middleware(
 app.include_router(analyze_router)
 app.include_router(auth_router)
 app.include_router(settings_router)
+app.include_router(songs_router)
 
 
 @app.get("/health")

@@ -79,9 +79,11 @@
   .now-notes p { font-size: 20px; }
   .chord-shapes { grid-template-columns: 44px 124px 44px; min-height: 0; }
 
-  .now-playing > .song { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 0 8px; padding: 6px 0; }
-  .now-playing .song h2 { font-size: 23px; line-height: 34px; }
-  .song-type, .song-clear { height: 34px; padding: 0 11px; border: 1.5px solid #6a5fb8; border-radius: 8px; background: none; color: #cfc4ff; font: 600 16px/1 var(--button); }
+  .now-playing > .song { display: grid; grid-template-columns: 1fr repeat(3, auto); align-items: center; gap: 0 6px; padding: 6px 0; }
+  .song-title input { width: 100%; min-width: 0; height: 34px; padding: 0; font-size: 23px; line-height: 32px; }
+  .song-type, .song-save, .song-clear { height: 34px; padding: 0 9px; border: 1.5px solid #6a5fb8; border-radius: 8px; font: 600 16px/1 var(--button); }
+  .song-type, .song-clear { background: none; color: #cfc4ff; }
+  .song-save:not(.saved) { border-color: var(--gold); }
   .song-type[aria-expanded=true] { border-color: var(--gold); color: var(--gold); }
   .song :is(.song-tiles, .chord-input) { grid-column: 1 / -1; }
   .song-tiles { gap: 6px; min-height: 0; margin-block: 0; }
