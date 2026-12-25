@@ -11,6 +11,7 @@ using HTTP headers like Access-Control-Allow-Origin.
 Run:  uvicorn app.main:app --reload
 run this command from one of two terminals, this one is the backend
 """
+import os
 import tempfile
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -38,7 +39,20 @@ async def lifespan(_app: FastAPI):
     yield
 
 
-app = FastAPI(title="Spiralis API", version="0.2.0", lifespan=lifespan)
+# The interactive API docs (/docs, /redoc) and the schema (/openapi.json) are
+# handy in development but hand anyone a full map of the API. They stay on by
+# default so local dev is unchanged; set SPIRALIS_DOCS=off in production to hide
+# them. The app's own routes are unaffected either way.
+DOCS_ENABLED = os.getenv("SPIRALIS_DOCS", "on").strip().lower() in {"1", "true", "yes", "on"}
+
+app = FastAPI(
+    title="Spiralis API",
+    version="0.2.0",
+    lifespan=lifespan,
+    docs_url="/docs" if DOCS_ENABLED else None,
+    redoc_url="/redoc" if DOCS_ENABLED else None,
+    openapi_url="/openapi.json" if DOCS_ENABLED else None,
+)
 
 app.add_middleware(
     CORSMiddleware,
