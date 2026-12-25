@@ -5,7 +5,7 @@
   .listen { --tabs: 44px; display: flex; flex-direction: column; box-sizing: border-box; min-height: 100svh; padding-bottom: var(--tabs); }
   .listen[data-tab='chart'] :is(.guitar-space, .now-tuner),
   .listen[data-tab='fretboard'] :is(.board, .style-panel-anchor),
-  .listen[data-tab='tuner'] :is(.guitar-space, .style-panel-anchor, .dial, .now-key, .now-chord, .try-next) { display: none; }
+  .listen[data-tab='tuner'] :is(.guitar-space, .style-panel-anchor, .dial, .sky, .now-key, .now-chord, .try-next) { display: none; }
 
   /* the part on show fills the window */
   .listen:not([data-tab='fretboard']) .theory-space, .guitar-space { flex: 1; }
@@ -63,11 +63,36 @@
   /* the star chart: all of it on one screen, with the most room for Try next */
   .theory-space { padding-bottom: 12px; }
   .board { display: block; }
-  .theory-space:not(.simple) .dial.zoomed { height: 240px; margin-top: -14px; aspect-ratio: auto; }
-  .theory-space:not(.simple) .dial.zoomed .dial-sky { inset: -40px calc(-1 * var(--gutter)) 0; --fade-ends: linear-gradient(#000 calc(100% - 70px), transparent); }
-  .theory-space:not(.simple) .dial.zoomed .dial-sky svg { top: 14px; left: 4%; width: 92%; }
-  .theory-space:not(.simple) .dial.zoomed .dial-mini { width: 44px; bottom: 14px; }
-  .theory-space:not(.simple) .dial:not(.zoomed) { margin-top: 0; }
+  .sky { position: relative; box-sizing: border-box; height: 434px; margin: -54px calc(-1 * var(--gutter)) 0; padding-top: 24px; overflow: hidden; -webkit-mask: linear-gradient(#000 calc(100% - 40px), transparent); mask: linear-gradient(#000 calc(100% - 40px), transparent); }
+  .sky.zoomed { height: 290px; }
+  .sky svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  .sky-dust path { fill: none; stroke: #e6dcff; stroke-linecap: round; opacity: .6; }
+  .sky-thread { stroke: #cfc4ff; stroke-width: 1.2; stroke-linecap: round; opacity: .12; }
+  .sky-thread.lit, .sky:not(.zoomed) .sky-thread { opacity: .28; }
+  .sky-way { stroke-width: 2.4; stroke-linecap: round; animation: sky-in .5s; }
+  .sky-glint { stroke: #fff6e2; stroke-width: 3; stroke-dasharray: .04 1.1; stroke-dashoffset: .04; animation: sky-glint 2.2s ease-in-out infinite; }
+  .sky-chord { cursor: pointer; outline: none; color: #cfc4ff; --star: 9; }
+  .sky-way, .sky-chord.next, .sky-glow { color: #b3a5f5; }
+  :is(.sky-way, .sky-chord.next, .sky-glow).mood-home { color: #f7b733; }
+  :is(.sky-way, .sky-chord.next, .sky-glow).mood-bright { color: #ff7458; }
+  :is(.sky-way, .sky-chord.next, .sky-glow).mood-borrowed { color: #e9dfcf; }
+  .sky-glow.mood-now { color: #5cf0a5; }
+  .sky-chord.far { --star: 5; opacity: .6; }
+  .sky-chord.next { --star: 15; }
+  .sky-chord.now { --star: 22; color: #fff6e2; }
+  .sky-reach { fill: transparent; }
+  .sky-star { fill: currentColor; transform: scale(var(--star)); transition: transform .3s; }
+  .sky-halo { opacity: .8; transform: scale(calc(var(--star) * 2.3)); transition: transform .3s; }
+  .sky-chord:is(.lit, .far) .sky-halo { opacity: .4; }
+  .sky-chord text { transform: translateY(24px); fill: var(--cream); stroke: var(--black); stroke-width: 5px; paint-order: stroke; stroke-linejoin: round; font: 600 18px var(--display); text-anchor: middle; }
+  .sky-chord.all text { font-size: 15px; }
+  .sky-chord.lit text { opacity: .7; }
+  .sky-chord.far text { opacity: 0; }
+  .sky-chord.next text { transform: translateY(31px); fill: currentColor; font-size: 25px; }
+  .sky-chord.now text { transform: translateY(40px); fill: #5cf0a5; font-size: 31px; }
+  .sky-chord:focus-visible .sky-reach { stroke: var(--gold); stroke-width: 2; }
+  .sky-chord:focus-visible text { opacity: 1; }
+  .sky.still .sky-glint { animation-play-state: paused; }
   .now-playing { margin: 0; }
   /* the key sits on top of the chord playing now, as one block */
   .now-key { position: absolute !important; z-index: 1; top: 0; left: 0; padding: 0; }
@@ -97,8 +122,7 @@
   .try-chords { flex: none; grid-auto-flow: column; gap: 10px; }
   .try-chords li { flex-direction: column; align-items: center; gap: 0; }
   .theory-space .try-add { min-width: 62px; height: 44px; margin: 0 0 -8px; border: 0; outline-color: transparent; background: none; color: var(--mood); font-size: 27px; }
-  .try-shape { flex: none; width: 150px; max-width: 100%; padding: 0; }
-  .try-chords:has(li:nth-child(3)) .try-shape { width: 112px; }
+  .try-shape { flex: none; width: 112px; max-width: 100%; padding: 0; }
   .try-turn { display: flex; align-items: center; justify-content: space-between; width: 100%; margin-top: -8px; }
   .try-turn button { flex: 0 1 44px; height: 44px; padding: 0; border: 0; background: none; color: var(--cream); font-size: 20px; }
   .try-turn span { color: var(--muted); font: 600 15px/1 var(--display); white-space: nowrap; }
@@ -160,3 +184,6 @@
 
 @keyframes wave-swell { from { scale: 1 .55; } to { scale: 1 1.1; } }
 @media (prefers-reduced-motion: reduce) { .listen-waves path { animation: none; } }
+@keyframes sky-in { from { opacity: 0; } }
+@keyframes sky-glint { to { stroke-dashoffset: -1; } }
+@media (prefers-reduced-motion: reduce) { .sky-way { animation: none; } .sky-glint { display: none; } .sky-star, .sky-halo { transition: none; } }

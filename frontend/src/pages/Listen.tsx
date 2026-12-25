@@ -21,6 +21,7 @@ import { useSong } from '../session/useSong'
 import type { HistoryItem, PitchClass, ScaleResponse } from '../types'
 
 import { ChordPanel } from '../components/listen/ChordPanel'
+import { Constellation } from '../components/listen/Constellation'
 import { Dial } from '../components/listen/Dial'
 import { GuitarPicker } from '../components/listen/GuitarPicker'
 import { KeyPanel } from '../components/listen/KeyPanel'
@@ -251,7 +252,9 @@ export default function Listen() {
           {(mic.error || backendError) && <p className="alert" role="alert">{mic.error ?? backendError}</p>}
 
           <div className="board">
-            <Dial keyInfo={committed?.key ?? null} song={history} selected={selected} suggestions={suggestions} simple={simpleTheory} onAdd={addChord} />
+            {phone && !simpleTheory
+              ? <Constellation keyInfo={committed?.key ?? null} song={history} selected={selected} suggestions={suggestions} onAdd={addChord} />
+              : <Dial keyInfo={committed?.key ?? null} song={history} selected={selected} suggestions={suggestions} simple={simpleTheory} onAdd={addChord} />}
             <div className="now-playing">
               <KeyPanel keyInfo={committed?.key ?? null} pending={pending.has('estimate_key')} />
               {/* big name = last committed chord; the notes beside it = what's being heard right now */}
