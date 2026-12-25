@@ -54,7 +54,7 @@ export function TryNext({ suggestions, keyInfo, style, styleButton, stylesOpen, 
             </li>
           ))}
         </ul>
-      ) : <p className="empty">Suggestions follow the key</p>}
+      ) : <p className="empty">{keyInfo ? 'Play a chord to see what could come next' : 'Suggestions follow the key'}</p>}
     </section>
   )
 }

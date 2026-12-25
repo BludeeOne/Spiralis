@@ -2,13 +2,14 @@
  * useSession.ts — the state of one playing session: the current chord and key,
  * what is being heard right now, the chord history, the selected chord, the
  * instrument, the capo's fret, what the fretboard and the piano each show of a
- * scale, and the style Try next follows. It starts from the song kept in this tab
+ * scale, the style Try next follows, and the key if you picked it. It starts from the song kept in this tab
  */
 import { useCallback, useRef, useState } from 'react'
 
 import type { AnalyzeResponse, HistoryItem } from '../types'
 import { GUITARS, type Instrument } from './guitars'
 import type { Highlight } from './intervals'
+import type { PickedKey } from './keyPick'
 import type { ScalePick } from './scalePick'
 import { readDraft } from './songDraft'
 import type { Style } from './styles'
@@ -35,6 +36,7 @@ export function useSession() {
   const [instrument, setInstrument] = useState<Instrument>(draft?.guitar ?? 'acoustic')
   const [capo, setCapo] = useState(draft?.capo ?? 0) // 0 is no capo
   const [style, setStyle] = useState<Style | null>(draft?.style ?? null) // null is any style
+  const [pickedKey, setPickedKey] = useState<PickedKey | null>(null) // null finds the key from the chords
 
   // the mic callbacks read the latest history from here without being rebuilt
   const historyRef = useRef(history)
@@ -45,6 +47,13 @@ export function useSession() {
   const pickStyle = (next: Style | null) => {
     setStyle(next)
     styleRef.current = next
+  }
+
+  // and for the key
+  const pickedKeyRef = useRef(pickedKey)
+  const pickKey = (next: PickedKey | null) => {
+    setPickedKey(next)
+    pickedKeyRef.current = next
   }
 
   // a strum that resolved to a chord
@@ -70,10 +79,11 @@ export function useSession() {
     setHeard(null)
     setSelected(null)
     setViews(VIEWS)
+    pickKey(null)
   }
 
   return {
-    draft, committed, heard, history, historyRef, selected, views, instrument, capo, style, styleRef,
-    setHeard, setSelected, changeView, pickInstrument, setCapo, pickStyle, commit, reset,
+    draft, committed, heard, history, historyRef, selected, views, instrument, capo, style, styleRef, pickedKey, pickedKeyRef,
+    setHeard, setSelected, changeView, pickInstrument, setCapo, pickStyle, pickKey, commit, reset,
   }
 }

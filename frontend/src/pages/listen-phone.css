@@ -39,7 +39,9 @@
   .guitar-space .listen-inner { gap: 14px; padding-inline: 12px; }
   .guitar-space .fretboard-bar { display: grid; grid-template-columns: 90px 78px repeat(2, minmax(0, 1fr)); gap: 6px; box-sizing: border-box; width: calc(100% - 5px); padding: 7px; border-width: 3px; box-shadow: 4px 5px 0 var(--ink); }
   .fretboard-bar :is(h2, h3, .highlight-picker > span) { display: none; }
-  .fretboard-bar > label { font-size: 0; }
+  .fretboard-bar :is(label, .key-selects) { font-size: 0; }
+  .fretboard-bar .key-selects { display: contents; }
+  .key-selects > * { grid-column: span 2; }
   .fretboard-bar > label:has(.scale-select) { grid-column: 1 / 4; }
   .fretboard-bar .guitar-box { display: contents; }
   .fretboard-bar :is(.ink-button, .ink-select, .hear-button) { width: 100%; min-width: 0; height: 38px; margin: 0; border-width: 2.5px; font-size: 17px; }
@@ -70,7 +72,9 @@
   /* the key sits on top of the chord playing now, as one block */
   .now-key { position: absolute !important; z-index: 1; top: 0; left: 0; padding: 0; }
   .now-key :is(h2, .now-aside), .now-chord > h2, .song-path, .song-tile span { display: none; }
-  .now-playing .key-name { font-size: 23px; color: var(--gold); }
+  .now-playing .key-name, .now-playing .key-name.none { min-height: 44px; margin-block: -9px; font-size: 23px; color: var(--gold); }
+  .key-menu { position: fixed; top: auto; right: 8px; bottom: calc(var(--tabs) + 8px); left: 8px; width: auto; max-width: none; }
+  .key-menu button { height: 44px; }
   .now-playing > .now-chord { min-height: 126px; padding: 0 0 4px; border-top: 0; }
   .theory-space .now-chord .chord-name:not(.notes-only) { margin-top: 30px; font-size: min(60px, 140px / var(--letters)); }
   .now-chord > .empty, .now-chord .notes-only { align-self: center; margin-top: 26px; }
@@ -163,6 +167,7 @@
   .guitar-space .fretboard-bar { grid-template-columns: 84px 74px repeat(2, minmax(0, 1fr)); }
   .fretboard-bar :is(.ink-button, .ink-select, .hear-button) { font-size: 16px; }
   .fretboard-bar .hear-button { gap: 4px; padding: 0; }
+  .key-menu button { font-size: 17px; }
   .hear-button svg { width: 9px; }
 }
 
