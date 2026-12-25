@@ -1,5 +1,6 @@
-/** guitars.ts — the guitars the fretboard can show */
+/** guitars.ts — the instruments the Listen page can show, and what each guitar's neck is like */
 export type GuitarName = 'acoustic' | 'electric'
+export type Instrument = GuitarName | 'piano'
 
 interface Guitar {
   label: string
