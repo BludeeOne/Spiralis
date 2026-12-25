@@ -1,0 +1,47 @@
+/* listen-tour.css - the tour of the Listen page: a light on one part, and a card about it */
+.tour { position: absolute; z-index: 20; top: 0; left: 0; }
+/* a shadow is only drawn outside the box, so a second one inside it finishes the soft edge */
+.tour-light { --dim: rgb(11 9 12 / .76); position: absolute; border-radius: 14px; box-shadow: 0 0 14px 200vmax var(--dim), inset 0 0 14px var(--dim); pointer-events: none; transition: .35s ease-out; transition-property: left, top, width, height; }
+.tour-light.soft { border-radius: 40px; box-shadow: 0 0 60px 200vmax var(--dim), inset 0 0 60px var(--dim); }
+.tour-light.none { position: fixed; inset: 0; box-shadow: none; background: rgb(11 9 12 / .6); }
+
+.tour-card {
+  position: absolute; box-sizing: border-box; width: min(440px, 100vw - 32px); padding: 20px 24px;
+  border: 2px solid #8d7fe0; border-radius: 18px; background: var(--black); box-shadow: 0 0 40px 12px rgb(11 9 12 / .7);
+}
+.tour-card:focus-visible { outline: none; } /* it only has the focus so that it gets read out */
+.tour-card h2 { margin: 0; font: 400 38px/1.1 var(--brush); }
+.tour.simple h2 { font: 700 28px/1.2 var(--body); letter-spacing: -.02em; }
+.tour-card p { margin: 8px 0 14px; font: 500 18px/1.45 var(--body); }
+.tour-card b { color: var(--gold); }
+.tour-card b:is(.mood-bright, .mood-moody) { color: var(--mood); }
+.tour-card .tour-now { color: #5cf0a5; }
+
+.tour-row { display: flex; align-items: center; justify-content: flex-end; gap: 14px; min-height: 44px; }
+.tour-row button { height: 44px; border: 0; font: 600 20px/1 var(--button); }
+.tour-next { padding: 0 20px; border-radius: 10px; background: var(--gold); color: var(--ink); }
+.tour-skip { padding: 0 6px; background: none; color: var(--muted); text-decoration: underline; text-underline-offset: 4px; }
+.tour-skip:hover { color: var(--cream); }
+.tour-row :focus-visible { outline: 3px solid var(--cream); outline-offset: 3px; }
+
+.tour-trail { width: 46px; margin-right: auto; overflow: visible; }
+.tour path { fill: none; stroke: #6a5fb8; stroke-width: 1.5; }
+.tour path.done { stroke: var(--gold); }
+.tour path.tour-star { fill: var(--muted); stroke: none; }
+.tour path.tour-star.done { fill: var(--gold); }
+.tour path.tour-star.now { fill: #5cf0a5; }
+
+/* from the card to what it's about, with a star at the end */
+.tour-thread { position: absolute; width: 24px; height: 42px; overflow: visible; }
+.tour-thread.below { bottom: 100%; translate: -50%; }
+.tour-thread.above { top: 100%; translate: -50%; rotate: 180deg; }
+.tour-thread.beside { right: 100%; translate: -9px -50%; rotate: -90deg; }
+.tour-thread path { stroke: #8d7fe0; stroke-width: 2.4; }
+.tour .tour-thread .tour-star { fill: #fff6e2; }
+
+@media (max-width: 700px) {
+  .tour-card { padding: 14px 16px; }
+  .tour-card h2 { font-size: 30px; }
+  .tour-card p { font-size: 16px; }
+}
+@media (prefers-reduced-motion: reduce) { .tour-light { transition: none; } }
