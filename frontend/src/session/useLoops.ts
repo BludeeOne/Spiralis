@@ -1,11 +1,10 @@
 /** useLoops.ts — a style's progressions in the current key, with the notes to play for each chord */
 import { useEffect, useState } from 'react'
 
-import { getKeyShapes, getProgressions, getShapes } from '../api'
+import { getProgressions } from '../api'
 import type { KeyInfo, Suggestion } from '../types'
-import { fitsNeck } from './chordShape'
-import { chordNotes } from './keyNotes'
-import { strumNotes, type WalkNote } from './scaleWalk'
+import { strumFinder } from './chordStrum'
+import type { WalkNote } from './scaleWalk'
 import type { Style } from './styles'
 
 export interface LoopChord extends Suggestion {
@@ -27,21 +26,9 @@ export function useLoops(style: Style | null, keyInfo: KeyInfo | null, piano: bo
     let stale = false
     const load = async () => {
       const found = await getProgressions(style, tonic, mode)
-      // the loops share their chords, so each one's shapes are asked for once
-      const strums = new Map<string, Promise<WalkNote[]>>()
-      const strum = (root: number, suffix: string) => {
-        const id = `${root} ${suffix}`
-        const known = strums.get(id)
-        if (known) return known
-        const notes = piano ? getKeyShapes(root, suffix).then((shapes) => chordNotes(shapes[shapes.length - 1])) : getShapes((root - capo + 24) % 12, suffix).then((shapes) => {
-          const shape = shapes.find((each) => fitsNeck(each, frets - capo))
-          return shape ? strumNotes(shape, capo) : []
-        })
-        strums.set(id, notes)
-        return notes
-      }
+      const strum = strumFinder({ piano, capo, frets }) // the loops share their chords
       return Promise.all(found.map((loop) => Promise.all(loop.map(async (chord) => ({
-        ...chord, notes: await strum(chord.root, chord.suffix),
+        ...chord, notes: await strum(chord),
       })))))
     }
     load()

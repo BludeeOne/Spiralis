@@ -116,8 +116,8 @@ body:has(.listen) { background: #0b090c; }
 .chord-shapes > button:not(.chord-hear):hover:enabled { color: var(--gold); }
 .chord-shapes p { grid-column: 2; margin: 0; text-align: center; color: var(--muted); font-size: .88rem; }
 .chord-hear { grid-column: 2; position: relative; padding: 0; border: 0; background: none; }
-.chord-hear-icon { position: absolute; left: 3px; bottom: 8px; width: 11px; height: 11px; fill: var(--mood); }
-.chord-hear:hover .chord-hear-icon { transform: scale(1.35); }
+.chord-hear-icon { position: absolute; left: -12px; bottom: 2px; box-sizing: border-box; width: 28px; height: 28px; padding: 6px 5px 6px 7px; border: 2px solid var(--mood); border-radius: 50%; background: var(--black); fill: var(--mood); }
+.chord-hear:hover .chord-hear-icon { background: var(--mood); fill: var(--ink); }
 .chord-diagram { display: block; width: 100%; color: var(--mood); animation: land .28s ease-out; }
 .chord-diagram text { font: 600 11px var(--body); fill: var(--muted); text-anchor: middle; dominant-baseline: central; }
 .chord-diagram .chord-diagram-capo { fill: var(--text); }
@@ -160,6 +160,9 @@ body:has(.listen) { background: #0b090c; }
 }
 .song-title input::placeholder { color: var(--cream); opacity: 1; }
 .song-title input:hover, .song-title input:focus { border-color: var(--gold); outline: none; }
+.play-button { display: flex; align-items: center; justify-content: center; gap: 9px; height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: #5cf0a5; color: var(--ink); font: 600 20px/1 var(--button); letter-spacing: .02em; }
+.play-button svg { width: 14px; height: 14px; fill: currentColor; }
+.play-button:hover { background: #8af7c0; }
 .song-save { height: 44px; padding: 0 20px; border: 2px solid var(--gold); border-radius: 10px; background: var(--gold); color: var(--ink); font: 600 20px/1 var(--button); letter-spacing: .02em; }
 .song-save.saved { border-color: var(--line); background: none; color: var(--muted); cursor: default; }
 .song-clear { height: 44px; padding: 0 20px; border: 2px solid var(--cream); border-radius: 10px; background: none; color: var(--cream); font: 600 20px/1 var(--button); letter-spacing: .02em; }
@@ -173,6 +176,7 @@ body:has(.listen) { background: #0b090c; }
 .song-tile span + span { justify-self: end; }
 .song-tile strong { grid-column: 1 / -1; align-self: end; font: 600 min(44px, 122px / var(--letters))/1.1 var(--display); }
 .song-tile[aria-pressed=true] { box-shadow: 0 0 0 2px var(--black), 0 0 0 5px var(--cream); }
+.song-tile.sounding { box-shadow: 0 0 0 2px var(--black), 0 0 0 5px #5cf0a5; }
 .song-remove { position: absolute; right: -4px; bottom: -4px; width: 30px; height: 30px; padding: 0; border: 2px solid var(--cream); border-radius: 50%; background: var(--ink); color: var(--cream); font: 700 18px/1 var(--body); }
 .song-path { flex: 1; min-width: 180px; color: var(--muted); font-weight: 500; }
 .song-path p { margin: 0; }
@@ -542,3 +546,14 @@ body:has(.listen) { background: #0b090c; }
 .simple .fretboard-string { stroke-width: 1.4; }
 .simple .fretboard-letter { font: 700 12px var(--body); }
 
+/* the song while it plays: Stop, the chord it is on and the speed, over the bottom of the window */
+.listen:has(.song-bar) { padding-bottom: 72px; }
+.song-bar { position: fixed; z-index: 9; inset: auto 0 0; display: flex; align-items: center; justify-content: center; gap: 28px; box-sizing: border-box; height: 72px; padding: 0 var(--gutter); border-top: 2px solid #7d70d8; background: var(--panel); }
+.song-bar ol { display: flex; gap: 8px; min-width: 0; margin: 0; padding: 6px; overflow-x: auto; scrollbar-width: none; list-style: none; }
+.song-bar li { flex: none; padding: 0 16px; border-radius: 9px; background: var(--mood); color: var(--ink); font: 600 24px/44px var(--display); }
+.song-bar li[aria-current] { box-shadow: 0 0 0 2px var(--panel), 0 0 0 5px #5cf0a5; }
+.song-speed { flex: none; display: flex; align-items: center; color: var(--cream); font: 600 20px/1 var(--button); font-variant-numeric: tabular-nums; }
+.song-speed small { font-size: inherit; }
+.song-speed output { min-width: 76px; text-align: center; }
+.song-speed button { width: 44px; height: 44px; padding: 0; border: 0; background: none; color: inherit; font-size: 28px; }
+.song-speed button:hover:enabled { color: var(--gold); }

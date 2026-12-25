@@ -29,6 +29,7 @@ Each source file starts with a header explaining the science or logic behind it.
 - **Strum detection in the browser.** The main chord display only updates on a strong strum. A smaller live display still shows what's being heard between strums. BPM is calculated using the spacing between strong strums.
 - **A  music theory engine** (`backend/theory/`). Chord identification uses overtone-aware chroma templates covering 15 chord types across 12 roots. From there, the application estimates keys, calculates Roman numerals, suggests possible next chords, fits scales, and finds fretboard positions.
 - **A fretboard that follows the music.** The fretboard displays scale tones across 12 frets, with root notes highlighted in gold. A dropdown lights up the 3rds, 5ths, 7ths, and 9ths. It follows the key it hears, or the one you pick.
+- **Your song, played back.** Press Play and your chords loop, one bar each, at the speed you pick. The star chart and the fingering follow along, and the mic pauses so it doesn't hear the speakers.
 - **A piano to play.** Click its keys, a chord's picture or a progression to hear them on a Rhodes electric piano made in the browser. The keys go down in the color of each hand, with the finger to use.
 
 
