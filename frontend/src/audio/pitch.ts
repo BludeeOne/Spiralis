@@ -9,10 +9,11 @@
  * Fed by peak_hz from the backend; no detection runs in the browser
  */
 //
-export function yin(buf: Float32Array, sr: number, threshold = 0.15): number | null {
+// quieter than `gate` (an RMS level) counts as silence
+export function yin(buf: Float32Array, sr: number, gate = 1e-4, threshold = 0.15): number | null {
   let energy = 0
   for (let i = 0; i < buf.length; i++) energy += buf[i] * buf[i]
-  if (Math.sqrt(energy / buf.length) < 0.01) return null // silence gate
+  if (Math.sqrt(energy / buf.length) < gate) return null
 
   const W = Math.floor(buf.length / 2)
   const minLag = Math.max(2, Math.floor(sr / 1200))
@@ -32,7 +33,8 @@ export function yin(buf: Float32Array, sr: number, threshold = 0.15): number | n
   let tau = minLag
   for (; tau <= maxLag; tau++) {
     if (cmnd[tau] < threshold) {
-      while (tau + 1 <= maxLag && cmnd[tau + 1] < cmnd[tau]) tau++
+      // the lowest point of the whole dip: noise puts small bumps on the way down
+      for (let next = tau + 1; next <= maxLag && cmnd[next] < threshold; next++) if (cmnd[next] < cmnd[tau]) tau = next
       break
     }
   }

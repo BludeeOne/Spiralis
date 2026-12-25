@@ -215,7 +215,7 @@ export default function Listen() {
   const pending = new Set((committed ?? heard)?.pending ?? [])
 
   const tab = phoneTab(useLocation().hash)
-  const picked = usePicked(phone && tab === 'fretboard' && !example.ringing ? mic.analyser : null, capo, GUITARS[guitar].frets)
+  const picked = usePicked(phone && tab === 'fretboard' && !example.ringing ? mic.analyser : null, mic.gate, capo, GUITARS[guitar].frets)
   const guitarSpace = useRef<HTMLElement>(null)
   const guitarSeen = useOnScreen(guitarSpace)
 
@@ -252,7 +252,7 @@ export default function Listen() {
               <ChordPanel live={committed?.chord ?? null} notes={heard?.notes ?? []} keyInfo={committed?.key ?? null} listening={mic.listening}
                 selected={selected !== null ? history[selected] ?? null : null} pending={pending.has('identify_chord')}
                 capo={capo} frets={GUITARS[guitar].frets} leftHanded={leftHanded} onHear={example.strum} />
-              {!piano && <Tuner analyser={example.ringing ? null : mic.analyser} leftHanded={leftHanded} />}
+              {!piano && <Tuner gate={mic.gate} analyser={example.ringing ? null : mic.analyser} leftHanded={leftHanded} />}
               <Song history={history} keyInfo={committed?.key ?? null} progression={committed?.progression ?? []} name={committed?.progression_name ?? null}
                 selected={selected} onSelect={setSelected} onAdd={addChords} onRemove={removeChord} onClear={clearSong}
                 title={song.title} onTitle={song.setTitle} saved={song.isSaved} onSave={() => { song.save().then(() => setBackendError(null), report) }} />

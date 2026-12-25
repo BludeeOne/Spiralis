@@ -122,6 +122,7 @@ export function useMic(
   const onChunkRef = useRef(onChunk)
 
   const pausedRef = useRef(paused)
+  const gateRef = useRef(ABS_FLOOR) // what counts as real sound right now, for the tuner too
 
   onChunkRef.current = onChunk
   pausedRef.current = paused
@@ -194,6 +195,7 @@ export function useMic(
       const floorHops = Math.ceil(FLOOR_SEC / hopSec)
       const gate = Math.pow(10, GATE_DB / 20)
       let floor = FLOOR_CAP // updated every hop; strums must clear it too
+      gateRef.current = floor * gate
 
       // strum detection state
       const sr = ctx.sampleRate
@@ -283,7 +285,7 @@ export function useMic(
 
         const isOnset =
           fast > slow * onsetRatio &&
-          rmsOf(block) > Math.max(ABS_FLOOR, floor * gate) && // real sound, not hiss
+          rmsOf(block) > gateRef.current && // real sound, not hiss
           total - lastOnset > ms(REFRACTORY_MS)
 
         if (isOnset) {
@@ -314,7 +316,8 @@ export function useMic(
         if (recent.length > floorHops) recent.shift()
 
         floor = Math.min(FLOOR_CAP, ...recent)
-        const open = rmsOf(win) > Math.max(ABS_FLOOR, floor * gate)
+        gateRef.current = Math.max(ABS_FLOOR, floor * gate)
+        const open = rmsOf(win) > gateRef.current
 
         setLevel({ db: toDb(hopRms), open })
 
@@ -335,5 +338,5 @@ export function useMic(
 
   useEffect(() => stop, [stop])
 
-  return { listening, error, analyser, level, lastStrum, bpm, start, stop }
+  return { listening, error, analyser, gate: gateRef, level, lastStrum, bpm, start, stop }
 }
