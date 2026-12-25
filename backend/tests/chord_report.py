@@ -168,7 +168,7 @@ def analyze(samples):
     """Send one strum through the real route function (no server, no httpx)."""
     upload = UploadFile(file=io.BytesIO(to_wav(samples)), filename="strum.wav")
     try:
-        return analyze_route(audio=upload, history="[]")
+        return analyze_route(audio=upload, history="[]", style=None)
     except HTTPException as e:
         return {"chord": None, "notes": [], "error": e.detail}
 
