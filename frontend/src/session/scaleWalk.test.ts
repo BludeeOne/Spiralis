@@ -3,6 +3,7 @@ import { test } from 'node:test'
 
 import type { ScaleResponse } from '../types'
 import { scaleWalk, strumNotes } from './scaleWalk.ts'
+import { TUNINGS } from './tunings.ts'
 
 const STEPS = {
   'major pentatonic': [0, 2, 4, 7, 9],
@@ -22,7 +23,7 @@ const scale = (root: number, name: Name): ScaleResponse =>
 
 // the frets on each string, low E first
 const frets = (root: number, name: Name, capo = 0, reach = 12) => {
-  const walk = scaleWalk(scale(root, name), capo, reach)
+  const walk = scaleWalk(scale(root, name), TUNINGS.standard.strings, capo, reach)
   return [0, 1, 2, 3, 4, 5].map((s) => walk.filter((n) => n.string === s).map((n) => n.fret).join(' ')).join(', ')
 }
 
@@ -46,20 +47,22 @@ test('counts from the capo', () => {
   assert.equal(frets(7, 'minor pentatonic', 3), '3 6, 3 5, 3 5, 3 5, 3 6, 3 6')
 })
 
-test('climbs every scale from its root, skipping nothing, wherever the capo is', () => {
-  for (const name of Object.keys(STEPS) as Name[]) {
-    for (let root = 0; root < 12; root++) {
-      for (let capo = 0; capo <= 17; capo++) {
-        const reach = Math.min(12, 24 - capo)
-        const { pcs } = scale(root, name)
-        const walk = scaleWalk(scale(root, name), capo, reach)
-        const where = `${name} on ${root}, capo ${capo}`
-        assert.equal(walk[0]?.midi % 12, root, where)
-        assert.ok(walk.every((n) => n.fret >= capo && n.fret <= capo + reach), where)
+test('climbs every scale from its root, skipping nothing, wherever the capo is and however it is tuned', () => {
+  for (const { name: tuning, strings } of Object.values(TUNINGS)) {
+    for (const name of Object.keys(STEPS) as Name[]) {
+      for (let root = 0; root < 12; root++) {
+        for (let capo = 0; capo <= 17; capo++) {
+          const reach = Math.min(12, 24 - capo)
+          const { pcs } = scale(root, name)
+          const walk = scaleWalk(scale(root, name), strings, capo, reach)
+          const where = `${tuning}: ${name} on ${root}, capo ${capo}`
+          assert.equal(walk[0]?.midi % 12, root, where)
+          assert.ok(walk.every((n) => n.fret >= capo && n.fret <= capo + reach), where)
 
-        const midis = walk.map((n) => n.midi)
-        const climb = Array.from({ length: midis.at(-1)! - midis[0] + 1 }, (_, i) => midis[0] + i)
-        assert.deepEqual(midis, climb.filter((m) => pcs.includes(m % 12)), where)
+          const midis = walk.map((n) => n.midi)
+          const climb = Array.from({ length: midis.at(-1)! - midis[0] + 1 }, (_, i) => midis[0] + i)
+          assert.deepEqual(midis, climb.filter((m) => pcs.includes(m % 12)), where)
+        }
       }
     }
   }
@@ -67,6 +70,6 @@ test('climbs every scale from its root, skipping nothing, wherever the capo is',
 
 test('strums the played strings from low to high, counting the capo', () => {
   const openC = { frets: [null, 3, 2, 0, 1, 0], fingers: [0, 3, 2, 0, 1, 0] }
-  assert.deepEqual(strumNotes(openC, 0).map((n) => n.midi), [48, 52, 55, 60, 64]) // C E G C E
-  assert.deepEqual(strumNotes(openC, 3)[0], { string: 1, fret: 6, midi: 51 })
+  assert.deepEqual(strumNotes(openC, TUNINGS.standard.strings, 0).map((n) => n.midi), [48, 52, 55, 60, 64]) // C E G C E
+  assert.deepEqual(strumNotes(openC, TUNINGS.standard.strings, 3)[0], { string: 1, fret: 6, midi: 51 })
 })

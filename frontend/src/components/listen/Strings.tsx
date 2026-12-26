@@ -2,7 +2,7 @@
 import { useEffect, useRef } from 'react'
 
 import type { WalkNote } from '../../session/scaleWalk'
-import { EDGE_X, fretX, NUT_X, rowY, TUNING, VIEW } from './neck'
+import { EDGE_X, fretX, NUT_X, rowY, STRINGS, VIEW } from './neck'
 import { stringPaths, widthAt, type Pluck } from './stringMotion'
 
 const START = VIEW.x - 20 // the picture is tilted, so the strings run a little past it
@@ -41,7 +41,7 @@ export function Strings({ played, hushed, capo, gap, thickness, bridge }: Props)
     const draw = () => {
       const now = seconds()
       const moving = plucks.current.filter((p) => now <= p.at || widthAt(p, end, now) > 0)
-      TUNING.forEach((_, string) => {
+      STRINGS.forEach((string) => {
         if (!plucks.current.some((p) => p.string === string)) return
         const own = moving.filter((p) => p.string === string)
         const { line, blur } = stringPaths(own, rowY(string, gap), NUT_X, own.length ? end : END, now)
@@ -67,7 +67,7 @@ export function Strings({ played, hushed, capo, gap, thickness, bridge }: Props)
     frame.current = 0
   }, [])
 
-  return TUNING.map((_, string) => (
+  return STRINGS.map((string) => (
     <g key={string} className="fretboard-string" strokeWidth={(2.6 - string * 0.31) * thickness}>
       <path ref={(el) => { blurs.current[string] = el }} fill="var(--string)" stroke="none" opacity={0.2} />
       <path d={`M${START} ${rowY(string, gap)}H${NUT_X}`} />

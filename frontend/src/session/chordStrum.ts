@@ -4,9 +4,11 @@ import type { PitchClass } from '../types'
 import { fitsNeck } from './chordShape'
 import { chordNotes } from './keyNotes'
 import { strumNotes, type WalkNote } from './scaleWalk'
+import type { Tuning } from './tunings'
 
 export interface Hands {
   piano: boolean // keys instead of a guitar's neck
+  tuning: Tuning
   capo: number
   frets: number // how many the guitar has
 }
@@ -17,13 +19,13 @@ interface Chord {
 }
 
 /** Empty when no fingering fits above the capo. */
-async function getStrum({ root, suffix }: Chord, { piano, capo, frets }: Hands): Promise<WalkNote[]> {
+async function getStrum({ root, suffix }: Chord, { piano, tuning, capo, frets }: Hands): Promise<WalkNote[]> {
   if (piano) {
     const shapes = await getKeyShapes(root, suffix)
     return chordNotes(shapes[shapes.length - 1])
   }
-  const shape = (await getShapes((root - capo + 24) % 12, suffix)).find((each) => fitsNeck(each, frets - capo))
-  return shape ? strumNotes(shape, capo) : []
+  const shape = (await getShapes((root - capo + 24) % 12, suffix, tuning.name)).find((each) => fitsNeck(each, frets - capo))
+  return shape ? strumNotes(shape, tuning.strings, capo) : []
 }
 
 /** Asks for each chord once, however often it comes back. */
