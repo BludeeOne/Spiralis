@@ -65,3 +65,18 @@ export function writeDraft(draft: SongDraft) {
     // the song still holds until the page closes
   }
 }
+
+const NEW_SONG: SongDraft = { id: null, owner: null, saved: null, title: '', chords: [], style: null, guitar: 'acoustic', capo: 0, picked_key: null, bpm: null }
+
+/** The song with one more chord at its end, or null if it's full. Without a song, the chord starts one. */
+export function withChord(draft: SongDraft | null, { name, pcs, root, suffix }: HistoryItem): SongDraft | null {
+  const song = draft ?? NEW_SONG
+  return song.chords.length < MAX_SONG_CHORDS ? { ...song, chords: [...song.chords, { name, pcs, root, suffix }] } : null
+}
+
+/** Adds a chord from a page other than Listen, which finds it there when it opens. False if the song is full. */
+export function addToDraft(chord: HistoryItem): boolean {
+  const song = withChord(readDraft(), chord)
+  if (song) writeDraft(song)
+  return song !== null
+}

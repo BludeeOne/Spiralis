@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { draftOf, fingerprint, isSavedBy, parseDraft, type SongDraft } from './songDraft.ts'
+import { draftOf, fingerprint, isSavedBy, MAX_SONG_CHORDS, parseDraft, withChord, type SongDraft } from './songDraft.ts'
 
 const C = { name: 'C', pcs: [0, 4, 7], root: 0, suffix: '' }
 const Am = { name: 'Am', pcs: [9, 0, 4], root: 9, suffix: 'm' }
@@ -36,4 +36,10 @@ test('an opened song counts as saved until it changes, and only for its account'
   assert.equal(isSavedBy(opened, 1), true)
   assert.equal(isSavedBy(opened, 2), false)
   assert.equal(isSavedBy({ ...opened, chords: [C] }, 1), false)
+})
+
+test('a chord goes to the end of the song, or starts one', () => {
+  assert.deepEqual(withChord(porch, C), { ...porch, chords: [C, Am, C] })
+  assert.deepEqual(withChord(null, Am)?.chords, [Am])
+  assert.equal(withChord({ ...porch, chords: Array(MAX_SONG_CHORDS).fill(C) }, Am), null)
 })
