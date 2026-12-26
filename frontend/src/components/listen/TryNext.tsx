@@ -6,6 +6,7 @@ import { useState, type RefObject } from 'react'
 import { slashBass } from '../../session/chordShape'
 import { strumNotes, type WalkNote } from '../../session/scaleWalk'
 import { STYLES, type Style } from '../../session/styles'
+import { useTuning } from '../../session/tunings'
 import { useKeyShapes } from '../../session/useKeyShapes'
 import { usePhone } from '../../session/usePhone'
 import { useShapes } from '../../session/useShapes'
@@ -61,8 +62,9 @@ export function TryNext({ suggestions, keyInfo, style, styleButton, stylesOpen, 
 }
 
 function TryShapes({ chord, count, capo, frets, leftHanded, onHear }: Neck & { chord: Suggestion; count: number }) {
+  const { strings } = useTuning()
   return useShapes(chord.root, chord.suffix, capo, frets).slice(0, count).map((shape, i) => (
-    <HearShape key={i} shape={shape} root={chord.root} capo={capo} leftHanded={leftHanded} bass={bassOf(chord, shape, capo)} onHear={onHear} />
+    <HearShape key={i} shape={shape} root={chord.root} capo={capo} leftHanded={leftHanded} bass={bassOf(chord, shape, strings, capo)} onHear={onHear} />
   ))
 }
 
@@ -73,6 +75,7 @@ function TryKeys({ chord: { name, root, suffix }, onHear }: Pick<Neck, 'onHear'>
 
 /** On a phone: one fingering, with arrows to the others. */
 function TryTurn({ chord, capo, frets, leftHanded, onHear }: Neck & { chord: Suggestion }) {
+  const { strings } = useTuning()
   const shapes = useShapes(chord.root, chord.suffix, capo, frets)
   const [at, setAt] = useState(0)
 
@@ -81,7 +84,7 @@ function TryTurn({ chord, capo, frets, leftHanded, onHear }: Neck & { chord: Sug
   if (!shape) return null
   return (
     <div className="try-turn">
-      <HearShape key={i} shape={shape} root={chord.root} capo={capo} leftHanded={leftHanded} bass={bassOf(chord, shape, capo)} onHear={onHear} />
+      <HearShape key={i} shape={shape} root={chord.root} capo={capo} leftHanded={leftHanded} bass={bassOf(chord, shape, strings, capo)} onHear={onHear} />
       <button type="button" className="shape-arrow" onClick={() => setAt(i - 1)} disabled={i === 0} aria-label={`Previous ${chord.name} fingering`}>←</button>
       <button type="button" className="shape-arrow next" onClick={() => setAt(i + 1)} disabled={i === shapes.length - 1} aria-label={`Next ${chord.name} fingering`}>→</button>
     </div>
@@ -89,7 +92,7 @@ function TryTurn({ chord, capo, frets, leftHanded, onHear }: Neck & { chord: Sug
 }
 
 /** With another note at the bottom it's no longer the plain chord: C/E for a C with a low E. */
-function bassOf(chord: Suggestion, shape: ChordShape, capo: number): string | undefined {
-  const bass = slashBass(chord.name, chord.root, strumNotes(shape, capo)[0].midi % 12)
+function bassOf(chord: Suggestion, shape: ChordShape, strings: number[], capo: number): string | undefined {
+  const bass = slashBass(chord.name, chord.root, strumNotes(shape, strings, capo)[0].midi % 12)
   return bass ? chord.name + bass : undefined
 }

@@ -12,6 +12,7 @@ import { SongRow } from '../components/songs/SongRow'
 import { useAccount } from '../session/account'
 import { GUITARS } from '../session/guitars'
 import { draftOf, isSavedBy, readDraft, writeDraft } from '../session/songDraft'
+import { useTuning, type Tuning } from '../session/tunings'
 import { useSettings } from '../session/useSettings'
 import type { SavedSong } from '../types'
 import './listen.css'
@@ -21,11 +22,11 @@ import './songs.css'
 const NO_CHORDS: SavedSong['chords'] = []
 
 /** The song as it sounds on the Listen page. */
-function playable(song: SavedSong | undefined): PlayableSong {
+function playable(song: SavedSong | undefined, tuning: Tuning): PlayableSong {
   const instrument = song?.guitar ?? 'acoustic'
   const { frets, maxCapo } = GUITARS[instrument === 'piano' ? 'acoustic' : instrument]
   const capo = instrument === 'piano' ? 0 : Math.min(song?.capo ?? 0, maxCapo)
-  return { chords: song?.chords ?? NO_CHORDS, instrument, capo, frets, bpm: song?.bpm ?? START_BPM }
+  return { chords: song?.chords ?? NO_CHORDS, instrument, tuning, capo, frets, bpm: song?.bpm ?? START_BPM }
 }
 
 export default function Songs() {
@@ -41,7 +42,7 @@ export default function Songs() {
 
   // one player for the page, so one song plays at a time. Before the first it has any song, as it won't start without one
   const [playedId, setPlayedId] = useState<number | null>(null)
-  const player = useSongPlayer(playable(songs?.find(({ id }) => id === playedId) ?? songs?.[0]), report)
+  const player = useSongPlayer(playable(songs?.find(({ id }) => id === playedId) ?? songs?.[0], useTuning()), report)
   const playerOf = ({ id }: SavedSong) => {
     const play = () => {
       setPlayedId(id)

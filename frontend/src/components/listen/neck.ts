@@ -1,5 +1,5 @@
 /** neck.ts — where the strings and frets sit in the fretboard drawing, shared by everything drawn on it */
-export const TUNING = ['E', 'A', 'D', 'G', 'B', 'E']
+export const STRINGS = [0, 1, 2, 3, 4, 5] // 0 is the low E
 
 // flipped, since the high E is drawn on top
 export const rowY = (stringNum: number, gap = 24) => 80 + (2.5 - stringNum) * gap

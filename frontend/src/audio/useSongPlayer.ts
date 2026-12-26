@@ -7,6 +7,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { strumFinder, type Hands } from '../session/chordStrum'
 import type { Instrument } from '../session/guitars'
 import type { WalkNote } from '../session/scaleWalk'
+import type { Tuning } from '../session/tunings'
 import type { HistoryItem } from '../types'
 import { beatLevel, nextBeat, type Beat } from './songBeat'
 import { makeVoice, type Voice, type VoiceName } from './voice'
@@ -27,6 +28,7 @@ const HIDDEN_AHEAD_SEC = 2.2 // browsers let a page in the background look at th
 export interface PlayableSong {
   chords: HistoryItem[]
   instrument: Instrument
+  tuning: Tuning
   capo: number
   frets: number
   bpm: number
@@ -47,7 +49,7 @@ interface Sounding {
 }
 
 /** Give onError the same function every time, or the chords load again. */
-export function useSongPlayer({ chords, instrument, capo, frets, bpm }: PlayableSong, onError: (err: unknown) => void): SongPlayer {
+export function useSongPlayer({ chords, instrument, tuning, capo, frets, bpm }: PlayableSong, onError: (err: unknown) => void): SongPlayer {
   const [phase, setPhase] = useState<'playing' | 'stopping' | null>(null)
   const [at, setAt] = useState<number | null>(null)
   const [ready, setReady] = useState(false)
@@ -81,8 +83,8 @@ export function useSongPlayer({ chords, instrument, capo, frets, bpm }: Playable
     if (!chords.length) return stop()
 
     const known = finder.current?.hands
-    if (!known || known.piano !== piano || known.capo !== capo || known.frets !== frets) {
-      const hands = { piano, capo, frets }
+    if (!known || known.piano !== piano || known.tuning !== tuning || known.capo !== capo || known.frets !== frets) {
+      const hands = { piano, tuning, capo, frets }
       finder.current = { hands, find: strumFinder(hands) }
     }
     let stale = false
@@ -100,7 +102,7 @@ export function useSongPlayer({ chords, instrument, capo, frets, bpm }: Playable
       },
     )
     return () => { stale = true }
-  }, [playing, take, chords, instrument, piano, capo, frets, onError, stop])
+  }, [playing, take, chords, instrument, piano, tuning, capo, frets, onError, stop])
 
   useEffect(() => {
     if (!playing || !ready) return

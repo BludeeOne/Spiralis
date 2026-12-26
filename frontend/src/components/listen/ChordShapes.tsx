@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { slashBass, stringNotes } from '../../session/chordShape'
 import type { ChordTone } from '../../session/chordTones'
 import { strumNotes, type WalkNote } from '../../session/scaleWalk'
+import { useTuning } from '../../session/tunings'
 import { useShapes } from '../../session/useShapes'
 import type { PitchClass } from '../../types'
 import { ChordName } from './ChordName'
@@ -22,13 +23,14 @@ interface Props {
 
 /** Give it a key made of the chord and the capo, so that a new chord starts at its first shape. */
 export function ChordShapes({ name, root, suffix, capo, frets, leftHanded, tones, onHear }: Props) {
+  const { strings } = useTuning()
   const fitting = useShapes(root, suffix, capo, frets)
   const [at, setAt] = useState(0)
 
   const several = fitting.length > 1
   const i = Math.min(at, fitting.length - 1) // a shorter neck can leave out the one on screen
   const shape = fitting[i]
-  const basses = fitting.map((each) => slashBass(name, root, strumNotes(each, capo)[0].midi % 12))
+  const basses = fitting.map((each) => slashBass(name, root, strumNotes(each, strings, capo)[0].midi % 12))
 
   // the empty box keeps the chord's name in place while the shapes load
   return (
@@ -37,8 +39,8 @@ export function ChordShapes({ name, root, suffix, capo, frets, leftHanded, tones
       {!tones && shape && (
         <div className="now-notes">
           <h3>Notes</h3>
-          <ol dir={leftHanded ? 'rtl' : undefined} aria-label="Notes from the low E string">
-            {stringNotes(shape, capo, name, root).map((note, string) => (
+          <ol dir={leftHanded ? 'rtl' : undefined} aria-label="Notes from the lowest string">
+            {stringNotes(shape, strings, capo, name, root).map((note, string) => (
               <li key={string}>{note ?? <span role="img" aria-label="not played">×</span>}</li>
             ))}
           </ol>

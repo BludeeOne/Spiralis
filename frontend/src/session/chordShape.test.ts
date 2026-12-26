@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
 import type { ChordShape } from '../types'
+import { TUNINGS } from './tunings.ts'
 import { barres, fitsNeck, slashBass, stringNotes, topFret } from './chordShape.ts'
 
 const openC: ChordShape = { frets: [null, 3, 2, 0, 1, 0], fingers: [0, 3, 2, 0, 1, 0] }
@@ -40,6 +41,6 @@ test('names the lowest note when it is not the root', () => {
 
 test('every string has its note, spelled from the root', () => {
   const shape = { frets: [null, 3, 5, 5, 4, 3], fingers: [0, 1, 3, 4, 2, 1] }
-  assert.deepEqual(stringNotes(shape, 0, 'Cm', 0), [null, 'C', 'G', 'C', 'Eb', 'G'])
-  assert.deepEqual(stringNotes(shape, 2, 'Dm', 2), [null, 'D', 'A', 'D', 'F', 'A']) // two frets up with a capo
+  assert.deepEqual(stringNotes(shape, TUNINGS.standard.strings, 0, 'Cm', 0), [null, 'C', 'G', 'C', 'Eb', 'G'])
+  assert.deepEqual(stringNotes(shape, TUNINGS.standard.strings, 2, 'Dm', 2), [null, 'D', 'A', 'D', 'F', 'A']) // two frets up with a capo
 })

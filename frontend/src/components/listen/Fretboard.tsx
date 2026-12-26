@@ -8,21 +8,21 @@ import type { ChordTone } from '../../session/chordTones'
 import { GUITARS, type GuitarName } from '../../session/guitars'
 import { intervalsIn, ROOT, type Highlight } from '../../session/intervals'
 import { scaleOptions, type ScalePick } from '../../session/scalePick'
-import { OPEN_STRINGS, scaleWalk, type WalkNote } from '../../session/scaleWalk'
+import { scaleWalk, type WalkNote } from '../../session/scaleWalk'
+import { useTuning } from '../../session/tunings'
 import { usePhone } from '../../session/usePhone'
 import type { PitchClass, ScaleResponse } from "../../types"
 import { Burst } from './Burst'
 import { FretboardBar } from './FretboardBar'
 import { GuitarArt } from './GuitarArt'
 import type { KeyChoice } from './KeySelects'
-import { BRIDGE_X, EDGE_X, FRET_W, fretX, FULL, NUT_X, PHONE, PHONE_PLAIN, PLAIN, rowY, SHOWN, TUNING } from './neck'
+import { BRIDGE_X, EDGE_X, FRET_W, fretX, FULL, NUT_X, PHONE, PHONE_PLAIN, PLAIN, rowY, SHOWN, STRINGS } from './neck'
 import { LetterStrip, PhoneBoard } from './PhoneNeck'
 import { useNeckFollow } from './useNeckFollow'
 import { Shout } from './Shout'
 import { Strings } from './Strings'
 
 
-const TUNING_PCS = OPEN_STRINGS.map((midi) => midi % 12) // gonna need to change for other tunings
 const cxHelper = (fret: number) => fretX(fret - 0.5) //so its inbeteen frets
 const CAPO_X = NUT_X - 6 // middle of the drawn capo, the open notes sit on it
 const MARKERS = [3, 5, 7, 9, 12, 15, 17, 19, 21, 24] // fret markers
@@ -60,6 +60,7 @@ export function Fretboard({
 }: Props) {
     // notes of the picked scale that the key doesn't have, like Eb in C Dorian
     const isBorrowed = (pc: PitchClass) => !keyPcs.includes(pc)
+    const { strings, letters } = useTuning()
     const { frets: neckFrets } = GUITARS[guitar]
     const frets = Array.from({ length: neckFrets }, (_, i) => i + 1)
 
@@ -81,14 +82,14 @@ export function Fretboard({
 
     // made again when the picture changes, so notes played before that no longer count
     const walk = useMemo(
-        () => (data ? scaleWalk(data, capo, Math.min(SHOWN, neckFrets - capo)) : []),
-        [data, capo, neckFrets],
+        () => (data ? scaleWalk(data, strings, capo, Math.min(SHOWN, neckFrets - capo)) : []),
+        [data, strings, capo, neckFrets],
     )
 
     const latest = example.played.at(-1)
     const neckSpace = useNeckFollow(latest && walk.includes(latest) ? latest : picked ?? undefined, capo, leftHanded)
 
-    const pcAt = (string: number, fret: number) => (TUNING_PCS[string] + fret) % 12
+    const pcAt = (string: number, fret: number) => (strings[string] + fret) % 12
 
     const intervals = data ? intervalsIn(data) : []
     const litAt = (pc: PitchClass) => tones ? tones.find((t) => t.pc === pc) : intervals.find((i) => i.pc === pc && highlights.includes(i.name))
@@ -186,10 +187,10 @@ export function Fretboard({
                         ))}
                         <g className="fretboard-neck" style={slide}>
                             <rect x={NUT_X - 3.5} y={look.top - 1} width={7.4} height={look.height + 2} fill="#fff6e2" stroke={INK} strokeWidth={2.3} />
-                            {TUNING.map((_, string) => frets.map((fret) => note(string, fret, cxHelper(fret))))}
+                            {STRINGS.map((string) => frets.map((fret) => note(string, fret, cxHelper(fret))))}
                         </g>
                         {phone && !simple && <LetterStrip guitar={guitar} />}
-                        {TUNING.map((name, string) => (
+                        {letters.map((name, string) => (
                             <text key={string} className="fretboard-letter" x={phone ? LETTER_X - 7 : LETTER_X} y={y(string)}>{name}</text>
                         ))}
                         {capo > 0 && (
@@ -199,7 +200,7 @@ export function Fretboard({
                             </g>
                         )}
                         {/* the open strings, by the nut or on the capo */}
-                        {TUNING.map((_, string) => note(string, capo, openX))}
+                        {STRINGS.map((string) => note(string, capo, openX))}
                         {picked && (
                             <g transform={`translate(${picked.fret === capo ? openX : cxHelper(picked.fret - capo)} ${y(picked.string)}) scale(${picked.fret === capo ? look.openDots : look.dots})`}>
                                 <circle r={11.4} fill={INK} />
