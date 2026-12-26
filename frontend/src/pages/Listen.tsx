@@ -21,7 +21,7 @@ import { useOnScreen } from '../session/useOnScreen'
 import { MAX_SONG_CHORDS } from '../session/songDraft'
 import type { PickedKey } from '../session/keyPick'
 import type { Style } from '../session/styles'
-import { useTuning } from '../session/tunings'
+import { TuningContext } from '../session/tunings'
 import { usePhone } from '../session/usePhone'
 import { useSession, type ScaleView } from '../session/useSession'
 import { useSettings } from '../session/useSettings'
@@ -64,8 +64,8 @@ const describe = (err: unknown) =>
 
 export default function Listen() {
   const {
-    draft, committed, heard, history, historyRef, selected, views, instrument, capo: keptCapo, style, styleRef, pickedKey, pickedKeyRef, bpm,
-    setHeard, setSelected, changeView, pickInstrument, setCapo, pickStyle, pickKey, setBpm, commit, reset,
+    draft, committed, heard, history, historyRef, selected, views, instrument, capo: keptCapo, tuning, style, styleRef, pickedKey, pickedKeyRef, bpm,
+    setHeard, setSelected, changeView, pickInstrument, setCapo, setTuning, pickStyle, pickKey, setBpm, commit, reset,
   } = useSession()
   const [backendError, setBackendError] = useState<string | null>(null)
   const [scale, setScale] = useState<ScaleResponse | null>(null)
@@ -75,7 +75,6 @@ export default function Listen() {
   const phone = usePhone()
   const piano = instrument === 'piano' && !phone
   const guitar: GuitarName = instrument === 'piano' ? 'acoustic' : instrument
-  const tuning = useTuning()
   const capo = piano ? 0 : Math.min(keptCapo, GUITARS[guitar].maxCapo)
   const { scalePick, showBorrowed, highlights } = views[piano ? 'piano' : 'guitar']
   const change = (view: Partial<ScaleView>) => changeView(piano ? 'piano' : 'guitar', view)
@@ -205,7 +204,7 @@ export default function Listen() {
     reworked.current = true
   })
 
-  const song = useSong(draft, { chords: history, style, guitar: instrument, capo: keptCapo, picked_key: pickedKey, bpm }, committed?.key?.name ?? null)
+  const song = useSong(draft, { chords: history, style, guitar: instrument, capo: keptCapo, tuning: tuning.name, picked_key: pickedKey, bpm }, committed?.key?.name ?? null)
 
   const clearSong = () => {
     reset()
@@ -310,80 +309,82 @@ export default function Listen() {
   const guitarPicker = <GuitarPicker instrument={piano ? 'piano' : guitar} onInstrument={pickInstrument} />
 
   return (
-    <main className="listen" data-tab={tab}>
-      <section className="theory-space" aria-label="Theory">
-        <div className="listen-inner">
-          {/* BPM comes from strong-strum spacing in the browser; the backend's is always empty for short chunks */}
-          <div className="listen-tools">
-            <ListenButton listening={mic.listening} paused={sounding} level={mic.level} bpm={mic.bpm}
-              onToggle={mic.listening ? mic.stop : startListening} />
-            {phone && history.length > 0 && <PlayButton player={player} />}
-            <Settings settings={settings} onChange={changeSetting} onError={report} onTour={startTour}>{phone && songSoFar}</Settings>
-          </div>
-
-          {alert && <p className="alert" role="alert">{alert}</p>}
-
-          <div className={shapes ? 'board shapes' : 'board'}>
-            {!shapes && <Constellation keyInfo={committed?.key ?? null} song={history} selected={shown} suggestions={suggestions} onAdd={addChord} />}
-            <div className="now-playing">
-              <KeyPanel {...keyChoice} />
-              {/* big name = last committed chord; the notes beside it = its fingering's, or on the piano what's being heard right now */}
-              {fingered ? (
-                <AllShapes key={`${fingered.root}${fingered.suffix} ${capo}`} chord={fingered} keyInfo={committed?.key ?? null}
-                  capo={capo} frets={GUITARS[guitar].frets} leftHanded={leftHanded} onHear={example.strum} />
-              ) : (
-                <ChordPanel live={committed?.chord ?? null} notes={heard?.notes ?? []} keyInfo={committed?.key ?? null} listening={mic.listening}
-                  selected={shownChord} stars={!shapes} pending={pending.has('identify_chord')}
-                  piano={piano} capo={capo} frets={GUITARS[guitar].frets} leftHanded={leftHanded} onHear={example.strum} />
-              )}
-              {!piano && <Tuner gate={mic.gate} analyser={sounding ? null : mic.analyser} leftHanded={leftHanded} />}
-              {!phone && songSoFar}
+    <TuningContext.Provider value={tuning}>
+      <main className="listen" data-tab={tab}>
+        <section className="theory-space" aria-label="Theory">
+          <div className="listen-inner">
+            {/* BPM comes from strong-strum spacing in the browser; the backend's is always empty for short chunks */}
+            <div className="listen-tools">
+              <ListenButton listening={mic.listening} paused={sounding} level={mic.level} bpm={mic.bpm}
+                onToggle={mic.listening ? mic.stop : startListening} />
+              {phone && history.length > 0 && <PlayButton player={player} />}
+              <Settings settings={settings} onChange={changeSetting} onError={report} onTour={startTour}>{phone && songSoFar}</Settings>
             </div>
-            <TryNext each={shapes ? 2 : undefined} suggestions={suggestions} keyInfo={committed?.key ?? null} style={style}
-              styleButton={styleButton} stylesOpen={stylesOpen} onStyles={() => setStylesOpen(!stylesOpen)} onAdd={addChord}
-              piano={piano} capo={capo} frets={GUITARS[guitar].frets} leftHanded={leftHanded} onHear={example.strum} />
-          </div>
-        </div>
-      </section>
 
-      {/* out here, because the theory space would cut it off where the guitar begins */}
-      {stylesOpen && (
-        <div className="listen-inner style-panel-anchor">
-          <StylePanel panel={stylePanel} style={style} onStyle={changeStyle} keyInfo={committed?.key ?? null}
-            piano={piano} capo={capo} frets={GUITARS[guitar].frets} example={example} />
-        </div>
-      )}
+            {alert && <p className="alert" role="alert">{alert}</p>}
 
-      <section ref={guitarSpace} className={`guitar-space ${piano ? 'piano-space' : guitar}${simpleGuitar ? ' simple' : ''}${guitarSeen ? '' : ' still'}`} aria-label={piano ? 'Piano' : 'Guitar'}>
-        <img className="torn-edge" src="/listen/torn-edge.webp" alt="" />
-        <div className="listen-inner">
-          {piano ? (
-            <Piano scale={scale} keyChoice={keyChoice} keyPcs={keyPcs} pick={scalePick} onPick={(pick) => change({ scalePick: pick })}
-              showBorrowed={showBorrowed} onShowBorrowed={(show) => change({ showBorrowed: show })}
-              highlights={highlights} onHighlights={(names) => change({ highlights: names })} tones={tones} example={example} simple={simpleGuitar} />
-          ) : committed?.key ? (
-            <Fretboard data={scale} keyChoice={keyChoice} keyMode={committed.key.mode} keyPcs={keyPcs} pick={scalePick} onPick={(pick) => change({ scalePick: pick })}
-              showBorrowed={showBorrowed} onShowBorrowed={(show) => change({ showBorrowed: show })}
-              highlights={highlights} onHighlights={(names) => change({ highlights: names })} tones={tones}
-              guitar={guitar} capo={capo} onCapo={setCapo} leftHanded={leftHanded} simple={simpleGuitar} example={example} picked={picked}>
-              {phone && guitarPicker}
-            </Fretboard>
-          ) : (
-            <div className="caption-box">
-              <h2>Fretboard</h2>
-              <KeySelects {...keyChoice} />
-              <p>or play a few chords</p>
+            <div className={shapes ? 'board shapes' : 'board'}>
+              {!shapes && <Constellation keyInfo={committed?.key ?? null} song={history} selected={shown} suggestions={suggestions} onAdd={addChord} />}
+              <div className="now-playing">
+                <KeyPanel {...keyChoice} />
+                {/* big name = last committed chord; the notes beside it = its fingering's, or on the piano what's being heard right now */}
+                {fingered ? (
+                  <AllShapes key={`${fingered.root}${fingered.suffix} ${capo} ${tuning.name}`} chord={fingered} keyInfo={committed?.key ?? null}
+                    capo={capo} frets={GUITARS[guitar].frets} leftHanded={leftHanded} onHear={example.strum} />
+                ) : (
+                  <ChordPanel live={committed?.chord ?? null} notes={heard?.notes ?? []} keyInfo={committed?.key ?? null} listening={mic.listening}
+                    selected={shownChord} stars={!shapes} pending={pending.has('identify_chord')}
+                    piano={piano} capo={capo} frets={GUITARS[guitar].frets} leftHanded={leftHanded} onHear={example.strum} />
+                )}
+                {!piano && <Tuner gate={mic.gate} analyser={sounding ? null : mic.analyser} leftHanded={leftHanded} onTuning={setTuning} />}
+                {!phone && songSoFar}
+              </div>
+              <TryNext each={shapes ? 2 : undefined} suggestions={suggestions} keyInfo={committed?.key ?? null} style={style}
+                styleButton={styleButton} stylesOpen={stylesOpen} onStyles={() => setStylesOpen(!stylesOpen)} onAdd={addChord}
+                piano={piano} capo={capo} frets={GUITARS[guitar].frets} leftHanded={leftHanded} onHear={example.strum} />
             </div>
-          )}
-          {/* on a phone it moves into the fretboard's own controls, once those are there */}
-          {!(phone && committed?.key) && guitarPicker}
-        </div>
-      </section>
+          </div>
+        </section>
 
-      {player.playing && <SongBar chords={history} keyInfo={committed?.key ?? null} player={player} bpm={bpm ?? START_BPM} onBpm={setBpm} />}
-      <PhoneTabs current={tab} shapes={shapes} />
-      {touring && <Tour keyInfo={history.length ? committed?.key ?? null : null} piano={piano} tab={tab}
-        settings={settings} onSetting={changeSetting} listening={mic.listening} onEnd={endTour} />}
-    </main>
+        {/* out here, because the theory space would cut it off where the guitar begins */}
+        {stylesOpen && (
+          <div className="listen-inner style-panel-anchor">
+            <StylePanel panel={stylePanel} style={style} onStyle={changeStyle} keyInfo={committed?.key ?? null}
+              piano={piano} capo={capo} frets={GUITARS[guitar].frets} example={example} />
+          </div>
+        )}
+
+        <section ref={guitarSpace} className={`guitar-space ${piano ? 'piano-space' : guitar}${simpleGuitar ? ' simple' : ''}${guitarSeen ? '' : ' still'}`} aria-label={piano ? 'Piano' : 'Guitar'}>
+          <img className="torn-edge" src="/listen/torn-edge.webp" alt="" />
+          <div className="listen-inner">
+            {piano ? (
+              <Piano scale={scale} keyChoice={keyChoice} keyPcs={keyPcs} pick={scalePick} onPick={(pick) => change({ scalePick: pick })}
+                showBorrowed={showBorrowed} onShowBorrowed={(show) => change({ showBorrowed: show })}
+                highlights={highlights} onHighlights={(names) => change({ highlights: names })} tones={tones} example={example} simple={simpleGuitar} />
+            ) : committed?.key ? (
+              <Fretboard data={scale} keyChoice={keyChoice} keyMode={committed.key.mode} keyPcs={keyPcs} pick={scalePick} onPick={(pick) => change({ scalePick: pick })}
+                showBorrowed={showBorrowed} onShowBorrowed={(show) => change({ showBorrowed: show })}
+                highlights={highlights} onHighlights={(names) => change({ highlights: names })} tones={tones}
+                guitar={guitar} capo={capo} onCapo={setCapo} leftHanded={leftHanded} simple={simpleGuitar} example={example} picked={picked}>
+                {phone && guitarPicker}
+              </Fretboard>
+            ) : (
+              <div className="caption-box">
+                <h2>Fretboard</h2>
+                <KeySelects {...keyChoice} />
+                <p>or play a few chords</p>
+              </div>
+            )}
+            {/* on a phone it moves into the fretboard's own controls, once those are there */}
+            {!(phone && committed?.key) && guitarPicker}
+          </div>
+        </section>
+
+        {player.playing && <SongBar chords={history} keyInfo={committed?.key ?? null} player={player} bpm={bpm ?? START_BPM} onBpm={setBpm} />}
+        <PhoneTabs current={tab} shapes={shapes} />
+        {touring && <Tour keyInfo={history.length ? committed?.key ?? null : null} piano={piano} tab={tab}
+          settings={settings} onSetting={changeSetting} listening={mic.listening} onEnd={endTour} />}
+      </main>
+    </TuningContext.Provider>
   )
 }

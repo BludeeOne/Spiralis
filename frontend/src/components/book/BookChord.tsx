@@ -1,9 +1,10 @@
-/** BookChord.tsx — one chord of the chord book: its name, and every way to finger it side by side */
+/** BookChord.tsx — one chord of the chord book: its name, a + for your song, and every way to finger it side by side */
 import { slashBass } from '../../session/chordShape'
 import type { BookChord as Chord } from '../../session/chordBook'
 import { strumNotes, type WalkNote } from '../../session/scaleWalk'
 import { useTuning } from '../../session/tunings'
 import { HearShape } from '../listen/HearShape'
+import { AddToSong } from './AddToSong'
 
 interface Props {
   chord: Chord
@@ -12,7 +13,8 @@ interface Props {
   onHear: (notes: WalkNote[]) => void
 }
 
-export function BookChord({ chord: { name, kind, root, shapes, mood }, ...neck }: Props) {
+export function BookChord({ chord, ...neck }: Props) {
+  const { name, kind, root, shapes, mood } = chord
   const { strings } = useTuning()
 
   return (
@@ -20,6 +22,7 @@ export function BookChord({ chord: { name, kind, root, shapes, mood }, ...neck }
       <div>
         <h3>{name}</h3>
         <p>{kind}</p>
+        <AddToSong chord={chord} />
       </div>
       <div className="book-shapes">
         {shapes.map((shape, i) => {

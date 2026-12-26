@@ -6,6 +6,7 @@ import type { HistoryItem, SavedSong } from '../types'
 import type { Instrument } from './guitars'
 import type { PickedKey } from './keyPick'
 import type { Style } from './styles'
+import type { TuningName } from './tunings'
 
 export interface SongContent {
   title: string
@@ -13,6 +14,7 @@ export interface SongContent {
   style: Style | null
   guitar: Instrument
   capo: number
+  tuning: TuningName
   picked_key: PickedKey | null // null finds the key from the chords
   bpm: number | null // null plays at the usual speed
 }
@@ -28,15 +30,15 @@ const STORAGE_KEY = 'song-draft'
 export const MAX_SONG_CHORDS = 1000 // the same as in backend/app/schemas.py
 
 /** Two songs with the same fingerprint have nothing to save between them. */
-export const fingerprint = ({ title, chords, style, guitar, capo, picked_key, bpm }: SongContent) =>
-  JSON.stringify([title.trim(), chords.map(({ name }) => name), style, guitar, capo, picked_key && [picked_key.tonic, picked_key.mode], bpm])
+export const fingerprint = ({ title, chords, style, guitar, capo, tuning, picked_key, bpm }: SongContent) =>
+  JSON.stringify([title.trim(), chords.map(({ name }) => name), style, guitar, capo, tuning, picked_key && [picked_key.tonic, picked_key.mode], bpm])
 
 /** Whether this account already has the song as it is now. */
 export const isSavedBy = (draft: SongDraft, userId: number) => draft.owner === userId && draft.saved === fingerprint(draft)
 
 /** A saved song, ready for the Listen page. */
-export function draftOf({ id, title, chords, style, guitar, capo, picked_key, bpm }: SavedSong, userId: number): SongDraft {
-  const content = { title, chords, style, guitar, capo, picked_key, bpm }
+export function draftOf({ id, title, chords, style, guitar, capo, tuning, picked_key, bpm }: SavedSong, userId: number): SongDraft {
+  const content = { title, chords, style, guitar, capo, tuning, picked_key, bpm }
   return { ...content, id, owner: userId, saved: fingerprint(content) }
 }
 
@@ -64,4 +66,19 @@ export function writeDraft(draft: SongDraft) {
   } catch {
     // the song still holds until the page closes
   }
+}
+
+const NEW_SONG: SongDraft = { id: null, owner: null, saved: null, title: '', chords: [], style: null, guitar: 'acoustic', capo: 0, tuning: 'standard', picked_key: null, bpm: null }
+
+/** The song with one more chord at its end, or null if it's full. Without a song, the chord starts one. */
+export function withChord(draft: SongDraft | null, { name, pcs, root, suffix }: HistoryItem): SongDraft | null {
+  const song = draft ?? NEW_SONG
+  return song.chords.length < MAX_SONG_CHORDS ? { ...song, chords: [...song.chords, { name, pcs, root, suffix }] } : null
+}
+
+/** Adds a chord from a page other than Listen, which finds it there when it opens. False if the song is full. */
+export function addToDraft(chord: HistoryItem): boolean {
+  const song = withChord(readDraft(), chord)
+  if (song) writeDraft(song)
+  return song !== null
 }

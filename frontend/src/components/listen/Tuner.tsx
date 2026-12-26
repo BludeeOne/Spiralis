@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type MutableRefObject } from 'react'
 import { freqToNote, SHARPS, yin, type NoteReading } from '../../audio/pitch'
-import { useTuning } from '../../session/tunings'
+import { TUNINGS, useTuning, type TuningName } from '../../session/tunings'
 import { usePhone } from '../../session/usePhone'
 import { star } from './star'
 import { TunerHeadstock } from './TunerHeadstock'
@@ -14,9 +14,16 @@ const STAR_CORNERS = star(.3, Math.PI / 4)
 
 const LIVE_MS = 500 // after this long with no pitch, the reading is "held" (still shown, dimmed)
 
-export function Tuner({ analyser, gate, leftHanded }: { analyser: AnalyserNode | null; gate: MutableRefObject<number>; leftHanded: boolean }) {
+interface Props {
+  analyser: AnalyserNode | null
+  gate: MutableRefObject<number>
+  leftHanded: boolean
+  onTuning: (name: TuningName) => void
+}
+
+export function Tuner({ analyser, gate, leftHanded, onTuning }: Props) {
   const phone = usePhone()
-  const { strings, letters } = useTuning()
+  const { name, strings, letters } = useTuning()
   const [reading, setReading] = useState<NoteReading | null>(null)
   const [held, setHeld] = useState(false)
   const lastSeen = useRef(0)
@@ -42,8 +49,15 @@ export function Tuner({ analyser, gate, leftHanded }: { analyser: AnalyserNode |
   // notes are a quarter of the ruler apart
   const starAt = 50 + (reading ? reading.cents / 100 : 0) * 25
 
+  const picker = (
+    <select className="tuning-picker" aria-label="Tuning" value={name} onChange={(e) => onTuning(e.target.value as TuningName)}>
+      {Object.values(TUNINGS).map(({ name, label }) => <option key={name} value={name}>{label}</option>)}
+    </select>
+  )
+
   return (
     <section className="now-tuner" aria-label="Tuner">
+      {phone && picker}
       {phone ? (
         <div className={`tuner-reading ${inTune ? 'in-tune' : ''} ${held || !reading ? 'held' : ''}`}>
           <p>{reading ? `${held ? 'Last heard · ' : ''}${reading.hz.toFixed(1)} Hz` : analyser ? 'Listening' : 'Tap the microphone'}</p>
@@ -53,6 +67,7 @@ export function Tuner({ analyser, gate, leftHanded }: { analyser: AnalyserNode |
       ) : (
         <>
           <h2>Tuner</h2>
+          {picker}
           <p className="now-aside">
             {reading
               ? <>{held && 'Last heard · '}{reading.hz.toFixed(1)} Hz · {reading.cents > 0 ? '+' : ''}{reading.cents}¢ · nearest string {letters[nearest]}{Math.floor(strings[nearest] / 12) - 1}</>

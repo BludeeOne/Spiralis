@@ -18,7 +18,7 @@ interface Props {
   onHear: (notes: WalkNote[]) => void
 }
 
-/** Give it a key made of the chord and the capo, like useShapes asks. */
+/** Give it a key made of the chord, the capo and the tuning, like useShapes asks. */
 export function AllShapes({ chord, keyInfo, capo, frets, leftHanded, onHear }: Props) {
   const { name, root, suffix } = chord
   const { strings } = useTuning()
