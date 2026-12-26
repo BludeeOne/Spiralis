@@ -2,6 +2,7 @@
 import type { ComponentProps } from 'react'
 
 import { strumNotes, type WalkNote } from '../../session/scaleWalk'
+import { useTuning } from '../../session/tunings'
 import { ChordDiagram } from './ChordDiagram'
 
 interface Props extends ComponentProps<typeof ChordDiagram> {
@@ -10,8 +11,10 @@ interface Props extends ComponentProps<typeof ChordDiagram> {
 }
 
 export function HearShape({ bass, onHear, ...diagram }: Props) {
+  const { strings } = useTuning()
+
   return (
-    <button type="button" className="hear-shape" onClick={() => onHear(strumNotes(diagram.shape, diagram.capo))}>
+    <button type="button" className="hear-shape" onClick={() => onHear(strumNotes(diagram.shape, strings, diagram.capo))}>
       <ChordDiagram {...diagram} />
       <span className="hear-shape-play">
         <svg viewBox="0 0 12 12" role="img" aria-label="Hear it"><path d="M2,0l10,6 -10,6Z" /></svg>

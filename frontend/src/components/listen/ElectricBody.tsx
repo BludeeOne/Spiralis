@@ -3,7 +3,7 @@
  * pickup and a locking tremolo. The stripes nod to Eddie Van Halen's guitar, but the layout is our own.
  * x = 0 is the last fret; the strings run between y = 20 and y = 140.
  */
-import { BRIDGE_X, rowY, TUNING } from './neck'
+import { BRIDGE_X, rowY, STRINGS } from './neck'
 
 const BLACK = '#0b090c'
 const WHITE = '#f3efe6'
@@ -49,7 +49,7 @@ export function ElectricBody() {
       {[15, 43].map((coil) => (
         <g key={coil}>
           <rect x={PICKUP_X + coil - 11} y={12} width={22} height={136} rx={8} fill="#1b181f" />
-          {TUNING.map((_, string) => (
+          {STRINGS.map((string) => (
             <g key={string} transform={`translate(${PICKUP_X + coil} ${rowY(string)})`}>
               <circle r={3.6} fill="#77727f" />
               <path d="M-2.2,-2.8 l4.4,5.6" stroke="#1b181f" strokeWidth={1.1} />
@@ -59,7 +59,7 @@ export function ElectricBody() {
       ))}
 
       <rect x={TREMOLO_X} y={2} width={80} height={156} rx={5} fill="#17141a" stroke="#4a4552" />
-      {TUNING.map((_, string) => (
+      {STRINGS.map((string) => (
         <g key={string} transform={`translate(${TREMOLO_X + 6} ${rowY(string)})`}>
           <rect y={-9} width={44} height={18} rx={2} fill="#2a2630" stroke="#57515f" strokeWidth={0.8} />
           <circle cx={8} r={2.6} fill="#8d8896" />

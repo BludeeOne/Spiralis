@@ -5,6 +5,7 @@ import type { Heard } from './audio/chroma'
 import type { PickedKey } from './session/keyPick'
 import type { SongContent } from './session/songDraft'
 import type { Style } from './session/styles'
+import type { TuningName } from './session/tunings'
 import type { AnalyzeResponse, BookEntry, ChordShape, HistoryItem, KeyShape, SavedSong, ScaleResponse, Settings, Suggestion, TypedResponse, User } from './types'
 
 //turns a FastAPI error into a sentence, for login and chords
@@ -66,8 +67,8 @@ export async function getProgressions(style: Style, tonic: number, mode: string)
 }
 
 /** The ways to finger a chord, the best one first. */
-export async function getShapes(root: number, suffix: string): Promise<ChordShape[]> {
-  const res = await fetch(`/api/fingerings?root=${root}&suffix=${encodeURIComponent(suffix)}`)
+export async function getShapes(root: number, suffix: string, tuning: TuningName): Promise<ChordShape[]> {
+  const res = await fetch(`/api/fingerings?root=${root}&suffix=${encodeURIComponent(suffix)}&tuning=${tuning}`)
   if (!res.ok) throw new Error(`The backend returned ${res.status}. Check the uvicorn terminal for the traceback.`)
   return (await res.json()).shapes
 }

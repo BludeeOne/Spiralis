@@ -2,14 +2,10 @@
 
 import { useEffect, useRef, useState, type MutableRefObject } from 'react'
 import { freqToNote, SHARPS, yin, type NoteReading } from '../../audio/pitch'
+import { useTuning } from '../../session/tunings'
 import { usePhone } from '../../session/usePhone'
 import { star } from './star'
 import { TunerHeadstock } from './TunerHeadstock'
-
-const STANDARD = [
-  { label: 'E2', midi: 40 }, { label: 'A2', midi: 45 }, { label: 'D3', midi: 50 },
-  { label: 'G3', midi: 55 }, { label: 'B3', midi: 59 }, { label: 'E4', midi: 64 },
-]
 
 // the ruler: a long tick at each note, 20 cents between the short ones
 const TICKS = Array.from({ length: 21 }, (_, i) => `M${i * 20} ${i % 5 ? 17 : 13}V${i % 5 ? 27 : 31}`).join('')
@@ -20,6 +16,7 @@ const LIVE_MS = 500 // after this long with no pitch, the reading is "held" (sti
 
 export function Tuner({ analyser, gate, leftHanded }: { analyser: AnalyserNode | null; gate: MutableRefObject<number>; leftHanded: boolean }) {
   const phone = usePhone()
+  const { strings, letters } = useTuning()
   const [reading, setReading] = useState<NoteReading | null>(null)
   const [held, setHeld] = useState(false)
   const lastSeen = useRef(0)
@@ -40,7 +37,8 @@ export function Tuner({ analyser, gate, leftHanded }: { analyser: AnalyserNode |
 
   const strip = reading ? [-2, -1, 0, 1, 2].map((d) => SHARPS[(((reading.midi + d) % 12) + 12) % 12]) : ['–', '–', '–', '–', '–']
   const inTune = reading && Math.abs(reading.cents) <= 5
-  const nearest = reading ? STANDARD.reduce((a, b) => (Math.abs(b.midi - reading.midi) < Math.abs(a.midi - reading.midi) ? b : a)) : null
+  const midi = reading?.midi ?? 0
+  const nearest = strings.reduce((a, b, i) => (Math.abs(b - midi) < Math.abs(strings[a] - midi) ? i : a), 0) // which string
   // notes are a quarter of the ruler apart
   const starAt = 50 + (reading ? reading.cents / 100 : 0) * 25
 
@@ -57,7 +55,7 @@ export function Tuner({ analyser, gate, leftHanded }: { analyser: AnalyserNode |
           <h2>Tuner</h2>
           <p className="now-aside">
             {reading
-              ? <>{held && 'Last heard · '}{reading.hz.toFixed(1)} Hz · {reading.cents > 0 ? '+' : ''}{reading.cents}¢ · nearest string {nearest?.label}</>
+              ? <>{held && 'Last heard · '}{reading.hz.toFixed(1)} Hz · {reading.cents > 0 ? '+' : ''}{reading.cents}¢ · nearest string {letters[nearest]}{Math.floor(strings[nearest] / 12) - 1}</>
               : 'Pluck one string'}
           </p>
         </>
@@ -69,7 +67,7 @@ export function Tuner({ analyser, gate, leftHanded }: { analyser: AnalyserNode |
         <svg className="tuner-ticks" viewBox="0 0 400 44" preserveAspectRatio="none"><path d={`M0 22H400${TICKS}`} /></svg>
         {reading && <svg className="tuner-star" viewBox="-24 -24 48 48" style={{ left: `${starAt}%` }}><path d={STAR} transform="scale(24)" /><path d={STAR_CORNERS} transform="scale(13)" /></svg>}
       </div>
-      {phone && <TunerHeadstock current={nearest && STANDARD.indexOf(nearest)} inTune={!!inTune && reading.midi === nearest?.midi} leftHanded={leftHanded} />}
+      {phone && <TunerHeadstock current={reading && nearest} inTune={!!inTune && midi === strings[nearest]} letters={letters} leftHanded={leftHanded} />}
     </section>
   )
 }

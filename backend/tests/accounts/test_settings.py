@@ -1,6 +1,6 @@
 from app.database.models import Settings, User
 
-LEFTY = {"chord_shapes": True, "left_handed": True, "simple_guitar": True}
+LEFTY = {"chord_shapes": True, "left_handed": True, "simple_guitar": True, "simple_songs": True}
 
 
 def test_settings_need_an_account(browser):
@@ -34,13 +34,13 @@ def test_settings_belong_to_one_account(erin, browser):
 def test_a_setting_newer_than_the_last_save_is_off(erin, db):
     db.add(Settings(user_id=erin.get("/api/auth/me").json()["id"], choices={"left_handed": True}))
     db.commit()
-    assert erin.get("/api/settings").json() == {"chord_shapes": False, "left_handed": True, "simple_guitar": False}
+    assert erin.get("/api/settings").json() == {"chord_shapes": False, "left_handed": True, "simple_guitar": False, "simple_songs": False}
 
 
 def test_a_setting_that_is_gone_is_left_out(erin, db):
     db.add(Settings(user_id=erin.get("/api/auth/me").json()["id"], choices={"simple_theory": True, "left_handed": True}))
     db.commit()
-    assert erin.get("/api/settings").json() == {"chord_shapes": False, "left_handed": True, "simple_guitar": False}
+    assert erin.get("/api/settings").json() == {"chord_shapes": False, "left_handed": True, "simple_guitar": False, "simple_songs": False}
 
 
 def test_settings_go_when_the_account_does(erin, db):

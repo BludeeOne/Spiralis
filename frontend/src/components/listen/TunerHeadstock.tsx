@@ -1,14 +1,14 @@
 /** TunerHeadstock.tsx — a headstock with each string's note beside its tuning peg, and the string being tuned lit up */
 const TOP = 325 // the nut, where the strings leave the headstock
 
-// low E first: its note, where its post stands, and where it crosses the nut
+// low E first: where its post stands, and where it crosses the nut
 const STRINGS = [
-  { name: 'E', x: 131, y: 232, nut: 146 },
-  { name: 'A', x: 128, y: 162, nut: 159 },
-  { name: 'D', x: 131, y: 92, nut: 172 },
-  { name: 'G', x: 227, y: 92, nut: 186 },
-  { name: 'B', x: 230, y: 162, nut: 199 },
-  { name: 'E', x: 227, y: 232, nut: 212 },
+  { x: 131, y: 232, nut: 146 },
+  { x: 128, y: 162, nut: 159 },
+  { x: 131, y: 92, nut: 172 },
+  { x: 227, y: 92, nut: 186 },
+  { x: 230, y: 162, nut: 199 },
+  { x: 227, y: 232, nut: 212 },
 ]
 const MIDDLE = 179
 
@@ -22,16 +22,17 @@ const SPIRAL = 'M' + Array.from({ length: 48 }, (_, i) => {
 interface Props {
   current: number | null // which string the note is closest to, 0 is the low E
   inTune: boolean
+  letters: string[]
   leftHanded: boolean
 }
 
-export function TunerHeadstock({ current, inTune, leftHanded }: Props) {
+export function TunerHeadstock({ current, inTune, letters, leftHanded }: Props) {
   const look = (string: number) => (string === current ? (inTune ? ' current in-tune' : ' current') : '')
 
   return (
     // the neck runs on past the picture, down behind the bar at the bottom
-    <svg className={`tuner-head${leftHanded ? ' left-handed' : ''}`} viewBox="0 0 358 350" preserveAspectRatio="xMidYMin meet" role="img" aria-label="The strings, low to high: E A D G B E">
-      {STRINGS.map(({ name, x, y }, string) => {
+    <svg className={`tuner-head${leftHanded ? ' left-handed' : ''}`} viewBox="0 0 358 350" preserveAspectRatio="xMidYMin meet" role="img" aria-label={`The strings, low to high: ${letters.join(' ')}`}>
+      {STRINGS.map(({ x, y }, string) => {
         const side = x < MIDDLE ? 1 : -1
         return (
           <g key={string} className={`tuner-peg${look(string)}`}>
@@ -40,7 +41,7 @@ export function TunerHeadstock({ current, inTune, leftHanded }: Props) {
               <path className="tuner-key" d="M-91 -9C-91 -23 -121 -25 -124 -5C-125 18 -91 24 -91 9Z" />
               <circle cx={-153} r={24} />
             </g>
-            <text x={MIDDLE - 153 * side} y={y + 1}>{name}</text>
+            <text x={MIDDLE - 153 * side} y={y + 1}>{letters[string]}</text>
           </g>
         )
       })}
