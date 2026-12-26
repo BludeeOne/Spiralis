@@ -1,4 +1,4 @@
-/** ChordBook.tsx — every chord and the ways to finger it, on one long page. It follows the key, the capo and the guitar of your song */
+/** ChordBook.tsx — every chord and the ways to play it, on one long page. It follows the key, the instrument and the capo of your song */
 import { useCallback, useEffect, useMemo, useState } from 'react'
 
 import { addTyped, getChordBook } from '../api'
@@ -11,6 +11,7 @@ import { Settings } from '../components/shared/Settings'
 import { chapters } from '../session/chordBook'
 import { GUITARS } from '../session/guitars'
 import { readDraft, type SongDraft } from '../session/songDraft'
+import { usePhone } from '../session/usePhone'
 import { useSettings } from '../session/useSettings'
 import type { BookEntry, KeyInfo } from '../types'
 import './listen.css'
@@ -32,11 +33,12 @@ export default function ChordBook() {
   const [settings, changeSetting] = useSettings(report)
 
   const [draft] = useState(readDraft)
+  const piano = !usePhone() && draft?.guitar === 'piano' // the phone has no piano
   const guitar = !draft || draft.guitar === 'piano' ? 'acoustic' : draft.guitar
   const { frets, maxCapo } = GUITARS[guitar]
   const capo = draft && draft.guitar !== 'piano' ? Math.min(draft.capo, maxCapo) : 0
   const book = useMemo(() => found ? chapters(found.entries, capo, frets, found.key) : [], [found, capo, frets])
-  const { strum } = useScaleExample(guitar)
+  const { strum } = useScaleExample(piano ? 'piano' : guitar)
 
   useEffect(() => {
     let stale = false
@@ -55,7 +57,7 @@ export default function ChordBook() {
   }, [book])
 
   return (
-    <main className="listen book-page">
+    <main className={`listen book-page${piano ? ' piano-book' : ''}`}>
       <section className="theory-space">
         <div className="listen-inner">
           <div className="listen-tools"><Settings settings={settings} onChange={changeSetting} onError={report} /></div>
@@ -73,7 +75,7 @@ export default function ChordBook() {
                   <section key={id} id={id} className="book-chapter" aria-labelledby={`${id}-title`}>
                     <h2 id={`${id}-title`}>{title}{also && <small> or {also}</small>}</h2>
                     <ul>
-                      {chords.map((chord) => <BookChord key={chord.name} chord={chord} capo={capo} leftHanded={settings.left_handed} onHear={strum} />)}
+                      {chords.map((chord) => <BookChord key={chord.name} chord={chord} piano={piano} capo={capo} leftHanded={settings.left_handed} onHear={strum} />)}
                     </ul>
                   </section>
                 ))}

@@ -34,6 +34,7 @@ export interface BookEntry {
   suffix: string
   pcs: PitchClass[]
   shapes: ChordShape[]
+  keys: KeyShape[]
 }
 
 // one way to play a chord on the piano, low notes first
