@@ -25,6 +25,7 @@ class Choices(BaseModel):
     chord_shapes: bool = False
     left_handed: bool = False
     simple_guitar: bool = False
+    simple_songs: bool = False
 
 
 @router.get("", response_model=Choices | None)
