@@ -53,4 +53,6 @@ test('a song without a key counts from its first chord', () => {
 test('a chord the sky has no place for is left out', () => {
   assert.deepEqual(labels(sky('C D#dim G', 'C major')), ['C', 'G'])
   assert.equal(sky('D#dim', 'C major').view, null)
+  // but it keeps its turn, for when the song plays
+  assert.deepEqual(sky('C D#dim G', 'C major').starOf, ['major0', null, 'major1'])
 })
