@@ -122,6 +122,7 @@
   .listen[data-tab='tuner'] .theory-space { padding-bottom: 0; }
   .listen[data-tab='tuner'] .now-playing { background: none; box-shadow: none; }
   .now-playing > .now-tuner { flex-flow: column; align-items: stretch; box-sizing: border-box; height: calc(100svh - 54px - var(--tabs)); min-height: 480px; padding: 8px 0 0; border-top: 0; }
+  .now-tuner .tuning-picker { align-self: center; height: 44px; margin: 0 0 6px; font-size: 24px; }
   .tuner-reading { text-align: center; color: var(--cream); }
   .tuner-reading.in-tune { color: #5cf0a5; }
   .tuner-reading.held { opacity: .65; }

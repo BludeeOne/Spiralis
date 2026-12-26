@@ -74,8 +74,8 @@ export async function getShapes(root: number, suffix: string, tuning: TuningName
 }
 
 /** Every chord with the ways to finger it. */
-export async function getChordBook(): Promise<BookEntry[]> {
-  const res = await fetch('/api/chord-book')
+export async function getChordBook(tuning: TuningName): Promise<BookEntry[]> {
+  const res = await fetch(`/api/chord-book?tuning=${tuning}`)
   if (!res.ok) throw new Error(`The backend returned ${res.status}. Check the uvicorn terminal for the traceback.`)
   return (await res.json()).chords
 }

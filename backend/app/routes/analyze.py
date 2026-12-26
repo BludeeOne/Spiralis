@@ -285,12 +285,15 @@ def chord_fingerings(root: int, suffix: str = "", tuning: str = "standard"):
 
 
 @router.get("/chord-book")
-def chord_book():
+def chord_book(tuning: str = "standard"):
     """return every chord with its notes and the ways to play it on the guitar and the piano"""
+    if tuning not in fingerings.TUNINGS:
+        raise HTTPException(422, f"Invalid tuning: {tuning}")
+
     return {"chords": [
         {
             "root": root, "suffix": suffix, "pcs": sorted(chords.build(root, suffix)),
-            "shapes": theory_bridge.chord_shapes(root, suffix), "keys": theory_bridge.chord_keys(root, suffix),
+            "shapes": theory_bridge.chord_shapes(root, suffix, tuning), "keys": theory_bridge.chord_keys(root, suffix),
         }
         for root in range(12) for suffix in chords.CHORD_TYPES
     ]}

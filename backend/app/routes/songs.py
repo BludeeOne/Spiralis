@@ -20,6 +20,7 @@ from app.database.connection_to_db import get_db
 from app.database.models import Song, User
 from app.schemas import MAX_SONG_CHORDS, HistoryItem, PickedKey
 from app.security import as_utc, current_user
+from theory.fingerings import TUNINGS
 from theory.styles import STYLES
 
 
@@ -33,6 +34,7 @@ class SongIn(BaseModel):
     style: str | None = None
     guitar: str | None = Field(default=None, max_length=16)
     capo: int = Field(default=0, ge=0, le=24)
+    tuning: str = "standard"
     picked_key: PickedKey | None = None
     bpm: int | None = Field(default=None, ge=40, le=200)  # the same as in frontend/src/audio/songBeat.ts
 
@@ -49,6 +51,14 @@ class SongIn(BaseModel):
 
         return value
 
+    @field_validator("tuning")
+    @classmethod
+    def _tuning(cls, value: str) -> str:
+        if value not in TUNINGS:
+            raise ValueError(f"Invalid tuning: {value}")
+
+        return value
+
 
 class SongOut(BaseModel):
     id: int
@@ -58,11 +68,18 @@ class SongOut(BaseModel):
     style: str | None
     guitar: str | None
     capo: int | None
+    tuning: str
     picked_key: PickedKey | None
     bpm: int | None
     updated_at: datetime
 
     model_config = {"from_attributes": True}
+
+    # a song from before there was a choice
+    @field_validator("tuning", mode="before")
+    @classmethod
+    def _tuning(cls, value: str | None) -> str:
+        return value or "standard"
 
     @field_validator("updated_at")
     @classmethod

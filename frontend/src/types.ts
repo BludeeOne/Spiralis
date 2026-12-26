@@ -5,6 +5,7 @@
 import type { Instrument } from './session/guitars'
 import type { PickedKey } from './session/keyPick'
 import type { Style } from './session/styles'
+import type { TuningName } from './session/tunings'
 
 export type PitchClass = number
 
@@ -102,6 +103,7 @@ export interface SavedSong {
   style: Style | null
   guitar: Instrument
   capo: number
+  tuning: TuningName
   picked_key: PickedKey | null // null when Spiralis found the key
   bpm: number | null // null until you set or strum a speed
   updated_at: string

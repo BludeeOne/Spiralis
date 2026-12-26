@@ -76,6 +76,7 @@ class Song(Base):
     style: Mapped[str | None] = mapped_column(String(16), nullable=True)
     guitar: Mapped[str | None] = mapped_column(String(16), nullable=True)
     capo: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    tuning: Mapped[str | None] = mapped_column(String(16), nullable=True)
     # only if the user picked the key, key_name is there either way
     picked_key: Mapped[dict | None] = mapped_column(JSON(none_as_null=True), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)

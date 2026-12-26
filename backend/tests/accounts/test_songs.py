@@ -6,7 +6,7 @@ from app.database.models import Song
 
 C = {"name": "C", "pcs": [0, 4, 7], "root": 0, "suffix": ""}
 AM = {"name": "Am", "pcs": [9, 0, 4], "root": 9, "suffix": "m"}
-PORCH = {"title": " Porch song ", "chords": [C, AM], "key_name": "C major", "style": "pop", "guitar": "acoustic", "capo": 3, "picked_key": {"tonic": 7, "mode": "major"}, "bpm": 75}
+PORCH = {"title": " Porch song ", "chords": [C, AM], "key_name": "C major", "style": "pop", "guitar": "acoustic", "capo": 3, "tuning": "drop_d", "picked_key": {"tonic": 7, "mode": "major"}, "bpm": 75}
 
 
 def test_songs_need_an_account(browser):
@@ -21,7 +21,7 @@ def test_a_saved_song_keeps_everything(erin, db):
     assert res.status_code == 201
 
     song = db.get(Song, res.json()["id"])
-    assert (song.title, song.key_name, song.style, song.guitar, song.capo) == ("Porch song", "C major", "pop", "acoustic", 3)
+    assert (song.title, song.key_name, song.style, song.guitar, song.capo, song.tuning) == ("Porch song", "C major", "pop", "acoustic", 3, "drop_d")
     assert song.chords == [C, AM]
     assert song.bpm == 75
     assert song.picked_key == PORCH["picked_key"]
@@ -31,6 +31,13 @@ def test_a_song_can_let_go_of_its_picked_key(erin):
     song_id = erin.post("/api/songs", json=PORCH).json()["id"]
     assert erin.put(f"/api/songs/{song_id}", json=PORCH | {"picked_key": None}).json()["picked_key"] is None
     assert erin.get("/api/songs").json()[0]["picked_key"] is None
+
+
+def test_a_song_from_before_tunings_is_in_standard(erin, db):
+    song = db.get(Song, erin.post("/api/songs", json=PORCH).json()["id"])
+    song.tuning = None
+    db.commit()
+    assert erin.get("/api/songs").json()[0]["tuning"] == "standard"
 
 
 def test_a_song_without_a_name_is_untitled(erin):
@@ -75,7 +82,7 @@ def test_another_accounts_song_is_out_of_reach(erin, browser, db):
     assert db.get(Song, song_id).title == "Porch song"
 
 
-@pytest.mark.parametrize("change", [{"chords": []}, {"title": "a" * 121}, {"style": "polka"}, {"capo": -1}, {"picked_key": {"tonic": 12, "mode": "major"}}, {"bpm": 500}])
+@pytest.mark.parametrize("change", [{"chords": []}, {"title": "a" * 121}, {"style": "polka"}, {"capo": -1}, {"tuning": "drop_q"}, {"picked_key": {"tonic": 12, "mode": "major"}}, {"bpm": 500}])
 def test_refuses_what_is_not_a_song(erin, change):
     assert erin.post("/api/songs", json=PORCH | change).status_code == 422
 

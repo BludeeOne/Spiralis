@@ -19,7 +19,7 @@ interface Props {
 }
 
 export function ChordDiagram({ shape, root, capo, leftHanded, tones }: Props) {
-  const { strings } = useTuning()
+  const { name: tuning, strings, letters } = useTuning()
   const { frets, fingers } = shape
   const first = topFret(shape)
   // a shape further up the neck doesn't touch the capo
@@ -28,11 +28,13 @@ export function ChordDiagram({ shape, root, capo, leftHanded, tones }: Props) {
   const dotY = (fret: number) => lineY(fret - first + 0.5)
   const markY = TOP - (capo ? 22 : 14)
 
+  const named = tuning !== 'standard' // most people know those strings
+
   const label = frets.map((fret) => fret ?? 'x').join(' ')
 
   return (
-    <svg className={`chord-diagram${leftHanded ? ' left-handed' : ''}`} viewBox="0 0 160 142" role="img"
-      aria-label={`Frets from the lowest string: ${label}${capo ? `, counted from the capo on fret ${capo}` : ''}`}>
+    <svg className={`chord-diagram${leftHanded ? ' left-handed' : ''}`} viewBox={named ? '0 -14 160 156' : '0 0 160 142'} role="img"
+      aria-label={`Frets from the lowest string: ${label}${named ? `, tuned ${letters.join(' ')}` : ''}${capo ? `, counted from the capo on fret ${capo}` : ''}`}>
       {Array.from({ length: FRETS_SHOWN + 1 }, (_, i) => (
         <line key={i} x1={LEFT} x2={RIGHT} y1={lineY(i)} y2={lineY(i)} stroke="var(--muted)" />
       ))}
@@ -40,6 +42,8 @@ export function ChordDiagram({ shape, root, capo, leftHanded, tones }: Props) {
         <line key={string} x1={stringX(string)} x2={stringX(string)} y1={lineY(0)} y2={lineY(FRETS_SHOWN)}
           stroke="var(--muted)" strokeWidth={1.9 - string * 0.18} />
       ))}
+
+      {named && letters.map((letter, string) => <text key={string} x={stringX(string)} y={-6}>{letter}</text>)}
 
       {capo > 0 ? (
         <>
