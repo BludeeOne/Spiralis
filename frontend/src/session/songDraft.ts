@@ -68,7 +68,7 @@ export function writeDraft(draft: SongDraft) {
   }
 }
 
-const NEW_SONG: SongDraft = { id: null, owner: null, saved: null, title: '', chords: [], style: null, guitar: 'acoustic', capo: 0, picked_key: null, bpm: null }
+const NEW_SONG: SongDraft = { id: null, owner: null, saved: null, title: '', chords: [], style: null, guitar: 'acoustic', capo: 0, tuning: 'standard', picked_key: null, bpm: null }
 
 /** The song with one more chord at its end, or null if it's full. Without a song, the chord starts one. */
 export function withChord(draft: SongDraft | null, { name, pcs, root, suffix }: HistoryItem): SongDraft | null {

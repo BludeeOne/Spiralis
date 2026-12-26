@@ -38,7 +38,7 @@ export interface SongPlayer {
   playing: boolean
   ringing: boolean // any of it can still be heard
   at: number | null // the chord sounding now, by its place in the song
-  play: () => void
+  play: () => void // from the first chord, also when another song was playing
   stop: () => void
 }
 
@@ -53,6 +53,7 @@ export function useSongPlayer({ chords, instrument, tuning, capo, frets, bpm }: 
   const [phase, setPhase] = useState<'playing' | 'stopping' | null>(null)
   const [at, setAt] = useState<number | null>(null)
   const [ready, setReady] = useState(false)
+  const [take, setTake] = useState(0) // counts up with every play()
   const playing = phase === 'playing'
   const piano = instrument === 'piano'
 
@@ -71,6 +72,9 @@ export function useSongPlayer({ chords, instrument, tuning, capo, frets, bpm }: 
     // made in the click itself: browsers keep sound off until then
     sound.current ??= { ctx: new AudioContext(), voices: {} }
     void sound.current.ctx.resume()
+    setTake((n) => n + 1)
+    setReady(false)
+    setAt(null)
     setPhase('playing')
   }
 
@@ -98,7 +102,7 @@ export function useSongPlayer({ chords, instrument, tuning, capo, frets, bpm }: 
       },
     )
     return () => { stale = true }
-  }, [playing, chords, instrument, piano, tuning, capo, frets, onError, stop])
+  }, [playing, take, chords, instrument, piano, tuning, capo, frets, onError, stop])
 
   useEffect(() => {
     if (!playing || !ready) return

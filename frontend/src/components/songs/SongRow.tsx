@@ -2,17 +2,20 @@
     Press the row to open it. The constellation first shows what you can do with it, to keep the sky clear */
 import { useRef, useState, type FormEvent } from 'react'
 
+import type { SongPlayer } from '../../audio/useSongPlayer'
 import { readKeyName } from '../../session/keyName'
 import { TUNINGS } from '../../session/tunings'
 import { useDismiss } from '../../session/useDismiss'
 import type { SavedSong } from '../../types'
 import { chordMood } from '../listen/dialLayout'
+import { PlayButton } from '../listen/PlayButton'
 import { SongStars } from './SongStars'
 
 interface Props {
   song: SavedSong
   simple: boolean
   current: boolean // it's the one on the Listen page
+  player: Pick<SongPlayer, 'playing' | 'at' | 'play' | 'stop'> // of this song alone
   unsaved: string | null // the song that opening this one would replace
   onOpen: () => void
   onKeep: () => void // go back to the unsaved one
@@ -29,7 +32,7 @@ function dayName(iso: string) {
   return day.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year })
 }
 
-export function SongRow({ song, simple, current, unsaved, onOpen, onKeep, onRename, onDelete }: Props) {
+export function SongRow({ song, simple, current, player, unsaved, onOpen, onKeep, onRename, onDelete }: Props) {
   const [asking, setAsking] = useState<'pick' | 'open' | 'rename' | 'delete' | null>(null)
   const [title, setTitle] = useState('')
   const key = readKeyName(song.key_name)
@@ -63,9 +66,11 @@ export function SongRow({ song, simple, current, unsaved, onOpen, onKeep, onRena
 
       {simple ? (
         <ol className="song-row-chords" aria-label="Chords">
-          {song.chords.map((chord, i) => <li key={i} className={`mood-${(key && chordMood(chord, key)) ?? 'borrowed'}`}>{chord.name}</li>)}
+          {song.chords.map((chord, i) => (
+            <li key={i} className={player.at === i ? 'sounding' : `mood-${(key && chordMood(chord, key)) ?? 'borrowed'}`}>{chord.name}</li>
+          ))}
         </ol>
-      ) : <SongStars song={song} songKey={key} />}
+      ) : <SongStars song={song} songKey={key} at={player.at} />}
 
       {asking === 'open' ? (
         <div className="song-row-ask" role="alert">
@@ -80,8 +85,9 @@ export function SongRow({ song, simple, current, unsaved, onOpen, onKeep, onRena
           <button type="button" className="song-row-yes" onClick={onDelete}>Delete</button>
           <button type="button" onClick={done}>Keep it</button>
         </div>
-      ) : asking !== 'rename' && (simple || asking === 'pick') && (
+      ) : asking !== 'rename' && (simple || asking === 'pick' || player.playing) && (
         <div className="song-row-actions">
+          <PlayButton player={player} title={song.title} />
           {!simple && <button type="button" className="song-row-yes" aria-label={`Open ${song.title}`} onClick={open}>Open</button>}
           <button type="button" aria-label={`Rename ${song.title}`} onClick={() => { setTitle(song.title); setAsking('rename') }}>Rename</button>
           <button type="button" aria-label={`Delete ${song.title}`} onClick={() => setAsking('delete')}>Delete</button>

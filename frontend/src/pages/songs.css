@@ -36,7 +36,12 @@
 .song-stars line { stroke: #cfc4ff; stroke-width: 1.6; stroke-linecap: round; opacity: .5; }
 .song-stars :is(path, text) { fill: var(--mood); }
 .song-stars stop { stop-color: var(--mood); }
+.song-stars-glow { transition: scale .2s; }
+.sounding { --mood: #5cf0a5; } /* the green of the chord being played */
+.sounding .song-stars-glow { scale: 1.35; }
 .song-stars text { stroke: var(--black); stroke-width: 5px; paint-order: stroke; stroke-linejoin: round; font: 600 20px var(--display); text-anchor: middle; }
+
+@media (prefers-reduced-motion: reduce) { .song-stars-glow { transition: none; } }
 
 /* a song too long for the row fades out at its end */
 .song-row-chords { display: flex; gap: 7px; min-width: 0; margin: 0; padding: 0; overflow: hidden; list-style: none; mask: linear-gradient(90deg, #000 calc(100% - 48px), transparent); }
@@ -46,6 +51,8 @@
 .saved-song :is(.song-row-actions, .song-row-ask, form) button { padding: 0; border: 0; background: none; color: var(--muted); font: 600 19px/44px var(--button); letter-spacing: .02em; }
 .saved-song :is(.song-row-actions, .song-row-ask, form) button:hover { color: var(--gold); }
 .saved-song .song-row-yes.song-row-yes { color: var(--gold); }
+.song-row-actions.song-row-actions .play-button { gap: 8px; width: auto; height: auto; border-radius: 0; color: #5cf0a5; }
+.song-star .play-button span { position: static; width: auto; height: auto; clip-path: none; }
 .song-row-ask { grid-column: 1 / -1; }
 .song-row-ask p { margin: 0; color: var(--cream); }
 .saved-song input { flex: 1 0 100%; min-width: 0; box-sizing: border-box; padding: 0; border: 0; border-bottom: 2px solid var(--gold); outline: none; background: none; color: var(--cream); font: 600 30px/1.2 var(--display); }
@@ -68,4 +75,5 @@
   .saved-song h2, .saved-song input { font-size: 25px; }
   .song-row-chords li { min-width: 54px; height: 46px; font-size: 22px; }
   .saved-song .song-row-actions { gap: 0 16px; }
+  .song-row .song-row-actions .play-button { width: 32px; height: 44px; } /* only the triangle, to leave the name room */
 }
