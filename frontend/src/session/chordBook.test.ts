@@ -17,7 +17,7 @@ const E_FLAT_MINOR: KeyInfo = { name: 'Eb minor', relative: 'Gb major', tonic: 3
 
 // each chord's one shape says which chord it is: its fret is the root plus one
 const entries: BookEntry[] = Array.from({ length: 12 }, (_, root) =>
-  KINDS.map(([suffix]) => ({ root, suffix, pcs: NOTES_ABOVE[suffix].map((above) => (root + above) % 12), shapes: [{ frets: [root + 1, null, null, null, null, null], fingers: [1, 0, 0, 0, 0, 0] }] }))).flat()
+  KINDS.map(([suffix]) => ({ root, suffix, pcs: NOTES_ABOVE[suffix].map((above) => (root + above) % 12), keys: [], shapes: [{ frets: [root + 1, null, null, null, null, null], fingers: [1, 0, 0, 0, 0, 0] }] }))).flat()
 
 const fretOf = (book: ReturnType<typeof chapters>, note: number) => book[note].chords[0].shapes[0]?.frets[0]
 

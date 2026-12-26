@@ -16,7 +16,7 @@ const whiteBelow = (midi: number) => whites.findLastIndex((key) => key.midi <= m
 const NAMES = ['C', 'C sharp', 'D', 'E flat', 'E', 'F', 'F sharp', 'G', 'A flat', 'A', 'B flat', 'B']
 
 /** Only the part of the piano the chord uses, so a bigger chord gets a longer picture. */
-function KeysPicture({ shape: { left, right }, root }: { shape: KeyShape; root: PitchClass }) {
+export function KeysPicture({ shape: { left, right }, root }: { shape: KeyShape; root: PitchClass }) {
   const notes = [...left, ...right]
   const first = whiteBelow(notes[0].midi)
   const lastMidi = notes[notes.length - 1].midi

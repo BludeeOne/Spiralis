@@ -47,6 +47,17 @@
 .book-chord[class*='mood-'] :is(.root.chord-diagram-open, .root circle) { fill: var(--dot); }
 .book-chord[class*='mood-'] .root .chord-diagram-finger { fill: var(--ink); }
 
+/* the piano's pictures are wider, so it's one page across. A row of them gets smaller together to fit */
+.piano-book .book-paper::before { display: none; }
+.piano-book .book-chapter ul { grid-template-columns: 1fr; }
+.piano-book .book-shapes { gap: 14px 26px; }
+.piano-book .book-shapes .hear-shape { flex: 0 1 auto; }
+.piano-book .hear-shape-play { margin-top: 2px; }
+.book-shapes .chord-keys { animation: none; }
+.book-shapes .chord-keys-white { fill: #fffaf0; stroke: var(--ink); }
+.book-shapes .chord-keys-black { fill: var(--ink); }
+.book-shapes .chord-keys-hand text { font-size: 17px; }
+
 .book-tabs { position: sticky; top: 14px; display: flex; flex-direction: column; gap: 3px; width: 0; margin-top: 20px; }
 .book-tabs a {
   box-sizing: border-box; display: grid; place-items: center; width: 50px; height: min(50px, (100svh - 28px) / 13 - 3px); border: 3px solid var(--ink); border-left: 0; border-radius: 0 10px 10px 0;
@@ -65,6 +76,7 @@
   .book-paper::before { display: none; }
   .book-chapter ul { grid-template-columns: 1fr; }
   .book-shapes .hear-shape { flex-basis: min(160px, 25% - 3px); }
+  .piano-book .book-shapes { flex-wrap: wrap; }
 }
 
 /* on a phone the paper fills the window, and a chord's fingerings slide sideways under its name */

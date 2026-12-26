@@ -23,4 +23,5 @@ def test_every_chord_is_in_the_book_once(tuning):
     g7 = next(chord for chord in book if (chord["root"], chord["suffix"]) == (7, "7"))
     assert g7["pcs"] == [2, 5, 7, 11]
     assert g7["shapes"] == client.get("/api/fingerings", params={"root": 7, "suffix": "7", "tuning": tuning}).json()["shapes"]
+    assert g7["keys"] == client.get("/api/keyboards", params={"root": 7, "suffix": "7"}).json()["shapes"]
     assert client.get("/api/chord-book", params={"tuning": "drop_q"}).status_code == 422

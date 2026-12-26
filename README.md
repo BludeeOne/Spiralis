@@ -18,7 +18,7 @@ Each source file starts with a header explaining the science or logic behind it.
 |---|---|
 | **Home** (`/`) | An animated Circle of Fifths, with major keys in gold, relative minors in blue, and diminished chords in red. The whole visual spins in over a star field. |
 | **Listen** (`/listen`) | The main workspace. Play guitar into your mic and see detected chords, keys, Roman-numeral progressions, next-chord suggestions, BPM, a tuner, fitting scales, and a fretboard or a piano showing the current key. |
-| **Chord book** (`/chords`) | Every chord, each with all its fingerings to see and hear. It opens on the chords of your song's key, and a chord that fits the key has the same color as on the star chart. The + adds a chord to your song. The shapes follow your song's capo and the left-handed setting. On a phone it is in the Library tab. |
+| **Chord book** (`/chords`) | Every chord, each with all its fingerings to see and hear. It opens on the chords of your song's key, and a chord that fits the key has the same color as on the star chart. The + adds a chord to your song. The shapes follow your song's capo and the left-handed setting, and with the piano picked they are keys instead. On a phone it is in the Library tab. |
 | **Your songs** (`/songs`) | The songs saved to your account: each one a constellation of its chords, or a plain list with "Simplify your songs" in the settings. Play one, open it on the Listen page, rename it or delete it. On a phone it is in the Library tab. |
 | **Sign in** (`/login`) | Create an account or sign in. Signing out and changing your password are in the Listen page's settings. The settings show who is signed in. Passwords are bcrypt-hashed, and sessions are handled through an httpOnly cookie. |
 
@@ -205,7 +205,7 @@ Guitar / microphone
 | `POST` | `/api/heard` | The notes heard in a piece of sound → chord, key, numerals, suggestions and scales |
 | `POST` | `/api/chords` | Typed chords and the chord history in → the same response as `/api/heard` |
 | `GET` | `/api/scale?root=&mode=` | Returns scale pitch classes and fret positions across every string |
-| `GET` | `/api/chord-book` | Every chord with its notes and fingerings |
+| `GET` | `/api/chord-book` | Every chord with its notes, fingerings and piano keys |
 | `POST` | `/api/auth/signup` · `/login` · `/logout` | Account creation and authentication |
 | `GET` | `/api/auth/me` | Check the current session |
 | `POST` | `/api/auth/password` | Change password (signs out every other session) |

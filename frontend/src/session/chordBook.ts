@@ -1,6 +1,6 @@
 /** chordBook.ts — how the chord book is laid out: your key's own chords, then a chapter for each note with the chords people use most first */
 import type { Mood } from '../components/listen/dialLayout'
-import type { BookEntry, ChordShape, KeyInfo, PitchClass } from '../types'
+import type { BookEntry, ChordShape, KeyInfo, KeyShape, PitchClass } from '../types'
 import { chordNote, fitsNeck } from './chordShape.ts'
 
 // the black keys go by the name more songs use, and say the other one beside it
@@ -30,6 +30,7 @@ export interface BookChord {
   suffix: string
   pcs: PitchClass[]
   shapes: ChordShape[]
+  keys: KeyShape[]
   mood: Mood | null // null when a note of it isn't in the key, or without a key
 }
 
@@ -60,7 +61,7 @@ export function chapters(entries: BookEntry[], capo: number, frets: number, key:
 
   const chord = (root: PitchClass, suffix: string, name: string): BookChord => {
     const shapes = found.get(`${(root - capo + 24) % 12} ${suffix}`)?.shapes ?? []
-    const pcs = found.get(`${root} ${suffix}`)?.pcs ?? []
+    const { pcs, keys } = found.get(`${root} ${suffix}`) ?? { pcs: [], keys: [] }
     const inKey = pcs.every((pc) => triads.some((triad) => triad.root === pc))
     return {
       name,
@@ -69,6 +70,7 @@ export function chapters(entries: BookEntry[], capo: number, frets: number, key:
       suffix,
       pcs,
       shapes: shapes.filter((shape) => fitsNeck(shape, frets - capo)),
+      keys,
       // a chord with every note in the key feels like the key's triad on the same root
       mood: (inKey && triads.find((triad) => triad.root === root)?.mood) || null,
     }
