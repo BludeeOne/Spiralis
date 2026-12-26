@@ -29,10 +29,11 @@ function between(a: SongStar, b: SongStar): SongLine {
   return { x1: a.x + x * gap, y1: a.y + y * gap, x2: b.x - x * gap, y2: b.y - y * gap }
 }
 
-/** The song's stars, the lines between them and the view that fits them all. The id tilts each song its own way. */
+/** The song's stars, the lines between them, the view that fits them all and the star of each chord in turn. The id tilts each song its own way. */
 export function songSky({ id: songId, chords }: { id: number; chords: HistoryItem[] }, songKey: KeyInfo | null) {
   const key = keyOf(chords, songKey)
-  const path = chords.map((chord) => chordId(chord, key)).filter((id) => id !== null)
+  const starOf = chords.map((chord) => chordId(chord, key))
+  const path = starOf.filter((id) => id !== null)
   const used = skyChords(key, { angle: stepAngle(keyStep(key)), lift: 0 }, path).filter(({ id }) => path.includes(id))
 
   const tilt = (songId * 7 % 25 - 12) * Math.PI / 180
@@ -53,5 +54,5 @@ export function songSky({ id: songId, chords }: { id: number; chords: HistoryIte
   const width = Math.max(SKY.width + 2 * ROOM.side, Math.max(...xs) - Math.min(...xs) + 6 * ROOM.side)
   const top = Math.min(...ys) - ROOM.above
   const view = stars.length ? [(Math.min(...xs) + Math.max(...xs) - width) / 2, top, width, Math.max(...ys) + ROOM.below - top] : null
-  return { stars, lines, view }
+  return { stars, lines, view, starOf }
 }

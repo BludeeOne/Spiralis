@@ -3,17 +3,30 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 
 import { deleteSong, getSongs, saveSong } from '../api'
+import { START_BPM } from '../audio/songBeat'
+import { useSongPlayer, type PlayableSong } from '../audio/useSongPlayer'
 import { LibrarySwitch } from '../components/shared/LibrarySwitch'
 import { PhoneTabs } from '../components/shared/PhoneTabs'
 import { Settings } from '../components/shared/Settings'
 import { SongRow } from '../components/songs/SongRow'
 import { useAccount } from '../session/account'
+import { GUITARS } from '../session/guitars'
 import { draftOf, isSavedBy, readDraft, writeDraft } from '../session/songDraft'
 import { useSettings } from '../session/useSettings'
 import type { SavedSong } from '../types'
 import './listen.css'
 import './listen-phone.css'
 import './songs.css'
+
+const NO_CHORDS: SavedSong['chords'] = []
+
+/** The song as it sounds on the Listen page. */
+function playable(song: SavedSong | undefined): PlayableSong {
+  const instrument = song?.guitar ?? 'acoustic'
+  const { frets, maxCapo } = GUITARS[instrument === 'piano' ? 'acoustic' : instrument]
+  const capo = instrument === 'piano' ? 0 : Math.min(song?.capo ?? 0, maxCapo)
+  return { chords: song?.chords ?? NO_CHORDS, instrument, capo, frets, bpm: song?.bpm ?? START_BPM }
+}
 
 export default function Songs() {
   const { user } = useAccount()
@@ -25,6 +38,17 @@ export default function Songs() {
   }, [])
   const [settings, changeSetting] = useSettings(report)
   const [draft, setDraft] = useState(readDraft)
+
+  // one player for the page, so one song plays at a time. Before the first it has any song, as it won't start without one
+  const [playedId, setPlayedId] = useState<number | null>(null)
+  const player = useSongPlayer(playable(songs?.find(({ id }) => id === playedId) ?? songs?.[0]), report)
+  const playerOf = ({ id }: SavedSong) => {
+    const play = () => {
+      setPlayedId(id)
+      player.play()
+    }
+    return id === playedId ? { ...player, play } : { playing: false, at: null, play, stop: player.stop }
+  }
 
   const userId = user?.id
   useEffect(() => {
@@ -64,6 +88,7 @@ export default function Songs() {
   const remove = async (song: SavedSong) => {
     try {
       await deleteSong(song.id)
+      if (song.id === playedId) player.stop()
       setSongs((now) => now && now.filter((other) => other.id !== song.id))
       // still on the Listen page, but no longer saved
       if (draft && isOpen(song)) keepDraft({ ...draft, id: null, owner: null, saved: null })
@@ -90,7 +115,7 @@ export default function Songs() {
           {!!songs?.length && (
             <ul className={settings.simple_songs ? 'songs-list' : 'songs-sky'}>
               {songs.map((song) => (
-                <SongRow key={song.id} song={song} simple={settings.simple_songs} current={isOpen(song)} unsaved={isOpen(song) ? null : unsaved} onKeep={() => navigate('/listen')}
+                <SongRow key={song.id} song={song} simple={settings.simple_songs} current={isOpen(song)} player={playerOf(song)} unsaved={isOpen(song) ? null : unsaved} onKeep={() => navigate('/listen')}
                   onOpen={() => isOpen(song) ? navigate('/listen') : open(song)} onRename={(title) => rename(song, title)} onDelete={() => remove(song)} />
               ))}
             </ul>
