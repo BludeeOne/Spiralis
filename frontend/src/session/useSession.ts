@@ -1,7 +1,7 @@
 /**
  * useSession.ts — the state of one playing session: the current chord and key,
  * what is being heard right now, the chord history, the selected chord, the
- * instrument, the capo's fret, what the fretboard and the piano each show of a
+ * instrument, the capo's fret, the tuning, what the fretboard and the piano each show of a
  * scale, the style Try next follows, the key if you picked it, and the speed the
  * song plays at. It starts from the song kept in this tab
  */
@@ -14,6 +14,7 @@ import type { PickedKey } from './keyPick'
 import type { ScalePick } from './scalePick'
 import { readDraft } from './songDraft'
 import type { Style } from './styles'
+import { TUNINGS, type TuningName } from './tunings'
 
 export interface ScaleView {
   scalePick: ScalePick
@@ -36,6 +37,7 @@ export function useSession() {
   const [views, setViews] = useState(VIEWS)
   const [instrument, setInstrument] = useState<Instrument>(draft?.guitar ?? 'acoustic')
   const [capo, setCapo] = useState(draft?.capo ?? 0) // 0 is no capo
+  const [tuning, setTuning] = useState<TuningName>(draft?.tuning ?? 'standard')
   const [style, setStyle] = useState<Style | null>(draft?.style ?? null) // null is any style
   const [pickedKey, setPickedKey] = useState<PickedKey | null>(draft?.picked_key ?? null) // null finds the key from the chords
   const [bpm, setBpm] = useState(draft?.bpm ?? null) // null plays at the usual speed
@@ -74,7 +76,7 @@ export function useSession() {
     if (name !== 'piano') setCapo((fret) => Math.min(fret, GUITARS[name].maxCapo))
   }
 
-  // the instrument, the capo and the style stay: clearing the song doesn't put them down
+  // the instrument, the capo, the tuning and the style stay: clearing the song doesn't put them down
   const reset = () => {
     setHistory([])
     setCommitted(null)
@@ -86,7 +88,7 @@ export function useSession() {
   }
 
   return {
-    draft, committed, heard, history, historyRef, selected, views, instrument, capo, style, styleRef, pickedKey, pickedKeyRef, bpm,
-    setHeard, setSelected, changeView, pickInstrument, setCapo, pickStyle, pickKey, setBpm, commit, reset,
+    draft, committed, heard, history, historyRef, selected, views, instrument, capo, tuning: TUNINGS[tuning], style, styleRef, pickedKey, pickedKeyRef, bpm,
+    setHeard, setSelected, changeView, pickInstrument, setCapo, setTuning, pickStyle, pickKey, setBpm, commit, reset,
   }
 }

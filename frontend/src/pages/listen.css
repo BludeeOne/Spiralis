@@ -154,6 +154,11 @@ body:has(.listen) { background: #0b090c; }
 .chord-keys-hand path { fill: none; stroke: var(--muted); stroke-width: 1.5; }
 
 .now-tuner { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 16px; }
+.tuning-picker {
+  field-sizing: content; margin: 0 auto 0 -4px; padding: 0 26px 2px 0; appearance: none; border: 0; border-bottom: 2px solid #6a5fb8; border-radius: 0; color: var(--gold); font: 600 21px/1.3 var(--button); cursor: pointer;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 12'%3E%3Cpath d='M3 2l7 7 7-7' fill='none' stroke='%23f2b632' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 2px center / 15px;
+}
+.tuning-picker option { color: var(--ink); background: var(--paper); }
 .tuner-ruler { position: relative; width: 100%; height: 88px; margin: 8px 22px 0; }
 .tuner-ruler span { position: absolute; bottom: 48px; translate: -50%; font: 600 24px/1 var(--display); color: #9a90ba; }
 .tuner-ruler span:nth-child(3) { font-size: 36px; color: var(--cream); }

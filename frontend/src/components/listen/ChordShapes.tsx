@@ -21,7 +21,7 @@ interface Props {
   onHear: (notes: WalkNote[]) => void
 }
 
-/** Give it a key made of the chord and the capo, so that a new chord starts at its first shape. */
+/** Give it a key made of the chord, the capo and the tuning, so that a new chord starts at its first shape. */
 export function ChordShapes({ name, root, suffix, capo, frets, leftHanded, tones, onHear }: Props) {
   const { strings } = useTuning()
   const fitting = useShapes(root, suffix, capo, frets)

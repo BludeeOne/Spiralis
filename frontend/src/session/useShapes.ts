@@ -6,7 +6,7 @@ import type { ChordShape, PitchClass } from '../types'
 import { fitsNeck } from './chordShape'
 import { useTuning } from './tunings'
 
-/** Give the component a key made of the chord and the capo, or it shows the last chord's shapes until the new ones load. */
+/** Give the component a key made of the chord, the capo and the tuning, or it shows the last chord's shapes until the new ones load. */
 export function useShapes(root: PitchClass, suffix: string, capo: number, frets: number): ChordShape[] {
   const { name: tuning } = useTuning()
   const [shapes, setShapes] = useState<ChordShape[]>([])
