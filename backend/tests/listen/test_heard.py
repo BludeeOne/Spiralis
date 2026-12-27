@@ -51,3 +51,24 @@ def test_silence_keeps_the_history_but_names_nothing(client):
 ])
 def test_refuses_what_cannot_be_notes(client, wrong):
     assert client.post("/api/heard", json={**A_MINOR, **wrong}).status_code == 422
+
+
+def test_a_heard_chord_keeps_what_it_could_have_been(client):
+    song = client.post("/api/heard", json=A_MINOR).json()["history"]
+    guesses = [guess["name"] for guess in song[0]["guesses"]]
+
+    assert len(guesses) == 3
+    assert "Am" not in guesses
+    assert "Am6" in guesses
+
+    # they stay with it when the next chord comes, and are spelled in the key like the rest
+    typed = client.post("/api/chords", json={"text": "F", "history": song, "key": {"tonic": 5, "mode": "major"}}).json()
+    assert [guess["pcs"] for guess in typed["history"][0]["guesses"]] == [guess["pcs"] for guess in song[0]["guesses"]]
+
+
+def test_guesses_are_spelled_in_the_key(client):
+    b_flat = {"name": "A#", "pcs": [2, 5, 10], "root": 10, "suffix": ""}
+    song = [{"name": "Gm", "pcs": [2, 7, 10], "root": 7, "suffix": "m", "guesses": [b_flat]}]
+    answer = client.post("/api/chords", json={"text": "", "history": song, "key": {"tonic": 5, "mode": "major"}}).json()
+
+    assert answer["history"][0]["guesses"][0]["name"] == "Bb"

@@ -20,6 +20,7 @@ import { useDismiss } from '../session/useDismiss'
 import { useOnScreen } from '../session/useOnScreen'
 import { MAX_SONG_CHORDS } from '../session/songDraft'
 import type { PickedKey } from '../session/keyPick'
+import { swapChord } from '../session/swapChord'
 import type { Style } from '../session/styles'
 import { TuningContext } from '../session/tunings'
 import { usePhone } from '../session/usePhone'
@@ -293,7 +294,7 @@ export default function Listen() {
   // on a phone it waits in the settings, so the star chart has the page to itself
   const songSoFar = (
     <Song history={history} keyInfo={committed?.key ?? null} progression={committed?.progression ?? []} name={committed?.progression_name ?? null}
-      selected={selected} player={phone ? undefined : player} onSelect={setSelected} onAdd={addChords} onReplace={(i, text) => addChords(text, i)} onRemove={removeChord} onClear={clearSong}
+      selected={selected} player={phone ? undefined : player} onSelect={setSelected} onAdd={addChords} onSwap={(i, guess) => { rework((chords) => swapChord(chords, i, guess)) }} onReplace={(i, text) => addChords(text, i)} onRemove={removeChord} onClear={clearSong}
       title={song.title} onTitle={song.setTitle} saved={song.isSaved} onSave={() => { song.save().then(() => setBackendError(null), report) }} />
   )
 

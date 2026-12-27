@@ -17,11 +17,16 @@ from pydantic import BaseModel, Field
 MAX_SONG_CHORDS = 1000   # playing, typing and saving all stop here
 
 
-class HistoryItem(BaseModel):
+class Chord(BaseModel):
     name: str
     pcs: list[int]
     root: int
     suffix: str
+
+
+class HistoryItem(Chord):
+    #what a heard chord could have been instead, the likeliest first. Empty for a typed one
+    guesses: list[Chord] = Field(default_factory=list, max_length=3)
 
 
 class PickedKey(BaseModel):

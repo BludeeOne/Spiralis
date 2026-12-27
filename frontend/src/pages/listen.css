@@ -199,6 +199,11 @@ body:has(.listen) { background: #0b090c; }
 .chord-fix { position: absolute; z-index: 9; display: flex; flex-wrap: wrap; align-items: start; gap: 10px; box-sizing: border-box; width: min(100%, 380px); padding: 14px 18px 18px; border: 2px solid #7d70d8; border-radius: 12px; background: var(--panel); box-shadow: 0 14px 40px #000; }
 .chord-fix::before { content: ''; position: absolute; top: -10px; left: var(--arrow); width: 16px; height: 16px; margin-left: -9px; border: solid #7d70d8; border-width: 2px 0 0 2px; background: var(--panel); rotate: 45deg; }
 .chord-fix > p { flex: 0 0 100%; margin: 0; color: var(--muted); font: 600 17px/1.2 var(--body); }
+/* where the song comes last, the panel reaches over the guitar */
+.theory-space:has(.chord-fix) { z-index: 1; overflow: clip visible; }
+.chord-guesses { flex: 0 0 100%; display: flex; gap: 10px; }
+.chord-guesses button { flex: 1 1 auto; min-width: 0; height: 48px; padding: 0 6px; border: 0; border-radius: 10px; background: var(--mood); color: var(--ink); font: 600 25px/1 var(--display); }
+.chord-guesses button:hover { box-shadow: 0 0 0 2px var(--panel), 0 0 0 4px var(--cream); }
 .chord-fix .chord-input { flex: 1; min-width: 0; }
 .chord-fix .chord-input p:empty { display: none; }
 .chord-fix .ghost { height: 44px; padding: 0 14px; border: 0; border-radius: 10px; background: var(--gold); color: var(--ink); font: 600 20px/1 var(--button); letter-spacing: .02em; }
