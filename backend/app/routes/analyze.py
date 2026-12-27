@@ -158,6 +158,7 @@ def heard(body: HeardNotes):
                         "pcs": chord["pcs"],
                         "root": chord["root"],
                         "suffix": chord.get("suffix", ""),
+                        "guesses": found["guesses"],
                     },
                 ]
                 _check_length(hist)

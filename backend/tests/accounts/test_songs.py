@@ -4,8 +4,8 @@ from sqlalchemy import create_engine, inspect, text
 from app.database.connection_to_db import Base, add_new_columns
 from app.database.models import Song
 
-C = {"name": "C", "pcs": [0, 4, 7], "root": 0, "suffix": ""}
-AM = {"name": "Am", "pcs": [9, 0, 4], "root": 9, "suffix": "m"}
+C = {"name": "C", "pcs": [0, 4, 7], "root": 0, "suffix": "", "guesses": []}
+AM = {"name": "Am", "pcs": [9, 0, 4], "root": 9, "suffix": "m", "guesses": [{"name": "C6", "pcs": [0, 4, 7, 9], "root": 0, "suffix": "6"}]}
 PORCH = {"title": " Porch song ", "chords": [C, AM], "key_name": "C major", "style": "pop", "guitar": "acoustic", "capo": 3, "tuning": "drop_d", "picked_key": {"tonic": 7, "mode": "major"}, "bpm": 75}
 
 

@@ -166,12 +166,12 @@ _TEMPLATES = {(r, s): _template(r, CHORD_TYPES[s]) for r in range(12) for s in C
 _ONE_NOTE = [_template(r, (0,)) for r in range(12)]
 
 
-def identify_chroma(chroma, bass: int | None = None) -> tuple[int, str, float] | None:
-    """find the closest matching chord from a 12-bin chroma array, or None if it isn't one"""
+def rank_chroma(chroma, bass: int | None = None) -> list[tuple[int, str, float]]:
+    """every chord by how well it matches a 12-bin chroma array, the closest first. Empty if it isn't a chord"""
     if chroma is None or len(chroma) != 12 or max(chroma) <= 0:
-        return None
+        return []
 
-    best, best_score = None, float("-inf")
+    ranked = []
 
     for (root, suffix), template in _TEMPLATES.items():
         score = _cosine(chroma, template)
@@ -180,15 +180,21 @@ def identify_chroma(chroma, bass: int | None = None) -> tuple[int, str, float] |
         if bass is not None and bass % 12 == root:
             score += BASS_BONUS
 
-        if score > best_score:
-            best, best_score = (root, suffix), score
+        ranked.append((root, suffix, score))
 
+    ranked.sort(key=lambda match: match[2], reverse=True)
+    best_score = ranked[0][2]
     one_note = max(_cosine(chroma, template) for template in _ONE_NOTE)
 
     if best_score < MIN_MATCH or one_note > best_score + ONE_NOTE_LEAD:
-        return None
+        return []
 
-    return (*best, best_score)
+    return ranked
+
+
+def identify_chroma(chroma, bass: int | None = None) -> tuple[int, str, float] | None:
+    """find the closest matching chord from a 12-bin chroma array, or None if it isn't one"""
+    return next(iter(rank_chroma(chroma, bass)), None)
 
 
 def chord_name(root: int, suffix: str, flats: bool = False) -> str:

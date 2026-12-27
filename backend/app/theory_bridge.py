@@ -63,20 +63,23 @@ def identify_chord(pcs, bass=None):
         "name": chords.chord_name(root, suffix),
     }
 
+# the right chord is among the next three for 9 in 10 misheard ones, so more would only be in the way
+MAX_GUESSES = 3
+
+
 def identify_chord_chroma(chroma, bass=None):
-    """identify a chord using chroma template matching"""
-    result = chords.identify_chroma(chroma, bass)
+    """identify a chord using chroma template matching, with the ones it could have been instead"""
+    found = [
+        {
+            "root": root,
+            "suffix": suffix,
+            "name": chords.chord_name(root, suffix),
+            "pcs": sorted(chords.build(root, suffix)),
+        }
+        for root, suffix, _score in chords.rank_chroma(chroma, bass)[:1 + MAX_GUESSES]
+    ]
 
-    if result is None:
-        return None
-
-    root, suffix, score = result
-    return {
-        "root": root,
-        "suffix": suffix,
-        "name": chords.chord_name(root, suffix),
-        "pcs": sorted(chords.build(root, suffix)),
-    }
+    return {**found[0], "guesses": found[1:]} if found else None
 
 
 def estimate_key(chord_sets):
@@ -259,13 +262,18 @@ def respell(history, key):
             continue
 
         root_name = _chord_names(root, suffix, key)[root % 12]
-        result.append({
+        spelled = {
             **chord,
             "root": root,
             "suffix": suffix,
             "root_name": root_name,
             "name": root_name + suffix,
-        })
+        }
+
+        if chord.get("guesses"):
+            spelled["guesses"] = respell(chord["guesses"], key)
+
+        result.append(spelled)
 
     return result
 

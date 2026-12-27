@@ -14,6 +14,7 @@ export interface HistoryItem {
   pcs: PitchClass[]
   root: PitchClass
   suffix: string // "m7", empty for a major chord
+  guesses?: HistoryItem[] // what a heard chord could have been instead, the likeliest first
 }
 
 export interface ChordInfo {

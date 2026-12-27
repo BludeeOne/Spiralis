@@ -20,6 +20,7 @@ interface Props {
   player?: SongPlayer // left out on a phone, where Play is on the page itself
   onSelect: (i: number | null) => void
   onAdd: (text: string) => Promise<Simplified[]>
+  onSwap: (i: number, guess: HistoryItem) => void
   onReplace: (i: number, text: string) => Promise<Simplified[]>
   onRemove: (i: number) => void
   onClear: () => void
@@ -29,7 +30,7 @@ interface Props {
   onSave: () => void
 }
 
-export function Song({ history, keyInfo, progression, name, selected, player, onSelect, onAdd, onReplace, onRemove, onClear, title, onTitle, saved, onSave }: Props) {
+export function Song({ history, keyInfo, progression, name, selected, player, onSelect, onAdd, onSwap, onReplace, onRemove, onClear, title, onTitle, saved, onSave }: Props) {
   const tiles = useRef<HTMLOListElement>(null)
   const fix = useRef<HTMLDivElement>(null)
   const [fixOpen, setFixOpen] = useState(false)
@@ -105,7 +106,8 @@ export function Song({ history, keyInfo, progression, name, selected, player, on
         })}
       </ol>
       {fixing && selected !== null && (
-        <ChordFix key={selected} panel={fix} name={fixing.name} onType={(text) => replace(selected, text)}
+        <ChordFix key={selected} panel={fix} chord={fixing} keyInfo={keyInfo}
+          onSwap={(guess) => { closeFix(); onSwap(selected, guess) }} onType={(text) => replace(selected, text)}
           onRemove={() => { closeFix(); onRemove(selected) }} />
       )}
       <div className="song-path">
