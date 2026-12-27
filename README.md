@@ -27,6 +27,7 @@ Each source file starts with a header explaining the science or logic behind it.
 ### Highlights
 
 - **A tour for someone new.** The first visit to the Listen page starts with a short tour: tap a star, learn what home is, finger the chord, hear the scale, try the simple look, then start playing.
+- **Play your own MIDI keyboard.** Connect it once in the Listen page's settings: the keys on screen go down with yours and sound like a Rhodes, pedal included. It works in Chrome, Edge and Firefox on a computer. Safari can't do it.
 - **Strum detection in the browser.** The main chord display only updates on a strong strum. Beside it are its fingering's notes, one for each string. BPM is calculated using the spacing between strong strums.
 - **A  music theory engine** (`backend/theory/`). Chord identification uses overtone-aware chroma templates covering 15 chord types across 12 roots. From there, the application estimates keys, calculates Roman numerals, suggests possible next chords, fits scales, and finds fretboard positions.
 - **A fretboard that follows the music.** The fretboard displays scale tones across 12 frets, with root notes highlighted in gold. A dropdown lights up the 3rds, 5ths, 7ths, and 9ths. It follows the key it hears, or the one you pick.
@@ -240,7 +241,7 @@ frontend/src/
     songs/               a song of the Your songs page, as a constellation or a row
     shared/              NavBar, Settings (used by more than one page)
   audio/                 useMic.ts, chroma.ts (notes in a sound), pitch.ts,
-                         midiFile.ts (a song as a MIDI file)
+                         midiFile.ts (a song as a MIDI file), useKeyboard.ts (a real keyboard over MIDI)
   session/               useSession.ts (current chord, key, history), scalePick.ts (fretboard scales),
                          intervals.ts (fretboard highlights)
   api.ts · types.ts · styles.css

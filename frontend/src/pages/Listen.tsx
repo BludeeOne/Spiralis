@@ -7,6 +7,7 @@ import { useLocation, useNavigate } from 'react-router-dom'
 
 import { addTyped, getScale, nameHeard } from '../api'
 import type { Heard } from '../audio/chroma'
+import { useKeyboard } from '../audio/useKeyboard'
 import { useMic, type ChunkInfo } from '../audio/useMic'
 import { usePicked } from '../audio/usePicked'
 import { START_BPM } from '../audio/songBeat'
@@ -253,8 +254,17 @@ export default function Listen() {
   const songPlayer = useSongPlayer({
     chords: history, instrument: piano ? 'piano' : guitar, tuning, capo, frets: GUITARS[guitar].frets, bpm: bpm ?? START_BPM,
   }, report)
-  const sounding = example.ringing || songPlayer.ringing
+  const keyboard = useKeyboard(piano)
+  const sounding = example.ringing || songPlayer.ringing || keyboard.ringing
   const mic = useMic(onChunk, sounding) // or it would hear the speakers as your playing
+
+  // the keys to play are the piano's, so it comes up
+  const connectKeyboard = () => {
+    keyboard.connect().then(() => {
+      pickInstrument('piano')
+      setBackendError(null)
+    }, report)
+  }
 
   const heardBpm = useRef<number | null>(null) // the mic forgets it when it stops
   heardBpm.current = mic.bpm ?? heardBpm.current
@@ -319,7 +329,8 @@ export default function Listen() {
               <ListenButton listening={mic.listening} paused={sounding} level={mic.level} bpm={mic.bpm}
                 onToggle={mic.listening ? mic.stop : startListening} />
               {phone && history.length > 0 && <PlayButton player={player} />}
-              <Settings settings={settings} onChange={changeSetting} onError={report} onTour={startTour}>{phone && songSoFar}</Settings>
+              <Settings settings={settings} onChange={changeSetting} onError={report} onTour={startTour}
+                keyboard={phone ? undefined : { state: keyboard.state, onConnect: connectKeyboard }}>{phone && songSoFar}</Settings>
             </div>
 
             {alert && <p className="alert" role="alert">{alert}</p>}
@@ -361,7 +372,7 @@ export default function Listen() {
             {piano ? (
               <Piano scale={scale} keyChoice={keyChoice} keyPcs={keyPcs} pick={scalePick} onPick={(pick) => change({ scalePick: pick })}
                 showBorrowed={showBorrowed} onShowBorrowed={(show) => change({ showBorrowed: show })}
-                highlights={highlights} onHighlights={(names) => change({ highlights: names })} tones={tones} example={example} simple={simpleGuitar} />
+                highlights={highlights} onHighlights={(names) => change({ highlights: names })} tones={tones} example={example} played={keyboard.down} simple={simpleGuitar} />
             ) : committed?.key ? (
               <Fretboard data={scale} keyChoice={keyChoice} keyMode={committed.key.mode} keyPcs={keyPcs} pick={scalePick} onPick={(pick) => change({ scalePick: pick })}
                 showBorrowed={showBorrowed} onShowBorrowed={(show) => change({ showBorrowed: show })}

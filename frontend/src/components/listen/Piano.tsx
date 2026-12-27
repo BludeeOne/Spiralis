@@ -8,6 +8,7 @@ import { intervalsIn, keyFace, type Highlight } from '../../session/intervals'
 import { keyNote, keyWalk } from '../../session/keyNotes'
 import { noteName } from '../../session/noteName'
 import { scaleOptions, type ScalePick } from '../../session/scalePick'
+import type { WalkNote } from '../../session/scaleWalk'
 import type { PitchClass, ScaleResponse } from '../../types'
 import { FretboardBar } from './FretboardBar'
 import { KeySelects, type KeyChoice } from './KeySelects'
@@ -32,14 +33,17 @@ interface Props {
   onHighlights: (highlights: Highlight[]) => void
   tones?: ChordTone[] // the chord the song is on, lit while it plays
   example: ScaleExample
+  played: WalkNote[] // the keys held on a real keyboard
   simple: boolean // the simplified look: only the keys, no grand piano around them
 }
 
-export function Piano({ scale, keyChoice, keyPcs, pick, onPick, showBorrowed, onShowBorrowed, highlights, onHighlights, tones, example, simple }: Props) {
+export function Piano({ scale, keyChoice, keyPcs, pick, onPick, showBorrowed, onShowBorrowed, highlights, onHighlights, tones, example, played, simple }: Props) {
   const keyInfo = keyChoice.found
   const rise = simple ? RISE.simple : RISE.full
   const open = pick === 'none'
-  const { down, hold, letGo, stop } = example
+  const { down: sounding, hold, letGo, stop } = example
+  // your own hands count for more than an example on the same key
+  const down = useMemo(() => [...sounding.filter(({ midi }) => !played.some((key) => key.midi === midi)), ...played], [sounding, played])
   const pressed = new Map(down.map((note) => [note.midi, note.press]))
 
   /** A pressed key has its hand's color, and the finger to play it with in place of the interval. */
