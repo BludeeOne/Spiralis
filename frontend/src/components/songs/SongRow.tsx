@@ -19,6 +19,7 @@ interface Props {
   unsaved: string | null // the song that opening this one would replace
   onOpen: () => void
   onKeep: () => void // go back to the unsaved one
+  onMidi: () => void // saves it as a MIDI file
   onRename: (title: string) => void
   onDelete: () => void
 }
@@ -32,7 +33,7 @@ function dayName(iso: string) {
   return day.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year })
 }
 
-export function SongRow({ song, simple, current, player, unsaved, onOpen, onKeep, onRename, onDelete }: Props) {
+export function SongRow({ song, simple, current, player, unsaved, onOpen, onKeep, onMidi, onRename, onDelete }: Props) {
   const [asking, setAsking] = useState<'pick' | 'open' | 'rename' | 'delete' | null>(null)
   const [title, setTitle] = useState('')
   const key = readKeyName(song.key_name)
@@ -89,6 +90,7 @@ export function SongRow({ song, simple, current, player, unsaved, onOpen, onKeep
         <div className="song-row-actions">
           <PlayButton player={player} title={song.title} />
           {!simple && <button type="button" className="song-row-yes" aria-label={`Open ${song.title}`} onClick={open}>Open</button>}
+          <button type="button" aria-label={`MIDI file of ${song.title}`} onClick={onMidi}>MIDI<span> file</span></button>
           <button type="button" aria-label={`Rename ${song.title}`} onClick={() => { setTitle(song.title); setAsking('rename') }}>Rename</button>
           <button type="button" aria-label={`Delete ${song.title}`} onClick={() => setAsking('delete')}>Delete</button>
         </div>

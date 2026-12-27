@@ -74,6 +74,9 @@
   .song-star:nth-child(even) { margin-left: 22%; }
   .saved-song h2, .saved-song input { font-size: 25px; }
   .song-row-chords li { min-width: 54px; height: 46px; font-size: 22px; }
-  .saved-song .song-row-actions { gap: 0 16px; }
+  .saved-song .song-row-actions { gap: 0 13px; }
+  .song-row-actions button:not(.play-button) span { display: none; } /* "MIDI" for "MIDI file" */
+  .song-star .song-row-actions { margin-inline: -12px; } /* so they stay on one line on a narrow phone */
+  .song-row .song-open { max-height: 2.4em; overflow-wrap: anywhere; white-space: normal; } /* two lines, as the buttons take most of the first */
   .song-row .song-row-actions .play-button { width: 32px; height: 44px; } /* only the triangle, to leave the name room */
 }
