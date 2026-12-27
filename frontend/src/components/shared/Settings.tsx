@@ -1,6 +1,7 @@
 /** Settings.tsx — the choices you make once: they wait in a sheet instead of taking room on the page */
 import { useRef, useState, type ReactNode } from 'react'
 
+import type { KeyboardState } from '../../audio/useKeyboard'
 import { useAccount } from '../../session/account'
 import type { Settings as Choices } from '../../types'
 import { AccountLink } from './AccountLink'
@@ -14,15 +15,18 @@ const LABELS: [keyof Choices, string][] = [
 
 const CHORD_VIEWS = [[false, 'Stars'], [true, 'Shapes']] as const
 
+const KEYBOARD: Record<Exclude<KeyboardState, 'off'>, string> = { unsupported: 'Needs Chrome', unplugged: 'Not plugged in', connected: 'Connected' }
+
 interface Props {
   settings: Choices
   onChange: (name: keyof Choices, on: boolean) => void
   onError: (err: unknown) => void
   onTour?: () => void // on the page that has one
+  keyboard?: { state: KeyboardState; onConnect: () => void } // on the page that has a piano to play
   children?: ReactNode // what else a page keeps in here
 }
 
-export function Settings({ settings, onChange, onError, onTour, children }: Props) {
+export function Settings({ settings, onChange, onError, onTour, keyboard, children }: Props) {
   const { user, logout } = useAccount()
   const sheet = useRef<HTMLDialogElement>(null)
   const [timesClosed, setTimesClosed] = useState(0)
@@ -60,6 +64,9 @@ export function Settings({ settings, onChange, onError, onTour, children }: Prop
               <input type="checkbox" role="switch" checked={settings[name]} onChange={(e) => onChange(name, e.target.checked)} />
             </label>
           ))}
+          {keyboard && (keyboard.state === 'off'
+            ? <button type="button" className="settings-account" onClick={keyboard.onConnect}>Connect a MIDI keyboard</button>
+            : <p className="settings-keyboard" role="status">MIDI keyboard <span>{KEYBOARD[keyboard.state]}</span></p>)}
           {onTour && <button type="button" className="settings-account" onClick={() => { close(); onTour() }}>Show me around</button>}
           {/* the key empties the form when the sheet closes */}
           {user && <ChangePassword key={timesClosed} username={user.username} />}
