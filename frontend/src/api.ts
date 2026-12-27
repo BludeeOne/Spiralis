@@ -41,12 +41,12 @@ export async function nameHeard(heard: Heard | null, history: HistoryItem[], sty
   return res.json()
 }
 
-/** Adds typed chords to the history. The error says which chord can't be read. */
-export async function addTyped(text: string, history: HistoryItem[], style: Style | null, key: PickedKey | null): Promise<TypedResponse> {
+/** Adds typed chords to the history, or puts them in the place of one of its chords. The error says which chord can't be read. */
+export async function addTyped(text: string, history: HistoryItem[], style: Style | null, key: PickedKey | null, replace?: number): Promise<TypedResponse> {
   const res = await fetch('/api/chords', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ text, history, style, key }),
+    body: JSON.stringify({ text, history, style, key, replace }),
   })
   if (res.status === 422) throw new Error(getErrorMessage((await res.json()).detail))
   if (!res.ok) throw new Error(`The backend returned ${res.status}. Check the uvicorn terminal for the traceback.`)

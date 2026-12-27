@@ -167,8 +167,11 @@ def heard(body: HeardNotes):
 
 @router.post("/chords")
 def typed_chords(body: TypedChords):
-    """add typed chords to the history. Empty text just works the history out again"""
+    """add typed chords to the history, or put them in a chord's place. Empty text just works the history out again"""
     _check_style(body.style)
+
+    if body.replace is not None and body.replace >= len(body.history):
+        raise HTTPException(422, "That chord isn’t in the song anymore.")
 
     try:
         typed = read_chords(body.text)
@@ -176,7 +179,11 @@ def typed_chords(body: TypedChords):
         raise HTTPException(422, str(e)) from e
 
     hist = [h.model_dump() for h in body.history]
-    hist += [{k: c[k] for k in ("name", "pcs", "root", "suffix")} for c in typed]
+    new = [{k: c[k] for k in ("name", "pcs", "root", "suffix")} for c in typed]
+    if body.replace is None:
+        hist += new
+    elif new:
+        hist[body.replace:body.replace + 1] = new
     _check_length(hist)
 
     # the last chord counts as the one sounding, with its notes from the root up

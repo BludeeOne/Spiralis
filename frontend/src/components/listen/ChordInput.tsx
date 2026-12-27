@@ -1,13 +1,17 @@
 /** ChordInput.tsx — type chords instead of playing them */
-import { useRef, useState, type FormEvent } from 'react'
+import { useId, useRef, useState, type FormEvent } from 'react'
 
 import type { Simplified } from '../../types'
 
 interface Props {
   onAdd: (text: string) => Promise<Simplified[]> // throws when a chord can't be read
+  placeholder?: string
+  label?: string
+  action?: string
 }
 
-export function ChordInput({ onAdd }: Props) {
+export function ChordInput({ onAdd, placeholder = 'Type your chords here', label = 'Type your chords', action = 'Add' }: Props) {
+  const note = useId()
   const [text, setText] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [simplified, setSimplified] = useState<Simplified[]>([])
@@ -40,16 +44,16 @@ export function ChordInput({ onAdd }: Props) {
       <input
         value={text}
         onChange={(e) => edit(e.target.value)}
-        placeholder="Type your chords here"
+        placeholder={placeholder}
         autoComplete="off"
         autoCapitalize="off"
         spellCheck={false}
-        aria-label="Type your chords"
+        aria-label={label}
         aria-invalid={error !== null}
-        aria-describedby="chord-input-note"
+        aria-describedby={note}
       />
-      {text.trim() && <button className="ghost">Add</button>}
-      <p id="chord-input-note" className={error ? 'bad' : undefined} aria-live="polite">
+      {text.trim() && <button className="ghost">{action}</button>}
+      <p id={note} className={error ? 'bad' : undefined} aria-live="polite">
         {error ?? simplified.map(({ typed, name }) => `${typed} is read as ${name} for now.`).join(' ')}
       </p>
     </form>
