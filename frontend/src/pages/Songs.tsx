@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 
 import { deleteSong, getSongs, saveSong } from '../api'
+import { midiFile, midiFileName } from '../audio/midiFile'
 import { START_BPM } from '../audio/songBeat'
 import { useSongPlayer, type PlayableSong } from '../audio/useSongPlayer'
 import { LibrarySwitch } from '../components/shared/LibrarySwitch'
@@ -10,7 +11,9 @@ import { PhoneTabs } from '../components/shared/PhoneTabs'
 import { Settings } from '../components/shared/Settings'
 import { SongRow } from '../components/songs/SongRow'
 import { useAccount } from '../session/account'
+import { strumFinder } from '../session/chordStrum'
 import { GUITARS } from '../session/guitars'
+import { readKeyName } from '../session/keyName'
 import { draftOf, isSavedBy, readDraft, writeDraft } from '../session/songDraft'
 import { TUNINGS } from '../session/tunings'
 import { useSettings } from '../session/useSettings'
@@ -18,6 +21,8 @@ import type { SavedSong } from '../types'
 import './listen.css'
 import './listen-phone.css'
 import './songs.css'
+
+const DOWNLOAD_MS = 60_000 // Safari can still be asking about a file after the click
 
 const NO_CHORDS: SavedSong['chords'] = []
 
@@ -74,6 +79,27 @@ export default function Songs() {
     navigate('/listen')
   }
 
+  const saveMidi = async (song: SavedSong) => {
+    const { chords, instrument, tuning, capo, frets, bpm } = playable(song)
+    const strumOf = strumFinder({ piano: instrument === 'piano', tuning, capo, frets })
+    try {
+      const strums = await Promise.all(chords.map(strumOf))
+      const file = midiFile({
+        title: song.title, bpm, key: readKeyName(song.key_name), instrument,
+        chords: chords.map(({ name }, i) => ({ name, notes: strums[i].map(({ midi }) => midi) })),
+      })
+      const url = URL.createObjectURL(new Blob([file], { type: 'audio/midi' }))
+      const link = document.createElement('a')
+      link.href = url
+      link.download = midiFileName(song.title)
+      link.click()
+      setTimeout(() => URL.revokeObjectURL(url), DOWNLOAD_MS)
+      setError(null)
+    } catch (err) {
+      report(err)
+    }
+  }
+
   const rename = async (song: SavedSong, title: string) => {
     try {
       const renamed = await saveSong(song.id, { ...song, title })
@@ -117,7 +143,7 @@ export default function Songs() {
             <ul className={settings.simple_songs ? 'songs-list' : 'songs-sky'}>
               {songs.map((song) => (
                 <SongRow key={song.id} song={song} simple={settings.simple_songs} current={isOpen(song)} player={playerOf(song)} unsaved={isOpen(song) ? null : unsaved} onKeep={() => navigate('/listen')}
-                  onOpen={() => isOpen(song) ? navigate('/listen') : open(song)} onRename={(title) => rename(song, title)} onDelete={() => remove(song)} />
+                  onOpen={() => isOpen(song) ? navigate('/listen') : open(song)} onMidi={() => saveMidi(song)} onRename={(title) => rename(song, title)} onDelete={() => remove(song)} />
               ))}
             </ul>
           )}

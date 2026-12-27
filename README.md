@@ -19,7 +19,7 @@ Each source file starts with a header explaining the science or logic behind it.
 | **Home** (`/`) | An animated Circle of Fifths, with major keys in gold, relative minors in blue, and diminished chords in red. The whole visual spins in over a star field. |
 | **Listen** (`/listen`) | The main workspace. Play guitar into your mic and see detected chords, keys, Roman-numeral progressions, next-chord suggestions, BPM, a tuner, fitting scales, and a fretboard or a piano showing the current key. |
 | **Chord book** (`/chords`) | Every chord, each with all its fingerings to see and hear. It opens on the chords of your song's key, and a chord that fits the key has the same color as on the star chart. The + adds a chord to your song. The shapes follow your song's capo and the left-handed setting, and with the piano picked they are keys instead. On a phone it is in the Library tab. |
-| **Your songs** (`/songs`) | The songs saved to your account: each one a constellation of its chords, or a plain list with "Simplify your songs" in the settings. Play one, open it on the Listen page, rename it or delete it. On a phone it is in the Library tab. |
+| **Your songs** (`/songs`) | The songs saved to your account: each one a constellation of its chords, or a plain list with "Simplify your songs" in the settings. Play one, open it on the Listen page, save it as a MIDI file for music software like GarageBand, rename it or delete it. On a phone it is in the Library tab. |
 | **Sign in** (`/login`) | Create an account or sign in. Signing out and changing your password are in the Listen page's settings. The settings show who is signed in. Passwords are bcrypt-hashed, and sessions are handled through an httpOnly cookie. |
 
 ![The Listen board mid-session](docs/screenshots/listen.jpg)
@@ -239,7 +239,8 @@ frontend/src/
     book/                a chord and the tabs of the Chord book page
     songs/               a song of the Your songs page, as a constellation or a row
     shared/              NavBar, Settings (used by more than one page)
-  audio/                 useMic.ts, chroma.ts (notes in a sound), pitch.ts
+  audio/                 useMic.ts, chroma.ts (notes in a sound), pitch.ts,
+                         midiFile.ts (a song as a MIDI file)
   session/               useSession.ts (current chord, key, history), scalePick.ts (fretboard scales),
                          intervals.ts (fretboard highlights)
   api.ts · types.ts · styles.css
