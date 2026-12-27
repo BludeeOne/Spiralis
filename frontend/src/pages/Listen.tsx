@@ -172,11 +172,11 @@ export default function Listen() {
     strumBusy.current = false
   }, [commit, historyRef, pickedKeyRef, report, setHeard, styleRef, takeTurn])
 
-  // typed chords join the same history; the input shows its own errors
-  const addChords = (text: string) => takeTurn(async () => {
+  // typed chords join the same history, or correct the one at `replace`; the input shows its own errors
+  const addChords = (text: string, replace?: number) => takeTurn(async () => {
     try {
-      const res = await addTyped(text, historyRef.current, styleRef.current, pickedKeyRef.current)
-      setSelected(null)
+      const res = await addTyped(text, historyRef.current, styleRef.current, pickedKeyRef.current, replace)
+      if (replace === undefined) setSelected(null)
       setHeard(res)
       commit(res)
       setBackendError(null)
@@ -293,7 +293,7 @@ export default function Listen() {
   // on a phone it waits in the settings, so the star chart has the page to itself
   const songSoFar = (
     <Song history={history} keyInfo={committed?.key ?? null} progression={committed?.progression ?? []} name={committed?.progression_name ?? null}
-      selected={selected} player={phone ? undefined : player} onSelect={setSelected} onAdd={addChords} onRemove={removeChord} onClear={clearSong}
+      selected={selected} player={phone ? undefined : player} onSelect={setSelected} onAdd={addChords} onReplace={(i, text) => addChords(text, i)} onRemove={removeChord} onClear={clearSong}
       title={song.title} onTitle={song.setTitle} saved={song.isSaved} onSave={() => { song.save().then(() => setBackendError(null), report) }} />
   )
 

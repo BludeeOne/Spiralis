@@ -101,14 +101,16 @@
 
   /* your song, in the settings sheet */
   .settings-sheet .song { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 12px 8px; padding: 6px 0 18px; }
-  .song :is(.song-tiles, .chord-input) { grid-column: 1 / -1; }
+  .song > :is(.song-tiles, .chord-fix, .chord-input) { grid-column: 1 / -1; }
+  /* under the whole song, in the place of the box for more chords */
+  .chord-fix { position: static; width: auto; padding: 12px 14px 14px; box-shadow: none; }
+  .chord-fix::before, .chord-fix ~ .chord-input { display: none; }
   .song-title input { width: 100%; min-width: 0; font-size: 28px; }
   .song-save, .song-clear { padding: 0 14px; font-size: 18px; }
-  .song-tiles { flex-wrap: wrap; gap: 6px; width: auto; min-height: 0; margin: 0; padding: 0; }
-  .song-tiles li { display: flex; gap: 4px; }
-  .song-tile { display: block; width: auto; min-width: 46px; height: 42px; padding: 0 12px; border-radius: 8px; text-align: center; }
-  .song-tile strong { font-size: 21px; }
-  .song-remove { position: static; width: 42px; height: 42px; }
+  .song-tiles { overflow: visible; flex-wrap: wrap; gap: 6px; width: auto; min-height: 0; margin: 0; padding: 0; }
+  .song-tile { display: flex; align-items: center; gap: 7px; width: auto; height: 42px; padding: 0 12px; border-radius: 8px; }
+  .song-tile strong { align-self: center; font-size: 21px; }
+  .song-tile svg { width: 12px; height: 8px; margin: 0; align-self: center; }
 
   .try-next { flex-direction: column; flex-wrap: nowrap; gap: 2px; min-height: 0; padding-top: 4px; border-top: 0; }
   .try-title { justify-content: space-between; }
