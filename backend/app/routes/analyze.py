@@ -22,6 +22,7 @@ The basic flow is:
 
 `/api/heard` gets how strong each of the 12 notes is (the chroma), which of
 them count, and the lowest one. The sound itself never leaves the browser.
+A MIDI keyboard says exactly which notes are down, so it sends no chroma.
 
 
 2. THEORY BRIDGE
@@ -134,34 +135,36 @@ def heard(body: HeardNotes):
 
     if body.chroma is not None:
         found = _call("identify_chord_chroma", pending, body.chroma, body.bass)
+    else:
+        found = _call("identify_chord", pending, body.pcs, body.bass)
 
-        if found:
-            chord = {
-                "name": found["name"],
-                "root": found["root"],
-                "suffix": found.get("suffix", ""),
-                "pcs": found["pcs"],
-            }
+    if found:
+        chord = {
+            "name": found["name"],
+            "root": found["root"],
+            "suffix": found.get("suffix", ""),
+            "pcs": found["pcs"],
+        }
 
-            last = hist[-1] if hist else None
-            same = last is not None and (
-                (last.get("root"), last.get("suffix", "")) == (chord["root"], chord["suffix"])
-                if "root" in last
-                else last["name"] == chord["name"]
-            )
+        last = hist[-1] if hist else None
+        same = last is not None and (
+            (last.get("root"), last.get("suffix", "")) == (chord["root"], chord["suffix"])
+            if "root" in last
+            else last["name"] == chord["name"]
+        )
 
-            if not same:
-                hist = [
-                    *hist,
-                    {
-                        "name": chord["name"],
-                        "pcs": chord["pcs"],
-                        "root": chord["root"],
-                        "suffix": chord.get("suffix", ""),
-                        "guesses": found["guesses"],
-                    },
-                ]
-                _check_length(hist)
+        if not same:
+            hist = [
+                *hist,
+                {
+                    "name": chord["name"],
+                    "pcs": chord["pcs"],
+                    "root": chord["root"],
+                    "suffix": chord.get("suffix", ""),
+                    "guesses": found.get("guesses", []),
+                },
+            ]
+            _check_length(hist)
 
     return _response(hist, chord, body.pcs, pending, body.style, body.key)
 

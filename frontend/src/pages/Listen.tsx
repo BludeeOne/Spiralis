@@ -1,5 +1,5 @@
 /**
- * Listen.tsx — layout + the analyze loop: mic chunk or typed chords -> api.ts -> panels
+ * Listen.tsx — layout + the analyze loop: mic chunk, keyboard or typed chords -> api.ts -> panels
 **/
 
 import { useCallback, useMemo, useRef, useState, useEffect } from 'react'
@@ -7,6 +7,7 @@ import { useLocation, useNavigate } from 'react-router-dom'
 
 import { addTyped, getScale, nameHeard } from '../api'
 import type { Heard } from '../audio/chroma'
+import type { Pressed } from '../audio/struckChord'
 import { useKeyboard } from '../audio/useKeyboard'
 import { useMic, type ChunkInfo } from '../audio/useMic'
 import { usePicked } from '../audio/usePicked'
@@ -83,7 +84,7 @@ export default function Listen() {
 
   const listenBusy = useRef(false)
   const strumBusy = useRef(false)
-  const queuedStrum = useRef<Heard | null>(null)
+  const queuedStrum = useRef<Heard | Pressed | null>(null)
 
   const report = useCallback((err: unknown) => setBackendError(describe(err)), [])
   const [settings, changeSetting] = useSettings(report)
@@ -144,14 +145,14 @@ export default function Listen() {
 
   // strum chunks: never dropped. If one
   // is queued and sent right after, so quick changes all make it in order
-  const sendStrum = useCallback(async (notes: Heard) => {
+  const sendStrum = useCallback(async (notes: Heard | Pressed) => {
     if (strumBusy.current) {
       queuedStrum.current = notes
       return
     }
     strumBusy.current = true
 
-    let next: Heard | null = notes
+    let next: Heard | Pressed | null = notes
     while (next) {
       const strum = next
       try {
@@ -254,9 +255,22 @@ export default function Listen() {
   const songPlayer = useSongPlayer({
     chords: history, instrument: piano ? 'piano' : guitar, tuning, capo, frets: GUITARS[guitar].frets, bpm: bpm ?? START_BPM,
   }, report)
-  const keyboard = useKeyboard(piano)
+  const [keysOn, setKeysOn] = useState(false)
+  const keyboard = useKeyboard(piano, (notes) => { if (keysOn && !songPlayer.playing) sendStrum(notes) })
   const sounding = example.ringing || songPlayer.ringing || keyboard.ringing
   const mic = useMic(onChunk, sounding) // or it would hear the speakers as your playing
+
+  // a connected keyboard says exactly what you play, so the piano listens to it and the mic stays off
+  const byKeys = piano && keyboard.state === 'connected'
+  const listening = byKeys ? keysOn : mic.listening
+  const { listening: micOn, stop: stopMic } = mic
+  useEffect(() => {
+    if (!byKeys) setKeysOn(false)
+    else if (micOn) {
+      stopMic()
+      setKeysOn(true)
+    }
+  }, [byKeys, micOn, stopMic])
 
   // the keys to play are the piano's, so it comes up
   const connectKeyboard = () => {
@@ -278,8 +292,10 @@ export default function Listen() {
   }
   const startListening = () => {
     player.stop()
-    mic.start()
+    if (byKeys) setKeysOn(true)
+    else mic.start()
   }
+  const stopListening = () => (byKeys ? setKeysOn(false) : stopMic())
   const pending = new Set((committed ?? heard)?.pending ?? [])
 
   const tab = phoneTab(useLocation().hash)
@@ -326,8 +342,8 @@ export default function Listen() {
           <div className="listen-inner">
             {/* BPM comes from strong-strum spacing in the browser; the backend's is always empty for short chunks */}
             <div className="listen-tools">
-              <ListenButton listening={mic.listening} paused={sounding} level={mic.level} bpm={mic.bpm}
-                onToggle={mic.listening ? mic.stop : startListening} />
+              <ListenButton listening={listening} byKeys={byKeys} paused={byKeys ? player.playing : sounding} level={mic.level} bpm={mic.bpm}
+                onToggle={listening ? stopListening : startListening} />
               {phone && history.length > 0 && <PlayButton player={player} />}
               <Settings settings={settings} onChange={changeSetting} onError={report} onTour={startTour}
                 keyboard={phone ? undefined : { state: keyboard.state, onConnect: connectKeyboard }}>{phone && songSoFar}</Settings>
@@ -344,7 +360,7 @@ export default function Listen() {
                   <AllShapes key={`${fingered.root}${fingered.suffix} ${capo} ${tuning.name}`} chord={fingered} keyInfo={committed?.key ?? null}
                     capo={capo} frets={GUITARS[guitar].frets} leftHanded={leftHanded} onHear={example.strum} />
                 ) : (
-                  <ChordPanel live={committed?.chord ?? null} notes={heard?.notes ?? []} keyInfo={committed?.key ?? null} listening={mic.listening}
+                  <ChordPanel live={committed?.chord ?? null} notes={heard?.notes ?? []} keyInfo={committed?.key ?? null} listening={listening}
                     selected={shownChord} stars={!shapes} pending={pending.has('identify_chord')}
                     piano={piano} capo={capo} frets={GUITARS[guitar].frets} leftHanded={leftHanded} onHear={example.strum} />
                 )}
@@ -395,7 +411,7 @@ export default function Listen() {
         {player.playing && <SongBar chords={history} keyInfo={committed?.key ?? null} player={player} bpm={bpm ?? START_BPM} onBpm={setBpm} />}
         <PhoneTabs current={tab} shapes={shapes} />
         {touring && <Tour keyInfo={history.length ? committed?.key ?? null : null} piano={piano} tab={tab}
-          settings={settings} onSetting={changeSetting} listening={mic.listening} onEnd={endTour} />}
+          settings={settings} onSetting={changeSetting} listening={listening} onEnd={endTour} />}
       </main>
     </TuningContext.Provider>
   )

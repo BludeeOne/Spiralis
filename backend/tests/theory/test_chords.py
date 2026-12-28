@@ -136,3 +136,15 @@ def test_spelled_names_are_the_chord_notes(suffix):
                 spelled = chord_spelling(root, suffix, tonic, mode)
                 assert set(spelled) == build(root, suffix)
                 assert all(pitch_of(name) == pitch for pitch, name in spelled.items())
+
+
+@pytest.mark.parametrize("notes, expected", [
+    ([0, 4, 10], (0, "7")),
+    ([0, 4, 11], (0, "maj7")),
+    ([2, 5, 0], (2, "m7")),
+    ([0, 1, 2], None),
+    ([0, 5, 11], None),
+])
+def test_a_chord_can_leave_out_its_fifth(notes, expected):
+    #piano players often do, the bass still says what the root is
+    assert identify(notes, bass=notes[0]) == expected

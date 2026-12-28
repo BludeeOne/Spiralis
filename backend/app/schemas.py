@@ -36,7 +36,7 @@ class PickedKey(BaseModel):
 
 
 class HeardNotes(BaseModel):
-    #what frontend/src/audio/chroma.ts found in a piece of sound. chroma is null when it was silent
+    #what frontend/src/audio/chroma.ts found in a piece of sound. Without a chroma, pcs are the exact keys held on a keyboard, or empty for silence
     chroma: list[Annotated[float, Field(ge=0, le=1)]] | None = Field(min_length=12, max_length=12)
     pcs: list[Annotated[int, Field(ge=0, le=11)]] = Field(max_length=12)
     bass: int | None = Field(default=None, ge=0, le=11)

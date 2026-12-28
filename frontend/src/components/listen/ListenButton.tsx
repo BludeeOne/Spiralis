@@ -1,7 +1,8 @@
-/** ListenButton.tsx — starts and stops the mic, and shows what it hears */
+/** ListenButton.tsx — starts and stops the mic or a MIDI keyboard, and shows what it hears */
 interface Props {
   listening: boolean
-  paused: boolean // an example or your song is playing, so the mic doesn't listen
+  byKeys: boolean // to a MIDI keyboard, so there is no sound to measure
+  paused: boolean // an example or your song is playing, so nothing you play is added
   level: { db: number; open: boolean }
   bpm: number | null
   onToggle: () => void
@@ -9,7 +10,7 @@ interface Props {
 
 const WAVES = [8, 14, 20, 12, 18, 10, 15, 7]
 
-export function ListenButton({ listening, paused, level, bpm, onToggle }: Props) {
+export function ListenButton({ listening, byKeys, paused, level, bpm, onToggle }: Props) {
   // -80 to -20 dBFS fills the meter
   const loudness = Math.max(0, Math.min(1, (level.db + 80) / 60))
 
@@ -17,7 +18,13 @@ export function ListenButton({ listening, paused, level, bpm, onToggle }: Props)
     <div className="listen-control">
       <button type="button" className={listening ? 'listen-button on' : 'listen-button'} onClick={onToggle}>
         <svg className="listen-icon" viewBox="0 0 20 20" aria-hidden="true">
-          {listening ? <rect x="3" y="3" width="14" height="14" rx="2" /> : (
+          {byKeys ? (
+            <>
+              <path d="M2 3h16v14H2Z" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
+              <path d="M7.3 3v14M12.7 3v14" stroke="currentColor" strokeWidth="1.6" />
+              <path d="M5.7 3h3.2v8H5.7ZM11.1 3h3.2v8h-3.2Z" />
+            </>
+          ) : listening ? <rect x="3" y="3" width="14" height="14" rx="2" /> : (
             <>
               <rect x="7" y="1.5" width="6" height="10.5" rx="3" />
               <path d="M3.5 9.5a6.5 6.5 0 0 0 13 0M10 16v3" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
@@ -35,8 +42,9 @@ export function ListenButton({ listening, paused, level, bpm, onToggle }: Props)
         <span>{listening ? 'Stop listening' : 'Start listening'}</span>
       </button>
       <p className="listen-status" aria-live="polite">
-        {listening && (paused ? 'Mic paused while it plays' : level.open ? 'Hearing sound' : 'Listening')}
-        {listening && !paused && (
+        {listening && (byKeys ? (paused ? 'Paused while it plays' : 'Listening to your keyboard')
+          : paused ? 'Mic paused while it plays' : level.open ? 'Hearing sound' : 'Listening')}
+        {listening && !byKeys && !paused && (
           // gold once the noise gate opens, so you can tell "mic hears nothing"
           // apart from "mic hears it but no chord matched"
           <span className={level.open ? 'listen-meter open' : 'listen-meter'} aria-hidden="true">

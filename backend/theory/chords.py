@@ -113,6 +113,13 @@ def identify(pcs: list[int], bass: int | None = None) -> tuple[int, str] | None:
                 best = (root, suffix)
                 best_score = score
 
+    #a chord often goes without its fifth, so see if that is all that's missing
+    if best is None and bass is not None:
+        whole = played | {(bass + 7) % 12}
+        for suffix in CHORD_TYPES:
+            if build(bass, suffix) == whole:
+                return bass, suffix
+
     return best
 
 

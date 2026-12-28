@@ -2,6 +2,7 @@
  * api.ts — every request to the backend. The Vite dev server proxies /api to FastAPI on :8000.
  */
 import type { Heard } from './audio/chroma'
+import type { Pressed } from './audio/struckChord'
 import type { PickedKey } from './session/keyPick'
 import type { SongContent } from './session/songDraft'
 import type { Style } from './session/styles'
@@ -29,8 +30,8 @@ function getErrorMessage(detail: unknown): string {
 }
 
 
-/** Names the chord from the notes heard in a piece of sound, or null for silence. */
-export async function nameHeard(heard: Heard | null, history: HistoryItem[], style: Style | null, key: PickedKey | null): Promise<AnalyzeResponse> {
+/** Names the chord from the notes heard in a piece of sound or pressed on a keyboard, or null for silence. */
+export async function nameHeard(heard: Heard | Pressed | null, history: HistoryItem[], style: Style | null, key: PickedKey | null): Promise<AnalyzeResponse> {
   const res = await fetch('/api/heard', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },

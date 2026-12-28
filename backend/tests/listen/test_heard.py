@@ -72,3 +72,23 @@ def test_guesses_are_spelled_in_the_key(client):
     answer = client.post("/api/chords", json={"text": "", "history": song, "key": {"tonic": 5, "mode": "major"}}).json()
 
     assert answer["history"][0]["guesses"][0]["name"] == "Bb"
+
+
+# keys held on a MIDI keyboard: nothing to work out from a sound, so no chroma
+KEYS = {"chroma": None, "pcs": [4, 7, 0], "bass": 4}
+
+
+def test_names_the_exact_keys_of_a_keyboard(client):
+    answer = client.post("/api/heard", json=KEYS).json()
+
+    assert answer["chord"]["name"] == "C"
+    assert answer["notes"] == ["E", "G", "C"]
+    assert answer["history"] == [{"name": "C", "pcs": [0, 4, 7], "root": 0, "suffix": "", "guesses": [], "root_name": "C"}]
+
+
+def test_keys_that_make_no_chord_add_nothing(client):
+    song = client.post("/api/heard", json=KEYS).json()["history"]
+    answer = client.post("/api/heard", json={"chroma": None, "pcs": [0, 1, 2], "bass": 0, "history": song}).json()
+
+    assert answer["chord"] is None
+    assert len(answer["history"]) == 1
