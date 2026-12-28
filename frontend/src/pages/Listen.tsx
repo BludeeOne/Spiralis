@@ -18,6 +18,7 @@ import { GUITARS, type GuitarName } from '../session/guitars'
 import { scaleName } from '../session/scalePick'
 import { rememberTour, tourSeen } from '../session/tour'
 import { useDismiss } from '../session/useDismiss'
+import { useNameFix } from '../session/useNameFix'
 import { useOnScreen } from '../session/useOnScreen'
 import { MAX_SONG_CHORDS } from '../session/songDraft'
 import type { PickedKey } from '../session/keyPick'
@@ -31,6 +32,7 @@ import { useSong } from '../session/useSong'
 import type { HistoryItem, PitchClass, ScaleResponse } from '../types'
 
 import { AllShapes } from '../components/listen/AllShapes'
+import { ChordFix } from '../components/listen/ChordFix'
 import { ChordPanel } from '../components/listen/ChordPanel'
 import { Constellation } from '../components/listen/Constellation'
 import { GuitarPicker } from '../components/listen/GuitarPicker'
@@ -228,6 +230,8 @@ export default function Listen() {
     if (practice.current && historyRef.current.length === 1) clearSong()
   }
 
+  const swap = (i: number, guess: HistoryItem) => { rework((chords) => swapChord(chords, i, guess)) }
+
   const removeChord = (i: number) => {
     setSelected(null)
     rework((chords) => chords.filter((_, j) => j !== i))
@@ -304,12 +308,15 @@ export default function Listen() {
   // on a phone it waits in the settings, so the star chart has the page to itself
   const songSoFar = (
     <Song history={history} keyInfo={committed?.key ?? null} progression={committed?.progression ?? []} name={committed?.progression_name ?? null}
-      selected={selected} player={phone ? undefined : player} onSelect={setSelected} onAdd={addChords} onSwap={(i, guess) => { rework((chords) => swapChord(chords, i, guess)) }} onReplace={(i, text) => addChords(text, i)} onRemove={removeChord} onClear={clearSong}
+      selected={selected} player={phone ? undefined : player} onSelect={setSelected} onAdd={addChords} onSwap={swap} onReplace={(i, text) => addChords(text, i)} onRemove={removeChord} onClear={clearSong}
       title={song.title} onTitle={song.setTitle} saved={song.isSaved} onSave={() => { song.save().then(() => setBackendError(null), report) }} />
   )
 
   const shown = player.at ?? selected // the theory follows the song while it plays
   const shownChord = shown !== null ? history[shown] ?? null : null
+  // on a phone the song is a tap away, so the chord on screen is fixed right there. Not while the song plays, when it keeps changing
+  const nameFix = useNameFix(history.length, selected, setSelected)
+  const fix = phone && history.length > 0 && player.at === null ? nameFix : undefined
   const shapes = settings.chord_shapes && !touring // the tour is about the stars
   const fingered = shapes && !piano ? shownChord ?? committed?.chord : null
 
@@ -342,11 +349,11 @@ export default function Listen() {
                 {/* big name = last committed chord; the notes beside it = its fingering's, or on the piano what's being heard right now */}
                 {fingered ? (
                   <AllShapes key={`${fingered.root}${fingered.suffix} ${capo} ${tuning.name}`} chord={fingered} keyInfo={committed?.key ?? null}
-                    capo={capo} frets={GUITARS[guitar].frets} leftHanded={leftHanded} onHear={example.strum} />
+                    capo={capo} frets={GUITARS[guitar].frets} leftHanded={leftHanded} fix={fix} onHear={example.strum} />
                 ) : (
                   <ChordPanel live={committed?.chord ?? null} notes={heard?.notes ?? []} keyInfo={committed?.key ?? null} listening={mic.listening}
                     selected={shownChord} stars={!shapes} pending={pending.has('identify_chord')}
-                    piano={piano} capo={capo} frets={GUITARS[guitar].frets} leftHanded={leftHanded} onHear={example.strum} />
+                    piano={piano} capo={capo} frets={GUITARS[guitar].frets} leftHanded={leftHanded} fix={fix} onHear={example.strum} />
                 )}
                 {!piano && <Tuner gate={mic.gate} analyser={sounding ? null : mic.analyser} leftHanded={leftHanded} onTuning={setTuning} />}
                 {!phone && songSoFar}
@@ -391,6 +398,11 @@ export default function Listen() {
             {!(phone && committed?.key) && guitarPicker}
           </div>
         </section>
+
+        {fix?.open && selected !== null && (
+          <ChordFix opener={fix.button} chord={history[selected]} keyInfo={committed?.key ?? null} onClose={nameFix.close}
+            onSwap={(guess) => swap(selected, guess)} onReplace={(text) => addChords(text, selected)} onRemove={() => removeChord(selected)} />
+        )}
 
         {player.playing && <SongBar chords={history} keyInfo={committed?.key ?? null} player={player} bpm={bpm ?? START_BPM} onBpm={setBpm} />}
         <PhoneTabs current={tab} shapes={shapes} />
