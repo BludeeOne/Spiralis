@@ -3,6 +3,7 @@ import { slashBass } from '../../session/chordShape'
 import { chordTones } from '../../session/chordTones'
 import type { WalkNote } from '../../session/scaleWalk'
 import { lowestKey, useKeyShapes } from '../../session/useKeyShapes'
+import type { NameFix } from '../../session/useNameFix'
 import { useTuning } from '../../session/tunings'
 import { usePhone } from '../../session/usePhone'
 import type { ChordInfo, HistoryItem, KeyInfo } from '../../types'
@@ -24,10 +25,11 @@ interface Props {
   capo: number
   frets: number
   leftHanded: boolean
+  fix?: NameFix // the phone's way to a chord heard wrong
   onHear: (notes: WalkNote[]) => void
 }
 
-export function ChordPanel({ live, notes, keyInfo, selected, listening, stars, pending, piano, capo, frets, leftHanded, onHear }: Props) {
+export function ChordPanel({ live, notes, keyInfo, selected, listening, stars, pending, piano, capo, frets, leftHanded, fix, onHear }: Props) {
   const { name: tuning } = useTuning()
   const phone = usePhone() // typing is in the settings there, and the notes say what they are to the chord
   const chord = selected ?? live
@@ -42,7 +44,7 @@ export function ChordPanel({ live, notes, keyInfo, selected, listening, stars, p
         <>
           {piano
             ? <PianoChord key={`${chord.root}${chord.suffix}`} chord={chord} onHear={onHear} />
-            : <ChordShapes key={`${chord.root}${chord.suffix} ${capo} ${tuning}`} name={chord.name} root={chord.root} suffix={chord.suffix} capo={capo} frets={frets} leftHanded={leftHanded} tones={tones} onHear={onHear} />}
+            : <ChordShapes key={`${chord.root}${chord.suffix} ${capo} ${tuning}`} name={chord.name} root={chord.root} suffix={chord.suffix} capo={capo} frets={frets} leftHanded={leftHanded} tones={tones} fix={fix} onHear={onHear} />}
           {tones ? (
             <ul className="now-tones" aria-label="Notes">
               {tones.map(({ note, role, color }) => <li key={role} style={{ color }}><b>{note}</b> <small>{role}</small></li>)}

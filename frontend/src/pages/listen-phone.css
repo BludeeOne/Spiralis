@@ -103,8 +103,13 @@
   .settings-sheet .song { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 12px 8px; padding: 6px 0 18px; }
   .song > :is(.song-tiles, .chord-fix, .chord-input) { grid-column: 1 / -1; }
   /* under the whole song, in the place of the box for more chords */
-  .chord-fix { position: static; width: auto; padding: 12px 14px 14px; box-shadow: none; }
+  .chord-fix { width: auto; padding: 12px 14px 14px; }
+  .song .chord-fix { position: static; box-shadow: none; }
   .chord-fix::before, .chord-fix ~ .chord-input { display: none; }
+  /* for the big chord name, down where the thumb is */
+  .listen > .chord-fix { position: fixed; right: 8px; bottom: calc(var(--tabs) + 8px); left: 8px; }
+  .fix-name { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; white-space: nowrap; }
+  .fix-name svg { flex: none; width: 17px; height: 11px; margin-top: 8px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
   .song-title input { width: 100%; min-width: 0; font-size: 28px; }
   .song-save, .song-clear { padding: 0 14px; font-size: 18px; }
   .song-tiles { overflow: visible; flex-wrap: wrap; gap: 6px; width: auto; min-height: 0; margin: 0; padding: 0; }
