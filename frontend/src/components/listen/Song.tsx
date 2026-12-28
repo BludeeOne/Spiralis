@@ -2,7 +2,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 
 import type { SongPlayer } from '../../audio/useSongPlayer'
-import { useDismiss } from '../../session/useDismiss'
 import type { HistoryItem, KeyInfo, Numbered, ProgressionName, Simplified } from '../../types'
 import { ChordFix } from './ChordFix'
 import { ChordInput } from './ChordInput'
@@ -41,7 +40,6 @@ export function Song({ history, keyInfo, progression, name, selected, player, on
     if (selected !== null && fix.current?.contains(document.activeElement)) tileAt(selected)?.focus()
     setFixOpen(false)
   }
-  useDismiss(fixing !== undefined, closeFix, fix, tiles)
 
   const tileAt = (i: number) => tiles.current?.children[i]?.querySelector<HTMLElement>('.song-tile')
 
@@ -49,12 +47,6 @@ export function Song({ history, keyInfo, progression, name, selected, player, on
     const close = i === selected && fixOpen
     onSelect(close ? null : i)
     setFixOpen(!close)
-  }
-
-  const replace = async (i: number, text: string) => {
-    const simplified = await onReplace(i, text)
-    if (!simplified.length) closeFix() // or it stays, to say what the chord is read as
-    return simplified
   }
 
   // a long song scrolls sideways, and a new chord lands at its end
@@ -106,9 +98,8 @@ export function Song({ history, keyInfo, progression, name, selected, player, on
         })}
       </ol>
       {fixing && selected !== null && (
-        <ChordFix key={selected} panel={fix} chord={fixing} keyInfo={keyInfo}
-          onSwap={(guess) => { closeFix(); onSwap(selected, guess) }} onType={(text) => replace(selected, text)}
-          onRemove={() => { closeFix(); onRemove(selected) }} />
+        <ChordFix key={selected} panel={fix} opener={tiles} chord={fixing} keyInfo={keyInfo} onClose={closeFix}
+          onSwap={(guess) => onSwap(selected, guess)} onReplace={(text) => onReplace(selected, text)} onRemove={() => onRemove(selected)} />
       )}
       <div className="song-path">
         {name && <p className="song-name">{name.name}</p>}

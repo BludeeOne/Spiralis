@@ -5,6 +5,7 @@ import { slashBass, stringNotes } from '../../session/chordShape'
 import type { ChordTone } from '../../session/chordTones'
 import { strumNotes, type WalkNote } from '../../session/scaleWalk'
 import { useTuning } from '../../session/tunings'
+import type { NameFix } from '../../session/useNameFix'
 import { useShapes } from '../../session/useShapes'
 import type { PitchClass } from '../../types'
 import { ChordName } from './ChordName'
@@ -18,11 +19,12 @@ interface Props {
   frets: number // how many the guitar has
   leftHanded: boolean
   tones?: ChordTone[] // colors the dots, and says the notes in place of the strings'
+  fix?: NameFix
   onHear: (notes: WalkNote[]) => void
 }
 
 /** Give it a key made of the chord, the capo and the tuning, so that a new chord starts at its first shape. */
-export function ChordShapes({ name, root, suffix, capo, frets, leftHanded, tones, onHear }: Props) {
+export function ChordShapes({ name, root, suffix, capo, frets, leftHanded, tones, fix, onHear }: Props) {
   const { strings } = useTuning()
   const fitting = useShapes(root, suffix, capo, frets)
   const [at, setAt] = useState(0)
@@ -35,7 +37,7 @@ export function ChordShapes({ name, root, suffix, capo, frets, leftHanded, tones
   // the empty box keeps the chord's name in place while the shapes load
   return (
     <>
-      <ChordName name={name} basses={basses} at={i} />
+      <ChordName name={name} basses={basses} at={i} fix={fix} />
       {!tones && shape && (
         <div className="now-notes">
           <h3>Notes</h3>
