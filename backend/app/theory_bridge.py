@@ -50,7 +50,7 @@ def _root_suffix(chord):
 
 
 def identify_chord(pcs, bass=None):
-    """identify a chord and return an API-friendly dictionary"""
+    """identify a chord from its exact notes and return an API-friendly dictionary"""
     result = chords.identify(pcs, bass)
 
     if result is None:
@@ -61,6 +61,7 @@ def identify_chord(pcs, bass=None):
         "root": root,
         "suffix": suffix,
         "name": chords.chord_name(root, suffix),
+        "pcs": sorted(chords.build(root, suffix)),
     }
 
 # the right chord is among the next three for 9 in 10 misheard ones, so more would only be in the way
