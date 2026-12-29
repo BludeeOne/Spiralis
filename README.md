@@ -121,7 +121,7 @@ This serves a finished build, so run it again after changing code. Anyone on the
 
 ### As an iPhone app
 
-Capacitor wraps the site in an iPhone app, in `frontend/ios/`. Building it takes a Mac with Xcode 27 or newer and Node.js 24 or newer (`node --version` shows yours). It doesn't need the backend yet: the tuner works, and naming chords does not.
+Capacitor wraps the site in an iPhone app, in `frontend/ios/`. Building it takes a Mac with Xcode 27 or newer and Node.js 24 or newer (`node --version` shows yours). It doesn't need the backend: the app carries `backend/theory/` and runs it on the phone, with Python built for web pages ([Pyodide](https://pyodide.org)). Signing in and saving songs don't work in the app yet.
 
 ```bash
 cd frontend
@@ -266,6 +266,7 @@ frontend/src/
                          struckChord.ts (tells its chords from a melody)
   session/               useSession.ts (current chord, key, history), scalePick.ts (fretboard scales),
                          intervals.ts (fretboard highlights)
+  theory/                the same Python inside the iPhone app, in place of the backend
   api.ts · types.ts · styles.css
 docs/                    research notes, project journal, screenshots
 ```
