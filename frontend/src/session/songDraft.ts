@@ -27,7 +27,7 @@ export interface SongDraft extends SongContent {
 
 const STORAGE_KEY = 'song-draft'
 
-export const MAX_SONG_CHORDS = 1000 // the same as in backend/app/schemas.py
+export const MAX_SONG_CHORDS = 1000 // the same as in backend/app/answers.py
 
 /** Two songs with the same fingerprint have nothing to save between them. */
 export const fingerprint = ({ title, chords, style, guitar, capo, tuning, picked_key, bpm }: SongContent) =>

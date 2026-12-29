@@ -16,9 +16,10 @@ from pydantic import BaseModel, Field, field_validator
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.answers import MAX_SONG_CHORDS
 from app.database.connection_to_db import get_db
 from app.database.models import Song, User
-from app.schemas import MAX_SONG_CHORDS, HistoryItem, PickedKey
+from app.schemas import HistoryItem, PickedKey
 from app.security import as_utc, current_user
 from theory.fingerings import TUNINGS
 from theory.styles import STYLES

@@ -3,8 +3,8 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from app.routes.analyze import KEY_CHORDS, router
-from app.schemas import MAX_SONG_CHORDS
+from app.answers import KEY_CHORDS, MAX_SONG_CHORDS
+from app.routes.analyze import router
 
 E_MAJOR = {"chroma": [0, 0, 0, 0, 1, 0, 0, 0, .8, 0, 0, .9], "pcs": [4, 8, 11], "bass": 4}
 C = {"name": "C", "pcs": [0, 4, 7], "root": 0, "suffix": ""}
