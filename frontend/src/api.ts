@@ -30,63 +30,54 @@ function getErrorMessage(detail: unknown): string {
 }
 
 
-/** Names the chord from the notes heard in a piece of sound or pressed on a keyboard, or null for silence. */
-export async function nameHeard(heard: Heard | Pressed | null, history: HistoryItem[], style: Style | null, key: PickedKey | null): Promise<AnalyzeResponse> {
-  const res = await fetch('/api/heard', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ ...(heard ?? { chroma: null, pcs: [], bass: null }), history, style, key }),
-  })
+// what the theory can be asked, by the names in backend/app/answers.py, and the backend's route for each
+const THEORY = {
+  heard: ['POST', 'heard'],
+  typed_chords: ['POST', 'chords'],
+  scale: ['GET', 'scale'],
+  style_progressions: ['GET', 'progressions'],
+  chord_fingerings: ['GET', 'fingerings'],
+  chord_book: ['GET', 'chord-book'],
+  chord_keyboards: ['GET', 'keyboards'],
+} as const
+
+/** Asks the backend, or in the iPhone app the same Python on the phone. */
+async function askTheory<T>(name: keyof typeof THEORY, asked: Record<string, unknown>): Promise<T> {
+  if (import.meta.env.MODE === 'app') return (await import('./theory/onPhone')).ask(name, asked) as Promise<T>
+
+  const [method, route] = THEORY[name]
+  const res = method === 'POST'
+    ? await fetch(`/api/${route}`, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(asked) })
+    : await fetch(`/api/${route}?${new URLSearchParams(asked as Record<string, string>)}`)
   if (res.status === 422) throw new Error(getErrorMessage((await res.json()).detail))
   if (!res.ok) throw new Error(`The backend returned ${res.status}. Check the uvicorn terminal for the traceback.`)
   return res.json()
 }
+
+/** Names the chord from the notes heard in a piece of sound or pressed on a keyboard, or null for silence. */
+export const nameHeard = (heard: Heard | Pressed | null, history: HistoryItem[], style: Style | null, key: PickedKey | null) =>
+  askTheory<AnalyzeResponse>('heard', { ...(heard ?? { chroma: null, pcs: [], bass: null }), history, style, key })
 
 /** Adds typed chords to the history, or puts them in the place of one of its chords. The error says which chord can't be read. */
-export async function addTyped(text: string, history: HistoryItem[], style: Style | null, key: PickedKey | null, replace?: number): Promise<TypedResponse> {
-  const res = await fetch('/api/chords', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ text, history, style, key, replace }),
-  })
-  if (res.status === 422) throw new Error(getErrorMessage((await res.json()).detail))
-  if (!res.ok) throw new Error(`The backend returned ${res.status}. Check the uvicorn terminal for the traceback.`)
-  return res.json()
-}
+export const addTyped = (text: string, history: HistoryItem[], style: Style | null, key: PickedKey | null, replace?: number) =>
+  askTheory<TypedResponse>('typed_chords', { text, history, style, key, replace })
 
-export async function getScale(root: number, mode: string): Promise<ScaleResponse> {
-  const res = await fetch(`/api/scale?root=${root}&mode=${mode}`)
-  if (!res.ok) throw new Error(`The backend returned ${res.status}. Check the uvicorn terminal for the traceback.`)
-  return res.json()
-}
+export const getScale = (root: number, mode: string) => askTheory<ScaleResponse>('scale', { root, mode })
 
 /** The progressions of a style, as chords in a key. */
-export async function getProgressions(style: Style, tonic: number, mode: string): Promise<Suggestion[][]> {
-  const res = await fetch(`/api/progressions?style=${style}&tonic=${tonic}&mode=${mode}`)
-  if (!res.ok) throw new Error(`The backend returned ${res.status}. Check the uvicorn terminal for the traceback.`)
-  return (await res.json()).progressions
-}
+export const getProgressions = async (style: Style, tonic: number, mode: string) =>
+  (await askTheory<{ progressions: Suggestion[][] }>('style_progressions', { style, tonic, mode })).progressions
 
 /** The ways to finger a chord, the best one first. */
-export async function getShapes(root: number, suffix: string, tuning: TuningName): Promise<ChordShape[]> {
-  const res = await fetch(`/api/fingerings?root=${root}&suffix=${encodeURIComponent(suffix)}&tuning=${tuning}`)
-  if (!res.ok) throw new Error(`The backend returned ${res.status}. Check the uvicorn terminal for the traceback.`)
-  return (await res.json()).shapes
-}
+export const getShapes = async (root: number, suffix: string, tuning: TuningName) =>
+  (await askTheory<{ shapes: ChordShape[] }>('chord_fingerings', { root, suffix, tuning })).shapes
 
 /** Every chord with the ways to finger it. */
-export async function getChordBook(tuning: TuningName): Promise<BookEntry[]> {
-  const res = await fetch(`/api/chord-book?tuning=${tuning}`)
-  if (!res.ok) throw new Error(`The backend returned ${res.status}. Check the uvicorn terminal for the traceback.`)
-  return (await res.json()).chords
-}
+export const getChordBook = async (tuning: TuningName) => (await askTheory<{ chords: BookEntry[] }>('chord_book', { tuning })).chords
 
 /** The ways to play a chord on the piano, from one easy hand to both. */
-export async function getKeyShapes(root: number, suffix: string): Promise<KeyShape[]> {
-  const res = await fetch(`/api/keyboards?root=${root}&suffix=${encodeURIComponent(suffix)}`)
-  if (!res.ok) throw new Error(`The backend returned ${res.status}. Check the uvicorn terminal for the traceback.`)
-  return (await res.json()).shapes
-}
+export const getKeyShapes = async (root: number, suffix: string) =>
+  (await askTheory<{ shapes: KeyShape[] }>('chord_keyboards', { root, suffix })).shapes
 
 /** The account's songs, the last changed first. */
 export async function getSongs(): Promise<SavedSong[]> {
