@@ -65,7 +65,7 @@
   .song-row-chords { grid-area: 2 / 1 / auto / -1; }
 }
 @media (max-width: 700px) {
-  .songs-page .listen-inner { padding-top: 54px; }
+  .songs-page .listen-inner { padding-top: var(--bar); }
   .songs-header { margin: 0; }
   .songs-header a { display: none; }
   /* one below the other, from side to side */

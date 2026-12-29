@@ -3,6 +3,5 @@
   "appName": "Spiralis",
   "webDir": "dist",
   "backgroundColor": "#0b090c",
-  "ios": { "contentInset": "always" },
   "plugins": { "SystemBars": { "style": "DARK" } }
 }

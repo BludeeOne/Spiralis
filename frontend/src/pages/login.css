@@ -29,5 +29,5 @@
   .sign-in-switch:hover span { color: inherit; }
 }
 /* the welcome screen has no header, but this page needs a way back to it */
-@media (max-width: 700px) { .nav.nav-login { display: flex; } }
+@media (max-width: 700px) { .nav.nav-login { display: flex; padding-top: calc(20px + env(safe-area-inset-top)); } }
 @media (prefers-reduced-motion: reduce) { .sign-in-submit { transition: none; } .sign-in-submit:active { transform: none; } }

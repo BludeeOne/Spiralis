@@ -63,7 +63,7 @@ import './listen-tour.css'
 const COMMIT_WEAK = false
 
 const describe = (err: unknown) =>
-  err instanceof TypeError
+  err instanceof TypeError || err instanceof SyntaxError // no answer, or not one from the backend
     ? 'Can’t reach the backend. Start it with: uvicorn app.main:app --reload'
     : err instanceof Error ? err.message : String(err)
 
@@ -422,7 +422,7 @@ export default function Listen() {
 
         {player.playing && <SongBar chords={history} keyInfo={committed?.key ?? null} player={player} bpm={bpm ?? START_BPM} onBpm={setBpm} />}
         <PhoneTabs current={tab} shapes={shapes} />
-        {touring && <Tour keyInfo={history.length ? committed?.key ?? null : null} piano={piano} tab={tab}
+        {touring && <Tour stuck={backendError !== null} keyInfo={history.length ? committed?.key ?? null : null} piano={piano} tab={tab}
           settings={settings} onSetting={changeSetting} listening={listening} onEnd={endTour} />}
       </main>
     </TuningContext.Provider>
