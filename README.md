@@ -190,7 +190,7 @@ Guitar / microphone
 ┌───────-───────────────────────────────────────────────────┐
 │ BACKEND: FastAPI + Uvicorn (:8000)                        │
 │                                                           │
-│  routes/analyze.py: the conductor                         │
+│  routes/analyze.py → answers.py: the conductor            │
 │                                                           │
 │   theory_bridge.py: NUMBERS → MEANING                     │
 │        the only door into theory/                         │
@@ -243,6 +243,7 @@ backend/
   app/
     main.py              app setup, CORS, routers
     routes/              analyze.py (chords + scales), auth.py (accounts), settings.py, songs.py
+    answers.py           every answer about chords and scales, without the web server
     theory_bridge.py     the notes heard → theory engine
     security.py          password hashing, sessions
     reset_password.py    a command that sets a forgotten password

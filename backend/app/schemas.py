@@ -14,8 +14,6 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, Field
 
-MAX_SONG_CHORDS = 1000   # playing, typing and saving all stop here
-
 
 class Chord(BaseModel):
     name: str
