@@ -119,6 +119,25 @@ Open the `https://` address it prints next to **Network** in the phone's browser
 
 This serves a finished build, so run it again after changing code. Anyone on the same Wi-Fi can open the address while it runs. Press Ctrl+C to stop it.
 
+### As an iPhone app
+
+Capacitor wraps the site in an iPhone app, in `frontend/ios/`. Building it takes a Mac with Xcode 27 or newer and Node.js 24 or newer (`node --version` shows yours). It doesn't need the backend yet: the tuner works, and naming chords does not.
+
+```bash
+cd frontend
+npm install
+npm run ios
+```
+
+That builds the site, copies it into the app and opens Xcode. In Xcode, the first time only:
+
+1. Click **App** at the top of the left sidebar, then the **App** target, then **Signing & Capabilities**. Under **Team**, add your Apple account and pick it. The free one is enough.
+2. Connect the iPhone with a cable, unlock it and tap **Trust**. On the iPhone, turn on **Settings > Privacy & Security > Developer Mode**, which restarts it.
+
+Then, each time, pick your iPhone at the top of the window and press the play button. The first launch may be refused until you trust yourself on the iPhone, in **Settings > General > VPN & Device Management**.
+
+With a free Apple account the app stops opening after 7 days. Press play in Xcode again to renew it. After changing code, run `npm run ios` again.
+
 ### Before opening a PR
 
 From `frontend/`:
@@ -232,6 +251,7 @@ backend/
   tests/
     audio/               recorded test chords (A, C, D, E, G)
     chord_report.py      grades detection against the recordings (hear.ts runs chroma.ts for it)
+frontend/ios/            the iPhone app around the site (Capacitor), set up in capacitor.config.json
 frontend/src/
   pages/                 Home.tsx, Listen.tsx, ChordBook.tsx, Songs.tsx, login.tsx
   components/
