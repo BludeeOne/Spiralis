@@ -158,6 +158,8 @@ body:has(.home) { background: #0b090c; }
   position: relative; isolation: isolate; box-sizing: border-box; min-height: 100svh; padding: 57svh 20px 6.5svh;
   display: flex; flex-direction: column; align-items: center; background: linear-gradient(#0b090c, #a8101c 58%, #f2aa9e 82%);
 }
+/* one screen that stays put. A window too short for it can still scroll */
+@media (min-height: 480px) { html:has(.welcome) { overflow: hidden; overscroll-behavior: none; } }
 .welcome-haze { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; }
 .welcome h1 { margin: 0 0 auto; padding-bottom: 20px; text-align: center; font-size: 54px; line-height: 1; }
 .welcome h1 span { display: block; margin-bottom: 6px; font: 600 18px/1.2 var(--body); letter-spacing: 0; }

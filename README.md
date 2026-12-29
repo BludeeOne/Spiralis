@@ -134,7 +134,7 @@ That builds the site, copies it into the app and opens Xcode. In Xcode, the firs
 1. Click **App** at the top of the left sidebar, then the **App** target, then **Signing & Capabilities**. Under **Team**, add your Apple account and pick it. The free one is enough.
 2. Connect the iPhone with a cable, unlock it and tap **Trust**. On the iPhone, turn on **Settings > Privacy & Security > Developer Mode**, which restarts it.
 
-Then, each time, pick your iPhone at the top of the window and press the play button. The first launch may be refused until you trust yourself on the iPhone, in **Settings > General > VPN & Device Management**.
+Then, each time, pick your iPhone at the top of the window and press the play button. The first launch may be refused until you trust yourself on the iPhone, in **Settings > General > VPN & Device Management**. If that gets stuck on verifying, turn Wi-Fi off and let it use cellular.
 
 With a free Apple account the app stops opening after 7 days. Press play in Xcode again to renew it. After changing code, run `npm run ios` again.
 
